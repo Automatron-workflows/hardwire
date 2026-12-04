@@ -16,6 +16,10 @@ export function inspectForm({ html, origin, valid, invalid, portId }) {
   if (!portId && panel.ports.length !== 1) throw new Error('Several actions found. Select one with --port.');
   const port = portId ? panel.ports.find(port => port.id === portId) : panel.ports[0];
   if (!port) throw new Error('The selected port does not exist in the draft.');
+  const candidate = inference.candidates.find(item => item.id === port.id);
+  const reviewNotes = [...(candidate.reviewNotes ?? [])];
+  if (candidate.unsupported?.length) reviewNotes.push('The draft skips unsupported field names. Compare the fields with the original form.');
+  if (!port.endpoint) reviewNotes.push('No destination in the draft. Check the site origin and form action.');
   const accepted = validateParams(port, valid);
   let rejection;
   try { validateParams(port, invalid); } catch (error) {
@@ -24,6 +28,7 @@ export function inspectForm({ html, origin, valid, invalid, portId }) {
   }
   if (!rejection) throw new Error('The invalid sample passed. Supply an input that violates the draft schema.');
   return { executed: false, reviewRequired: true, port: port.id, draft,
+    ...(reviewNotes.length ? { reviewNotes } : {}),
     accepted, rejected: { input: invalid, reason: rejection },
     tool: compilePanel(panel).find(tool => tool.name === toolName(port.id)) };
 }
@@ -67,10 +72,13 @@ async function main(argv) {
   if (options['--json']) console.log(JSON.stringify(result, null, 2));
   else {
     console.log(`Candidate action: ${result.port}`);
+    for (const note of result.reviewNotes ?? []) console.log(`Review: ${note}`);
     console.log(`Accepted: ${JSON.stringify(result.accepted)}`);
     console.log(`Rejected: ${JSON.stringify(result.rejected.input)}`);
     console.log(`MCP tool: ${result.tool.name}`);
-    console.log('Review the draft. No endpoint was called and no preference changed.');
+    console.log(options['--html']
+      ? 'These checks cover the draft only. No endpoint was called.'
+      : 'Review the draft. No endpoint was called and no preference changed.');
     console.log('Use --json to inspect the complete contract and tool description.');
   }
 }

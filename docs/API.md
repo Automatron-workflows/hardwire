@@ -77,7 +77,7 @@ Lower-level exports: `traceDigest(document)` hashes everything except its own
 
 | Export | Inputs → result |
 | --- | --- |
-| `inferFromHtml(html, { origin })` | Static HTML → candidate report with evidence and limitations. No network. |
+| `inferFromHtml(html, { origin })` | Static HTML → candidate report with evidence and limitations. Optional `candidate.reviewNotes` lists detected control limitations as plain strings. No network. |
 | `inferFromUrl(origin, options)` **async** | Fetch origin root once → inference report. |
 | `toPanelDraft(inference)` | Candidate report → normalized draft panel; rejects empty or invalid drafts. |
 | `comparePanels(expected, actual)` | Two panels → structural score, missing/invented ports and unsafe differences. |

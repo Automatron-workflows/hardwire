@@ -13,6 +13,8 @@
 .review #name { color: #c6dbaf; font: 20px/1.4 ui-monospace,monospace; margin-top: 12px; }
 .review ul { margin: 8px 0; padding: 0; list-style: none; }
 .review li { color: #e0e6db; font: 13px/1.6 ui-monospace,monospace; }
+.review #omissions ul { list-style: disc; padding-left: 18px; }
+.review #omissions li { color: #efb18c; font: 14px/1.45 Arial, sans-serif; margin: 6px 0; }
 .review label { margin-top: 18px; }
 .review label span { color: #a2a99d; font-size: 12px; }
 .review textarea, .review input[type=text], .review select {

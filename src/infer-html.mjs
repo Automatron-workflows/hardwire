@@ -51,9 +51,7 @@ function lastSegment(action) {
   }
 }
 
-function fieldSchema(tag, attrs) {
-  if (tag === "select" || tag === "textarea") return { type: "string" };
-  const type = (attrs.type ?? "text").toLowerCase();
+function fieldSchema(type) {
   if (type === "password") return { type: "string", writeOnly: true };
   return { type: FIELD_TYPES[type] ?? "string" };
 }
@@ -62,12 +60,17 @@ function collectFields(body) {
   const properties = {};
   const required = [];
   const unsupported = [];
+  // Report gaps once per form without returning hidden names or input values.
+  const reviewNotes = new Set();
   for (const match of body.matchAll(/<(input|select|textarea)\b([^>]*)>/gi)) {
     const tag = match[1].toLowerCase();
     const attrs = attributes(match[2]);
     const name = attrs.name;
     if (!name) continue;
-    if (tag === "input" && IGNORED_INPUTS.has((attrs.type ?? "").toLowerCase())) continue;
+    const type = tag === "input" ? (attrs.type ?? "text").toLowerCase() : tag;
+    if (type === "hidden") reviewNotes.add("Check omitted hidden inputs with the app owner.");
+    if (type === "file") reviewNotes.add("File inputs are omitted. Review upload requirements.");
+    if (IGNORED_INPUTS.has(type)) continue;
     // Bracket and dashed names (`user[name]`, `search-term`) are valid HTML and
     // common. They are rejected here because accepting arbitrary keys invites
     // prototype pollution, so the omission is reported instead of hidden.
@@ -75,10 +78,15 @@ function collectFields(body) {
       unsupported.push(name);
       continue;
     }
-    properties[name] = fieldSchema(tag, attrs);
+    if (tag === "select") reviewNotes.add("Check allowed choices. The draft accepts any text.");
+    if (type === "radio") reviewNotes.add("The draft treats radio inputs as booleans. Verify the submitted choice.");
+    if ((type === "number" || type === "range") && ["min", "max", "step"].some(key => Object.hasOwn(attrs, key))) {
+      reviewNotes.add("Verify numeric limits, step size and units.");
+    }
+    properties[name] = fieldSchema(type);
     if ("required" in attrs) required.push(name);
   }
-  return { schema: { type: "object", properties, required: required.sort() }, unsupported };
+  return { schema: { type: "object", properties, required: required.sort() }, unsupported, reviewNotes: [...reviewNotes] };
 }
 
 function walk(node, visit, depth = 0) {
@@ -183,7 +191,7 @@ export function inferFromHtml(html, { origin }) {
     const label = attrs["aria-label"] || attrs.name || attrs.id || lastSegment(action) || "form";
     const idBase = attrs.id || attrs.name || lastSegment(action) || "form";
     const id = unique(slug(idBase, "submit"));
-    const { schema: fields, unsupported } = collectFields(match[2]);
+    const { schema: fields, unsupported, reviewNotes } = collectFields(match[2]);
     const kind = method === "get" ? "read" : "write";
     for (const name of unsupported) unsupportedNames.add(name);
 
@@ -199,6 +207,7 @@ export function inferFromHtml(html, { origin }) {
         ...(action && !endpoint ? ["endpoint omitted: unsafe, cross-origin or unsupported URL"] : []),
       ],
       ...(unsupported.length ? { unsupported } : {}),
+      ...(reviewNotes.length ? { reviewNotes } : {}),
       parameters: fields,
       ...(endpoint ? { endpoint } : {}),
     });

@@ -19,8 +19,16 @@ description. Nothing is executed and no account is required.
 If a field name such as `order-id` cannot be represented, the page flags it
 for the selected action. A missing destination also prompts you to check the
 origin and form action. Passing samples cover only the fields in the draft.
-Compare every capture with the application, including hidden inputs and custom
-controls that static inference may miss.
+The browser and source CLI also flag named hidden and file inputs, radio
+buttons, select choices and explicit numeric limits when detected. These notes
+describe what the draft misses. They add no parameters or permissions.
+
+For example, the invoice fixture includes a hidden invoice ID, a fixed amount
+and a currency selector. A number and a string can satisfy the draft while
+violating all three requirements of the reviewed action. Check the actual
+units, allowed currency, effect and owner approval before using any draft.
+The source command includes `reviewNotes` in JSON when it detects limitations.
+The published 0.9.0 command predates these notes.
 
 Use only synthetic values. Remove sensitive information from markup, labels,
 URLs and inputs before pasting. The page keeps the review in memory. Copying

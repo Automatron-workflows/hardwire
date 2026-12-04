@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+* Added form specific review notes for omitted inputs, unchecked choices and numeric constraints in browser review, CLI output and MCP inference. Draft contracts and scoring are unchanged.
 * Added explicit cancellation to sign in and invoice review. A double click or held Enter on Run action now stops at review.
 * Added local browser review for saved forms, JSON sample checks and copyable draft contracts and MCP descriptions. The Settings demo now leads into form review.
 

@@ -27,6 +27,15 @@ Allow about two minutes. Use only the supplied synthetic examples.
    description, review the proposed behavior and connect their own authorized
    handler.” Finish with **Reset sample**.
 
+## Optional invoice comparison
+
+Copy the [synthetic invoice markup](../examples/corpus/invoice/page.html)
+into the form review and use `https://invoice.example.com` as the origin.
+Choose **Review form**, then **Check inputs**. The draft accepts a number and
+a text value. Compare that result with the reviewed invoice in the experiment.
+It requires a fixed ID, 2400 cents, EUR and owner approval. The differences
+explain why an inferred tool description needs review before integration.
+
 ## Independent pilot
 
 For an unassisted attempt, skip the walkthrough. Give five developers the

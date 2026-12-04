@@ -153,3 +153,27 @@ test("inert templates and textarea contents never become operations or fields", 
     assert.ok(!candidates.some((candidate) => candidate.id === ignored), ignored);
   }
 });
+
+test("control limitations stay with one candidate and never enter the draft", () => {
+  const plain = '<form id="simple" action="/simple"><input name="query"></form>';
+  const report = infer(`<form id="custom" method="post" action="/apply">
+    <input type="HIDDEN" name="privateMarker" value="sampleMarker">
+    <input type="hidden" name="anotherMarker">
+    <input type="file" name="documentMarker">
+    <input type="radio" name="colour" value="red">
+    <input type="radio" name="colour" value="blue">
+    <input type="number" step="0.5" name="amount">
+    <select name="unit"><option>kg</option></select>
+  </form>${plain}`);
+  const [custom, simple] = report.candidates;
+  assert.equal(custom.reviewNotes.length, 5);
+  assert.equal(new Set(custom.reviewNotes).size, 5);
+  assert.equal(simple.reviewNotes, undefined);
+  assert.doesNotMatch(JSON.stringify(report), /privateMarker|sampleMarker|anotherMarker|documentMarker/);
+  const draft = toPanelDraft(report);
+  assert.deepEqual(draft, toPanelDraft(infer(`<form id="custom" method="post" action="/apply">
+    <input type="checkbox" name="colour">
+    <input type="number" name="amount">
+    <input name="unit">
+  </form>${plain}`)));
+});

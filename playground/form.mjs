@@ -64,17 +64,25 @@ function selectAction(id, moveFocus) {
   // Use the parser's evidence for this candidate. Never repeat the submitted URL.
   const candidate = draft.candidates.find(item => item.id === id);
   const omitted = candidate.unsupported ?? [];
-  const warnings = [];
+  const warnings = [...(candidate.reviewNotes ?? [])];
   if (omitted.length) {
     const names = omitted.slice(0, 3).map(name => name.length > 48 ? name.slice(0, 47) + '…' : name);
     const more = omitted.length > names.length ? ` and ${omitted.length - names.length} more` : '';
     warnings.push(`The draft skips ${names.join(', ')}${more}. Review these field names before using it.`);
   }
   if (!port.endpoint) warnings.push('No destination in the draft. Check the site origin and form action.');
-  message('omissions', warnings.join(' '), warnings.length ? 'error' : '');
+  if (warnings.length) {
+    const list = document.createElement('ul');
+    for (const warning of warnings) {
+      const item = document.createElement('li');
+      item.textContent = warning;
+      list.append(item);
+    }
+    el('omissions').append(list);
+  }
   message('limits', isSample
     ? 'The Settings demo allows this change without approval because it can undo it. A checkbox alone cannot establish that.'
-    : 'Check these guesses against the app. Hidden fields, custom controls and some field names may be missing.');
+    : 'Verify the effect and approval with the app owner. HTML alone cannot establish either.');
   // Suggest schema examples only. Never reuse a value from the pasted form.
   const first = fields[0]?.[0];
   const invalid = first ? { ...valid, [first]: typeof valid[first] === 'string' ? false : String(valid[first]) } : { extra: true };

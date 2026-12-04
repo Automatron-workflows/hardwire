@@ -173,6 +173,18 @@ async function checkForm(page, url) {
   page.off('request', record);
   assert.ok(requests.every(address => address.startsWith(new URL('.', url).href) && address.endsWith('.mjs')), JSON.stringify(requests));
 
+  // The invoice samples fit the guessed schema, even though the actual
+  // controls require a fixed amount, a currency choice and a hidden ID.
+  await page.fill('#source', await readFile(new URL('../examples/corpus/invoice/page.html', import.meta.url), 'utf8'));
+  await page.click('#review');
+  await page.click('#check');
+  assert.equal(await page.textContent('#name'), 'pay-invoice');
+  assert.match(await page.textContent('#omissions'), /hidden inputs/);
+  assert.match(await page.textContent('#omissions'), /limits/);
+  assert.match(await page.textContent('#omissions'), /choices/);
+  assert.match(await page.textContent('#outcome'), /draft only/);
+  assert.equal(await page.textContent('#positive-result'), 'Accepted');
+
   // A synchronously edited capture must never be replaced by the previous task.
   await page.evaluate(() => {
     const source = document.querySelector('#source');
@@ -188,6 +200,7 @@ async function checkForm(page, url) {
   assert.equal(await page.textContent('#name'), 'preferences');
   assert.equal(await page.textContent('#outcome'), '');
   assert.equal(await page.isVisible('#ports'), false);
+  assert.equal(await page.textContent('#omissions'), '');
 }
 
 async function main() {
