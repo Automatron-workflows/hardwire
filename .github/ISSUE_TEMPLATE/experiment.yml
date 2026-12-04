@@ -12,6 +12,7 @@ body:
         - Change a setting
         - All three in the terminal
         - Saved HTML form
+        - Team rule and CI starter
         - Desktop bundle
     validations:
       required: true

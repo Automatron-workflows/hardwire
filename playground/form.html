@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Turn a saved HTML form into a candidate action. Check inputs locally and inspect the MCP tool description.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <link rel="canonical" href="https://automatron-workflows.github.io/hardwire/form.html">
+  <title>Hardwire | Review a form</title>
+  <link rel="stylesheet" href="./form.css">
+  <script type="module" src="./form.mjs"></script>
+</head>
+<body class="review">
+  <header><a href="./" aria-label="Hardwire home">hardwire</a><a class="try-link" href="./experiment.html">Try the actions ↗</a></header>
+  <main>
+    <h1>Review a form.<br><span>Check what it accepts.</span></h1>
+    <p class="intro">Try the email setting or paste sanitized HTML. Your browser reads the text locally and never submits the form.</p>
+    <noscript>Enable JavaScript to review a form locally.</noscript>
+    <div class="workspace">
+      <section>
+        <div class="row"><h2>Saved form</h2><button id="restore">Reset sample</button></div>
+        <label for="origin">Site origin</label>
+        <input id="origin" type="text" autocomplete="off" spellcheck="false">
+        <label for="source">HTML <span>Up to 512 KiB</span></label>
+        <textarea id="source" rows="9" autocomplete="off" spellcheck="false" aria-describedby="privacy"></textarea>
+        <p id="privacy">Remove private values, tokens and credentials before pasting. The origin is a label only.</p>
+        <button class="primary" id="review" hidden>Review form</button>
+      </section>
+      <section aria-labelledby="candidate">
+        <div class="row"><h2 id="candidate">Candidate action</h2></div>
+        <p id="status" role="status"></p>
+        <div id="choice" hidden><label for="ports">Choose an action</label><select id="ports"></select></div>
+        <div id="result" hidden>
+          <h3 id="name" tabindex="-1" aria-describedby="omissions"></h3>
+          <p id="policy"></p>
+          <ul id="fields"></ul>
+          <div id="omissions" role="status"></div>
+          <p id="limits"></p>
+          <label for="positive">Should pass <span>JSON</span></label>
+          <textarea id="positive" aria-describedby="positive-result" rows="1" autocomplete="off" spellcheck="false"></textarea>
+          <p id="positive-result"></p>
+          <label for="negative">Should fail <span>JSON</span></label>
+          <textarea id="negative" aria-describedby="negative-result" rows="1" autocomplete="off" spellcheck="false"></textarea>
+          <p id="negative-result"></p>
+          <button id="check" class="primary">Check inputs</button>
+          <p role="status" id="outcome" tabindex="-1"></p>
+          <a id="try-policy" hidden href="./policy.html">Try a team rule on a sample contract →</a>
+          <details id="inspect"><summary>Contract and MCP tool</summary>
+            <p>Review the draft against your application before connecting a handler. No permission is granted here.</p>
+            <div class="row"><h3>Draft contract</h3><button data-copy="panel">Copy contract</button></div><pre id="panel" tabindex="0"></pre>
+            <div class="row"><h3>MCP description</h3><button data-copy="tool">Copy tool</button></div><pre id="tool" tabindex="0"></pre>
+            <p id="copied" role="status"></p>
+          </details>
+        </div>
+      </section>
+    </div>
+    <details class="next"><summary>Run the sample in your terminal</summary>
+      <p>Use Node 22 or newer. This command checks the bundled email setting.</p>
+      <pre>npx --yes --ignore-scripts --package=https://github.com/Automatron-workflows/hardwire/releases/download/v0.9.0/hardwire-0.9.0.tgz hardwire-form</pre>
+      <a href="https://github.com/Automatron-workflows/hardwire/blob/main/docs/FORM-EXPERIMENT.md">Use your own file ↗</a>
+    </details>
+    <nav><a href="https://github.com/Automatron-workflows/hardwire/blob/main/docs/ADOPT.md">Integration guide ↗</a><a href="https://github.com/Automatron-workflows/hardwire/issues/new?template=experiment.yml">Share feedback ↗</a></nav>
+  </main>
+</body>
+</html>

@@ -4,6 +4,8 @@
 invalid request before local state changes.**
 
 [Open the experiment](https://automatron-workflows.github.io/hardwire/experiment.html).
+After Settings, choose **Review a form** to inspect the inferred version of the
+same preference, or **Replay** to return to sign in. [Demo script](DEMO.md).
 Choose sign in, invoice payment or settings. Run the action, review any requested
 approval, then inspect its result. Reset and try an invalid input.
 
@@ -65,7 +67,10 @@ Open `http://127.0.0.1:8787/playground/experiment.html`.
 Open **Inputs & code** to edit the request, then choose **Use these inputs**.
 The same inspector contains the actual result, call record, compiled tool and
 contract. Escape closes it and returns focus to the control that opened it.
-Editing a request cancels pending approval. Reset starts a new isolated fixture.
+While reviewing sign in or an invoice, choose **Cancel** or press Escape
+outside the inspector to discard the request. The account stays signed out
+or the invoice stays unpaid. Run the action again to start a fresh review.
+Editing a request also cancels pending approval. Reset starts a new isolated fixture.
 After success, **Next example** advances the journey. **Replay** starts again.
 Completed actions cannot run a second time in the same fixture.
 

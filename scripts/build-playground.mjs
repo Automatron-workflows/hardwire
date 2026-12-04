@@ -1,4 +1,5 @@
 // Build a self-contained static site from an explicit list of portable sources.
+import { assets } from '../examples/demo/assets.mjs';
 import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -7,14 +8,17 @@ const output = resolve(root, 'output/playground');
 await rm(output, { recursive: true, force: true });
 await mkdir(resolve(output, 'src'), { recursive: true });
 await mkdir(resolve(output, 'playground'), { recursive: true });
-const core = ['browser', 'panel-schema', 'canonical', 'infer-html', 'mcp', 'score'];
-const assets = ['index.html', 'styles.css', 'app.mjs', 'art.mjs', 'worker.mjs', 'model.mjs', 'samples.mjs', 'comparison.mjs', 'experiment.html', 'experiment.css', 'experiment.mjs', 'experiment-model.mjs'];
-for (const name of core) await copyFile(resolve(root, `src/${name}.mjs`), resolve(output, `src/${name}.mjs`));
-for (const name of assets) await copyFile(resolve(root, 'playground', name), resolve(output, 'playground', name));
+await mkdir(resolve(output, 'examples/ci'), { recursive: true });
+for (const path of assets) await copyFile(resolve(root, path), resolve(output, path));
 const html = await readFile(resolve(root, 'playground/index.html'), 'utf8');
 await writeFile(resolve(output, 'index.html'), html.replace('./styles.css', './playground/styles.css').replace('./app.mjs', './playground/app.mjs'));
-const experiment = await readFile(resolve(root, 'playground/experiment.html'), 'utf8');
-await writeFile(resolve(output, 'experiment.html'), experiment.replace('./experiment.css', './playground/experiment.css').replace('./experiment.mjs', './playground/experiment.mjs'));
+for (const page of ['experiment', 'form', 'policy']) {
+  const source = await readFile(resolve(root, `playground/${page}.html`), 'utf8');
+  await writeFile(resolve(output, `${page}.html`), source
+    .replaceAll('../examples/ci/', './examples/ci/')
+    .replace(`./${page}.css`, `./playground/${page}.css`)
+    .replace(`./${page}.mjs`, `./playground/${page}.mjs`));
+}
 await mkdir(resolve(output, 'assets'), { recursive: true });
 await copyFile(resolve(root, 'docs/assets/demo.png'), resolve(output, 'assets/demo.png'));
 await copyFile(resolve(root, 'LICENSE'), resolve(output, 'LICENSE'));

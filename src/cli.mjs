@@ -299,6 +299,7 @@ async function run(argv) {
     out(`${inference.origin}: ${inference.candidates.length} candidate ports`);
     for (const candidate of inference.candidates) {
       out(`  ${candidate.id.padEnd(24)} ${candidate.kind.padEnd(6)} ${candidate.confidence.padEnd(9)} ${candidate.summary}`);
+      for (const note of candidate.reviewNotes ?? []) out(`    ! ${note}`);
     }
     for (const note of inference.notes) out(`\n! ${note}`);
     return inference.candidates.length > 0 ? 0 : 1;

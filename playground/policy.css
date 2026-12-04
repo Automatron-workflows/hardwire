@@ -1,0 +1,14 @@
+@import url('./form.css');
+.review main { max-width: 730px; padding-top: clamp(16px,5vh,72px); }
+.review section { margin-top: 32px; }
+.review .row { min-height: 56px; border-bottom: 1px solid #30342d; flex-wrap: wrap; }
+.review .row:first-child { padding-bottom: 8px; }
+.review code { color: #c7cfbf; font-size: 13px; }
+.review strong { color: #c6e3aa; font-weight: 500; }
+.review #reason { margin: 18px 0 4px; }
+.review summary { padding-block: 16px; }
+.review summary:focus-visible { outline: 2px solid #c9e4b0; outline-offset: 3px; }
+@media (max-width: 480px) {
+  .review section > .row { display: grid; padding-bottom: 16px; }
+  .review .row { font-size: 14px; }
+}

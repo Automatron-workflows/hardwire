@@ -16,18 +16,23 @@
   <meta property="og:image:alt" content="Hardwire: sign in, invoice payment and settings shown as direct action paths.">
   <meta name="twitter:card" content="summary_large_image">
   <title>Hardwire | Try it</title>
-  <link rel="stylesheet" href="./styles.css?v=film-1">
-  <script type="module" src="./app.mjs?v=film-1"></script>
+  <link rel="stylesheet" href="./styles.css?v=film-2">
+  <script type="module" src="./app.mjs?v=film-2"></script>
 </head>
-<body>
+<body class="showcase">
   <header><a href="./" aria-label="Hardwire home">hardwire</a><a class="try-link" href="./experiment.html">Try it ↗</a></header>
   <main>
     <h1>Agentic actions.<br><span>Without the clicks.</span></h1>
     <section class="cinema" aria-label="Animated comparison of Google sign in, payment and settings">
       <div class="row-symbol before-symbol" title="Before: navigating the interface" aria-hidden="true"><svg viewBox="0 0 24 28"><path d="M3 2v22l6-6 4 8 4-2-4-8h9Z"/></svg></div>
       <div class="row-symbol after-symbol" title="With Hardwire: direct actions" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m14 2-9 12h7l-2 8 9-12h-7Z"/></svg></div>
+      <nav id="chapters" aria-label="Choose a scene">
+        <button type="button" aria-pressed="true">Sign in</button>
+        <button type="button" aria-pressed="false">Invoice</button>
+        <button type="button" aria-pressed="false">Settings</button>
+      </nav>
       <div id="film" class="film" data-phase="0" data-direct="false"></div>
-      <div class="transport"><button id="playback" type="button" aria-label="Pause animation" title="Pause"></button><button id="replay" type="button" aria-label="Replay animation" title="Replay"></button></div>
+      <div class="transport"><button id="playback" type="button" aria-label="Pause animation" title="Pause"></button><div class="timeline" aria-hidden="true"><i></i><i></i><i></i><i></i></div><button id="replay" type="button" aria-label="Replay animation" title="Replay"></button></div>
     </section>
   </main>
   <footer>

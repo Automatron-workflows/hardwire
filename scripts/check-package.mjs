@@ -1,7 +1,7 @@
 // Exercise the tarball a consumer would receive, not imports from the source tree.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -46,6 +46,19 @@ try {
   const version = runNpm(['exec', '--offline', '--', 'hardwire', '--version'], consumer);
   assert.equal(version.trim(), metadata.version);
   execFileSync(process.execPath, [join(installed, 'examples/consumer.mjs')], { cwd: consumer, stdio: 'pipe', timeout: 10000 });
+  // Exercise the starter as application code importing the installed package.
+  const starter = join(consumer, 'contracts');
+  await cp(join(root, 'examples/ci'), starter, { recursive: true });
+  const runStarter = () => execFileSync(process.execPath, ['--test', 'contracts/action.test.mjs'],
+    { cwd: consumer, encoding: 'utf8', stdio: 'pipe', timeout: 10000 });
+  runStarter();
+  const prefs = join(starter, 'preferences.json');
+  const changed = JSON.parse(await readFile(prefs, 'utf8'));
+  changed.ports[0].confirmation = 'none';
+  await writeFile(prefs, JSON.stringify(changed));
+  // Still a valid reversible write, but the application requires confirmation.
+  runNpm(['exec', '--offline', '--', 'hardwire', 'validate', prefs], consumer);
+  assert.throws(runStarter, error => error.status === 1 && error.stdout.includes('Email changes require user confirmation'));
   const experiment = JSON.parse(execFileSync(process.execPath, [join(installed, 'examples/experiment.mjs'), '--json'], { cwd: consumer, encoding: 'utf8', timeout: 10000 }));
   assert.equal(experiment.localOnly, true);
   assert.deepEqual(experiment.results.map(result => result.scenario), ['signin', 'payment', 'settings']);

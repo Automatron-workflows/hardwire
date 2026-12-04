@@ -4,6 +4,40 @@ Start with the email preference from the third demo scene. Generate a candidate
 action contract, accept a boolean, reject a string and produce an MCP tool
 description. Nothing is executed and no account is required.
 
+## In your browser
+
+[Review a form](https://automatron-workflows.github.io/hardwire/form.html) or run
+`npm run dev` and open `http://127.0.0.1:8787/playground/form.html`.
+
+1. Choose **Check inputs**. Compare the boolean with the quoted string.
+2. Open **Contract and MCP tool** to inspect the draft and copy the description.
+3. Replace the HTML with a permitted, sanitized form and enter its site origin.
+   Choose **Review form** and select an action if several are found.
+4. Edit the suggested JSON samples and check them again. A malformed JSON
+   sample needs correction before it can demonstrate a schema rejection.
+
+If a field name such as `order-id` cannot be represented, the page flags it
+for the selected action. A missing destination also prompts you to check the
+origin and form action. Passing samples cover only the fields in the draft.
+The browser and source CLI also flag named hidden and file inputs, radio
+buttons, select choices and explicit numeric limits when detected. These notes
+describe what the draft misses. They add no parameters or permissions.
+
+For example, the invoice fixture includes a hidden invoice ID, a fixed amount
+and a currency selector. A number and a string can satisfy the draft while
+violating all three requirements of the reviewed action. Check the actual
+units, allowed currency, effect and owner approval before using any draft.
+The source command includes `reviewNotes` in JSON when it detects limitations.
+The published 0.9.0 command predates these notes.
+
+Use only synthetic values. Remove sensitive information from markup, labels,
+URLs and inputs before pasting. The page keeps the review in memory. Copying
+a draft places it on your system clipboard. **Reset sample** clears the review
+and restores the email setting. Allow up to 512 KiB of HTML and 256 KiB per
+JSON sample.
+
+## In your terminal
+
 With Node 22 or newer:
 
 ```sh

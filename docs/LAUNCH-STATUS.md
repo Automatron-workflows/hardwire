@@ -1,5 +1,32 @@
 # Launch status
 
+## Developer pilot review, 4 December 2026
+
+The [pilot branch](https://github.com/Automatron-workflows/hardwire/pull/47)
+connects the three local actions to browser form review. The sample matches
+the CLI draft and MCP description. Input checks apply only to the inferred
+schema. Review any skipped names or missing destination before using a draft.
+
+The review build also connects a successful form check to a separate
+email preference contract. The browser previews the consent rule and offers
+the original [starter files](../examples/ci/README.md). Chrome verified the
+failure, recovery and both downloads against repository bytes. The browser
+does not run Node tests. A download alone gives no evidence of adoption.
+
+A maintainer reproduced a double click and held Enter advancing from review
+to local approval in one gesture. With the fix, Chrome stayed at review for
+both sign in and the invoice. Cancel left the initial state and empty call
+record intact. A fresh review still allowed one deliberate approval.
+Chrome touch emulation also stopped at review on a double tap at 390 pixels.
+This is local fixture evidence. It does not verify a real account or payment.
+
+The next decision depends on five independent attempts. Use the
+[pilot instructions](DEMO.md#independent-pilot) and record the first point
+of confusion. Screen reader verification, an independent Windows first run
+and independent native client reports remain open.
+
+## Earlier launch evidence
+
 Evidence updated 17 November 2026. Dated measurements below retain their original
 observation date. Public availability is not evidence of outside
 adoption. The first invitation remains: run one action, change one input and share

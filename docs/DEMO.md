@@ -1,0 +1,82 @@
+# Hardwire demo
+
+[Watch the captioned walkthrough](../.github/assets/developer-pilot.mp4).
+The recording shows the local examples, form review and team rule in Chrome. The opening
+animation illustrates the concept. Its timing does not measure performance.
+
+Run `npm run dev` and open [the film](http://127.0.0.1:8787/playground/).
+Allow about two minutes. Use only the supplied synthetic examples.
+
+## Take the demo offline
+
+From a source checkout with Node 22 or newer, run these commands.
+
+```sh
+npm ci --ignore-scripts
+npm run build:demo
+```
+
+The preview is saved as `output/Hardwire-offline-demo.zip`. Extract the whole
+archive, open a terminal in the extracted `Hardwire` folder and run
+`node start.mjs`. Use the first printed address. The server picks a free port
+on this computer. Press Ctrl+C to stop it. The extracted demo needs no npm
+installation or internet connection. Documentation links open external sites.
+
+Open `Watch.mp4` to watch without Node. Use `Invoice-example.txt` for the
+optional comparison below. The ZIP is a review preview, separate from the
+GitHub package release and desktop bundle.
+
+## Presenter script
+
+1. **Watch.** “An app can describe what an agent may request, which inputs
+   it accepts and whose approval it needs.” Pause the film. “The timing is
+   illustrative. Let’s check what actually happens.”
+2. **Try it.** Run sign in and give local consent. Advance to the invoice.
+   Choose **Try invalid input** to show the altered amount being rejected.
+   Run the original €24 request, choose **Cancel** and show that it stays
+   unpaid. Run it again and approve it locally. “These are fixed
+   examples. No account is connected and no money moves.”
+3. **Settings.** Run the preference change. “This reviewed example knows
+   how to undo the change. What could we learn from its HTML alone?”
+4. **Review a form.** Point out the write and user confirmation. “The
+   checkbox tells us the input type. A reviewer still has to establish
+   whether a change can be undone.” Choose **Check inputs**. Compare
+   `false` with `"false"`.
+5. **Contract and MCP tool.** Open the details. “A developer can copy this
+   description, review the proposed behavior and connect their own authorized
+   handler.” Close the details.
+6. **Try a team rule.** Open the sample contract link. This is a separate
+   reviewed fixture. No form content carries over. Remove confirmation.
+   “The contract still validates because the change is reversible. This team
+   requires consent anyway.” Restore confirmation and download both files.
+   Run the [Node test](../examples/ci/README.md) to reproduce the failure
+   in a project. The browser previews the consent check only.
+
+On phones, the film cycles through one scene at a time. Choose a scene to
+stay on it. With reduced motion, use the scene buttons to compare results.
+
+## Optional invoice comparison
+
+Copy the [synthetic invoice markup](../examples/corpus/invoice/page.html)
+into the form review and use `https://invoice.example.com` as the origin.
+Choose **Review form**, then **Check inputs**. The draft accepts a number and
+a text value. Compare that result with the reviewed invoice in the experiment.
+It requires a fixed ID, 2400 cents, EUR and owner approval. The differences
+explain why an inferred tool description needs review before integration.
+
+## Independent pilot
+
+For an unassisted attempt, skip the walkthrough. Give five developers the
+[form review](https://automatron-workflows.github.io/hardwire/form.html) and
+ask each to demonstrate an accepted and rejected input and locate the MCP
+description. Invite them to try a permitted, sanitized form of their own.
+
+Record completion without help, first confusion and usefulness separately
+for each attempt. Distinguish sample runs from custom forms. Ask for
+[feedback](https://github.com/Automatron-workflows/hardwire/issues/new?template=experiment.yml)
+using synthetic examples only. Keep personal notes private. Prioritize the first
+repeated blocker. Maintainer and automated runs do not count.
+
+## Browser reference
+
+[Desktop](assets/form-1280.png) · [Mobile](assets/form-390.png)

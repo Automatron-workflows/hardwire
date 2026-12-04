@@ -15,6 +15,6 @@ export const credit = (x, y, size = 1) => `<g transform="translate(${x} ${y}) sc
 export const sliders = (x, y) => `<g class="sliders" transform="translate(${x} ${y})"><path d="M-17-12h34M-17 0h34M-17 12h34"/><circle cx="-7" cy="-12" r="4"/><circle cx="10" r="4"/><circle cx="-3" cy="12" r="4"/></g>`;
 export const toggle = (x, y, on = false) => `<g transform="translate(${x} ${y})"><rect class="switch ${on ? 'on' : ''}" x="-22" y="-12" width="44" height="24" rx="12"/><circle class="knob" cx="${on ? 10 : -10}" r="8"/></g>`;
 export const skeleton = (x, y, width) => `<rect class="skeleton" x="${x}" y="${y}" width="${width}" height="5" rx="2.5"/>`;
-export const browser = `<rect class="window" x="24" y="25" width="312" height="218" rx="13"/><path class="hairline" d="M24 54h312"/><g class="dots"><circle cx="40" cy="40" r="2.5"/><circle cx="50" cy="40" r="2.5"/><circle cx="60" cy="40" r="2.5"/></g><rect class="address" x="133" y="36" width="94" height="8" rx="4"/>`;
+export const browser = `<rect class="window" x="24" y="25" width="312" height="218" rx="13"/><path class="hairline" d="M24 54h312"/><g class="dots"><circle cx="40" cy="40" r="2.5"/><circle cx="50" cy="40" r="2.5"/><circle cx="60" cy="40" r="2.5"/></g>`;
 export const cursor = `<g class="cursor"><circle class="click-ring" r="14"/><path d="M0 0v23l6-6 5 11 4-2-5-10h10Z"/></g>`;
 export const success = `<circle class="success-halo" cx="180" cy="144" r="46"/>`;

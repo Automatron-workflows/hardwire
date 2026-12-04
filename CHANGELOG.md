@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+* Added a browser preview of the CI consent check with both starter files available offline. The opening film now shows one selectable scene at a time on phones.
+
+* Added a copyable application policy test and fixed draft compatibility vectors for implementers. Run `npm run conformance` in the source checkout.
+* Added `npm run build:demo` for the offline pilot ZIP. Integration checks rebuild it in two time zones and run the extracted demo outside the checkout.
+* Added form specific review notes for omitted inputs, unchecked choices and numeric constraints in browser review, CLI output and MCP inference. Draft contracts and scoring are unchanged.
+* Added explicit cancellation to sign in and invoice review. A double click or held Enter on Run action now stops at review.
+* Added local browser review for saved forms, JSON sample checks and copyable draft contracts and MCP descriptions. The Settings demo now leads into form review.
+
 * Expanded the synthetic corpus to six cases: blog 100, legacy 60, shop 45, settings 40, sign-in 80 and invoice 40; mean 60.8/100, 2/6 at the 80 threshold. Each fixture records the contract fields inference cannot establish.
 * Recorded a maintainer-run Codex CLI 0.145.0 protocol check with synthetic data; an independent outside report remains open.
 * Audited the experiment by keyboard, fixed redundant live-region writes while preserving repeated error announcements, and added `npm run test:browser` with a Chrome CI workflow for playground tab order, focus, experiment journeys, film playback, reduced motion and narrow layouts.
@@ -9,7 +17,7 @@
 * Added a daily maintainer guide, a scoped work queue and standalone coding assistant instructions.
 * Added `npm run dev` and `npm run check:quick`; full package and bundle verification remains required before merging.
 * Configured weekly dependency update proposals and made independent first run completion explicit in the feedback form.
-* Preserved the public API, contract formats, visual experience and released 0.9.0 artifacts.
+* Preserved the public API, contract formats and released 0.9.0 artifacts.
 
 ## 0.9.0
 

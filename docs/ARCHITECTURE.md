@@ -25,7 +25,9 @@ flowchart TD
 | `panel.mjs`, `trace.mjs` | Preserve the synchronous Node API and build or check trace digests | Node cryptography |
 | `probe.mjs`, `infer.mjs`, `corpus.mjs` | Explicit network and filesystem operations | Bounded reads through documented adapters |
 | `toolkit.mjs`, `mcp-server.mjs` | Expose five fixed inspection tools through the official MCP SDK | Stdio transport; no supplied action execution |
-| `playground/model.mjs`, `worker.mjs` | Keep the bounded inspection helpers available for experiments | Worker messaging only |
+| `playground/model.mjs`, `worker.mjs` | Inspect bounded input and check arguments using the portable core | Worker messaging only |
+| `playground/form.mjs` | Review HTML as text, select a candidate and compare JSON samples | Browser memory, DOM and explicit clipboard writes |
+| `playground/policy.mjs` | Normalize a copy of the CI example and preview the team consent rule | Reads one bundled JSON asset from the same origin. No form content or execution |
 | `playground/comparison.mjs` | Validate and dispatch fixed session, invoice and preference handlers; bind approval to exact requests | Local fixtures and call records |
 | `playground/experiment-model.mjs`, `experiment.mjs` | Review requests, collect explicit local approval and show fixture results | Browser memory and DOM |
 | `examples/experiment.mjs` | Exercise all three handlers and assert rejection, result and duplicate behavior | Local fixtures and stdout |
@@ -64,7 +66,9 @@ three fixed ports: `start-session`, `pay-invoice` and `set-preferences`. It uses
 portable core to pin the contract digest, validate exact arguments and dispatch
 only known local fixture handlers. It is not loaded by the public film. The separate `experiment.html` page imports
 it through `experiment-model.mjs`, which snapshots reviewed arguments and cancels
-pending approval when an input changes. The UI only dispatches after a user
+pending approval when an input changes or the user cancels. The browser
+ignores repeated key presses and extra clicks in a single click sequence on
+the primary control. The UI only dispatches after a user
 action, exposes actual state and records, and resets into a new fixture. Each
 scenario is isolated; the sign in fixture does not authorize the payment fixture.
 Visual phases follow model state. Review stops at a lock, errors stop the route,
@@ -79,6 +83,13 @@ Their levels are local assertions, not remote authentication. Concurrent duplica
 calls, changed contracts and aborted requests cannot dispatch. Tests retain
 coverage for these boundaries and input isolation.
 
+The form review runs inference in a module worker. Editing the source or origin
+terminates pending work and clears the draft. Changing the selected action
+clears prior input results. The page checks both samples with the portable
+validator. It inserts submitted and generated text through text properties,
+never renders the submitted form and has no fixture handler imports.
+The selected tool describes one action. The draft contract includes all actions.
+
 The separate calendar example keeps conflict planning, atomic changes and undo.
 No example connects to a real account or payment provider. The inspection worker
 is also separate from the film. Page delivery uses the hosting provider.
@@ -88,10 +99,17 @@ is also separate from the film. Page delivery uses the hosting provider.
 `npm run demo` serves the playground at `/playground/` and keeps the original
 fixture origin at `/` for probe and inference experiments. The server serves an
 explicit asset allowlist. It does not expose repository files through arbitrary
-paths. The package includes both the film and experiment. The
+paths. The package includes the film, experiment and form review. The
 `hardwire-experiment` binary runs the three fixtures from an installed package.
 
-`npm run build:playground` copies only portable source modules, static assets and
+The dev server, static build and offline ZIP share the explicit portable asset
+list in `examples/demo/assets.mjs`. The ZIP builder reads tracked sources and
+the captioned MP4 directly. It uses the development dependency `fflate` and
+a fixed archive timestamp. The extracted launcher uses Node builtins and the
+same local server on a free loopback port. The video, invoice text and guide
+stay outside the server's asset list.
+
+`npm run build:playground` copies portable source modules, static assets, two downloadable starter files and
 the license into `output/playground`. There is no bundler or third party script.
 The public GitHub Pages workflow runs the full checks before deploying this
 artifact from main. GitHub Pages must use GitHub Actions as its publishing source.

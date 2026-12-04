@@ -1,77 +1,103 @@
-# Hardwire launch
+# Launch Hardwire as an action contract framework
 
-## The invitation
+**The first audience is a team maintaining an MCP server in a Node project.**
+Give that team a useful check on its next pull request. Start with one action
+where an approval change would matter. Keep application policy in a test and
+run it whenever the action description changes.
 
-Run the three actions from the demo. Change an input. Watch validation reject it
-before local state changes. Share the result and the first thing that confused you.
+## The launch demonstration
 
-The optional next step is [bring one saved form](FORM-EXPERIMENT.md), using the
-email preference from the third scene. It produces a candidate contract and
-checks both accepted and rejected arguments without executing an endpoint.
+Open the [captioned walkthrough](../.github/assets/developer-pilot.mp4).
+Use the [interactive demo](DEMO.md) to explain the invoice and the limits of
+inference. Choose **Try a team rule** after checking the sample inputs.
+Preview the consent change, restore it and download both files. Then show
+a real test failure with the [two file starter](../examples/ci/README.md).
 
-The audience is developers building agents, MCP integrations and application
-tooling. The film shows the idea; the experiment demonstrates checked local
-handlers. Keep both links together and describe the experimental boundaries.
+Change a reversible preference from user confirmation to none. The format
+still permits it. The application test fails because the team chose a stricter
+rule. Restore the rule and show the passing test. Ask the developer which
+action they would check in their own repository. This last step is the
+conversion to measure.
 
-## Fourteen day sequence
+## Where it fits
 
-| Days | Work | Evidence |
+[OpenAPI](https://spec.openapis.org/oas/latest.html) describes API operations.
+[MCP](https://modelcontextprotocol.io/specification/2026-07-28/server/tools)
+exposes tools to clients. Hardwire can sit in the review process for both.
+It checks a declared effect, minimum confirmation and input schema, and can
+produce MCP descriptions. The application must enforce real approvals.
+[MCP's annotation guidance](https://blog.modelcontextprotocol.io/posts/2026-03-16-tool-annotations/)
+explains why a tool hint alone cannot establish behavior.
+
+Use reviewed contracts for integration. Treat HTML as an optional way to
+start a draft. There is no OpenAPI importer or WebMCP adapter in this pilot.
+Prioritize an adapter only after two independent teams need the same mapping.
+Require human review of effects, permissions and unsupported constraints.
+
+## Proposed first 90 days
+
+Start the clock when the owner approves the pilot. The targets are proposed
+decisions for the team. No adoption numbers are implied.
+
+| Window | Owner and work | Evidence needed to expand |
 | --- | --- | --- |
-| 1 to 3 | Cinematic experiment, versioned GitHub package, community and setup guides | Fresh installation and one complete local run |
-| 4 to 6 | Invite 20 relevant builders personally and help unblock their first attempt | Five independently completed experiments |
-| 7 to 10 | Publish a short demonstration and reproducible technical walkthrough | Useful reports, questions and outside examples |
-| 11 to 14 | Fix reported friction and ship a follow up based on evidence | Returning users and reviewed contributions |
+| Days 1 to 14 | Maintainer observes independent developers trying the saved form. Then offer the CI starter. Collect the first confusing step before providing help. | Five independent completions. Report attempts, assisted completions, failures and unassisted completions separately. Fix the first repeated blocker. |
+| Days 15 to 45 | Application partner and maintainer review one known action per team. Add the test to each team's existing CI. Check in again after a different change. | Proposed target of three outside repositories with a merged check. At least two run it again on a later change. If they stop after the demo, interview them before adding adapters. |
+| Days 46 to 90 | Maintainer publishes a technical walkthrough after approval. Invite an independent implementer to run the [fixed vectors](../examples/conformance/README.md) in another language. Review mismatches in public using synthetic inputs. | A repeatable partner case study with permission, a report from another implementation and a documented compatibility decision. Delay a stable format if results disagree. |
 
-The MCP Registry path now uses a GitHub desktop bundle and repository OIDC
-identity. npm remains a separate route requiring a verified publisher and scope. A package downloaded from the GitHub release already provides
-a usable distribution route. Two independent desktop client evaluations remain
-a separate evidence goal; protocol tests alone do not satisfy it.
+## Distribution and measurement
 
-Use [the release checklist](LAUNCH-STATUS.md) to distinguish shipped work from
-remaining publication and client checks.
+Use one call to action per audience. Show the film and saved form to a first
+time visitor. Give an MCP maintainer the starter and failing change. Give a
+language implementer the specification and vectors. Start with GitHub
+Discussions and one relevant developer community after outreach approval.
+Expand only once a team can describe what the check caught or saved.
 
-Track voluntary reports in GitHub. Record first run completion, return use,
-contributions and repository traffic separately. No tracking is added to the
-demo. Ten independent users, three returning users and three outside
-contributions are working goals. One thousand stars is a stretch target, not a
-forecast or a claim of adoption.
+The primary measure is **outside repositories running a Hardwire check on
+two distinct changes within 30 days**. Count one repository once per window.
+Exclude Hardwire itself, sample forks without an integration, automated
+reruns and maintainer trials. Record voluntary reports or public links with
+consent. Use private notes for confidential teams. Unknown results remain
+unknown. Track time to first passing check, false alarms and abandoned
+integrations alongside repeat use. The demo collects no telemetry.
 
-## Shareable assets
+## Release decisions
 
-The README uses a [GIF capture](assets/demo.gif) of the live film. Use the
-[MP4 clip](assets/demo.mp4) for posts and link to the working experiment beside it.
-The capture shows an authored illustration, not measured browser automation or
-payment performance. It was recorded at the browser capture cadence, preserving
-elapsed timing; the interactive film is the full motion reference.
+1. Before promoting the pilot, review outstanding dependency advisories,
+   verify the intended package, bundle and Pages routes, and disclose open
+   accessibility and host checks. Keep the existing tagged distribution until
+   the owner verifies a scoped npm identity. Never replace an existing asset.
+2. Before calling the format stable, publish the compatibility policy,
+   migration examples and mismatch reports. Require a public proposal, tests,
+   maintainer review and input from an external implementer for changes to
+   normalization, digests or confirmation semantics. Preserve previous vectors.
+3. Keep inference claims and execution decisions separate. Follow the
+   [roadmap](ROADMAP.md) for 30 to 50 permitted real pages, reviewed outcomes,
+   failure reporting and a consenting application partner. No calendar date
+   or popularity target authorizes a general executor.
 
-[Ready to adapt: launch posts, personal invitation and first cohort checklist](LAUNCH-KIT.md).
+## Draft public post for after the merge
 
-## Draft public post
+**Hardwire catches changes to agent action contracts in pull requests.**
 
-I built Hardwire to make application actions explicit before an agent uses them.
+A developer removes user confirmation from an email preference. The action is
+reversible and its inputs still validate. Should the change ship?
 
-The demo shows three familiar tasks: sign in, pay an invoice and change a setting.
-You can now run all three locally, change the inputs and see what gets blocked.
+Our example team requires consent. Its test fails on that exact change. You
+can reproduce it with one small JSON file and one Node test. No account,
+model or connected application is required. Your app still owns identity,
+authorization and execution.
 
-No app or API key needed. The examples use local fixtures, so no accounts connect
-and no money moves. The toolkit validates the contract; your app still owns its
-authentication, approvals and handlers.
+[Try the example](https://github.com/Automatron-workflows/hardwire/tree/main/examples/ci).
+Which action in your project would you check first?
 
-Try it: https://automatron-workflows.github.io/hardwire/experiment.html
-Code: https://github.com/Automatron-workflows/hardwire
+## Draft invitation to a maintainer
 
-If you are building agents, I would like to hear where the first experiment
-breaks or becomes confusing. There are scoped contribution tasks on GitHub too.
+I'm testing a way to review changes to agent actions in CI. Would you try
+one [example](https://github.com/Automatron-workflows/hardwire/tree/main/examples/ci)
+and tell me where the test would fit in your project? A reason you would skip
+it is useful too. Please use only synthetic data.
 
-## Draft personal invitation
-
-I am testing Hardwire with developers building agent integrations. There is one
-short experiment around sign in, invoice payment and settings. It runs on local
-fixtures and needs no API key.
-
-Would you try one action, change an input and tell me the first thing that was
-unclear? Here is the experiment:
-https://automatron-workflows.github.io/hardwire/experiment.html
-
-These are drafts, not messages sent. Adapt them to a specific recipient and follow
-each community's posting rules. Do not coordinate votes or buy engagement.
+The [launch kit](LAUNCH-KIT.md) contains the separate saved form invitation
+and pilot checklist. These drafts have not been sent. Verify links after
+merge and get explicit outreach approval before posting or contacting anyone.

@@ -47,3 +47,21 @@ test('form command has useful output and refuses incomplete or duplicate argumen
   assert.equal(custom.status, 0, custom.stderr);
   assert.match(custom.stdout, /No endpoint was called/);
 });
+
+test('form command reports only the selected action limitations in text and JSON', () => {
+  const extra = '<form id="profile" method="post" action="/profile"><input type="hidden" name="marker" value="unused"><input name="title"></form>';
+  assert.equal(inspectForm({ ...input, html: html + extra, portId: 'preferences' }).reviewNotes, undefined);
+  const script = fileURLToPath(new URL('../examples/form.mjs', import.meta.url));
+  const capture = fileURLToPath(new URL('../examples/corpus/invoice/page.html', import.meta.url));
+  const args = [script, '--html', capture, '--origin', 'https://invoice.example.com',
+    '--valid', '{"amount":1,"currency":"example"}', '--invalid', '{"amount":"1","currency":"example"}'];
+  const json = spawnSync(process.execPath, [...args, '--json'], { encoding: 'utf8' });
+  assert.equal(json.status, 0, json.stderr);
+  const result = JSON.parse(json.stdout);
+  assert.equal(result.reviewNotes.length, 3);
+  assert.equal(result.executed, false);
+  assert.equal(result.tool.inputSchema.properties.invoiceId, undefined);
+  const text = spawnSync(process.execPath, args, { encoding: 'utf8' });
+  assert.equal(text.status, 0, text.stderr);
+  for (const note of result.reviewNotes) assert.ok(text.stdout.includes(note));
+});

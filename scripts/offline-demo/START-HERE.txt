@@ -1,0 +1,32 @@
+Hardwire
+Agentic actions. Without the clicks.
+
+Open Watch.mp4 for the captioned walkthrough.
+
+To use the interactive demo, extract the whole ZIP. Open a terminal in the
+Hardwire folder and run this command with Node.js 22 or newer.
+
+  node start.mjs
+
+Open the first printed address in your browser. Keep the terminal open until
+you finish, then press Ctrl+C. The server listens only on this computer.
+The interactive examples work offline. Documentation and feedback links
+open external sites and need an internet connection.
+
+1. Watch the illustration and choose Try it. The timing is illustrative.
+2. Run sign in and give local consent.
+3. On the invoice, try invalid input. Run the original request, then cancel.
+   Check that it stays unpaid. Run it again and approve the exact amount.
+4. Turn off marketing emails and choose Review a form.
+5. Choose Check inputs. Compare false with "false". Open Contract and MCP tool.
+6. Choose Try a team rule. Remove confirmation from the separate sample.
+   The format passes but the team rule fails. Restore it to see both files.
+   Installing the package in your own project requires internet access.
+7. Return to Review a form. For a second example, copy the contents of Invoice-example.txt into the
+   HTML box. Enter https://invoice.example.com as the origin and choose
+   Review form. Check inputs and compare the warnings with step 3.
+
+The three actions change only local demo state. No accounts are connected
+and no money moves. Use synthetic or sanitized HTML. The form review checks
+a draft and never submits the form. Review real behavior and permissions
+with the application owner before integrating a handler.

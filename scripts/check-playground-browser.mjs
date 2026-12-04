@@ -64,6 +64,149 @@ async function reload(page, url) {
   await page.waitForSelector('#run');
 }
 
+async function checkApprovalGestures(page, url) {
+  for (const scenario of ['signin', 'payment']) {
+    await reload(page, url + '#' + scenario);
+    const before = await page.textContent('#readback');
+    const assertPending = async () => {
+      assert.equal(await page.getAttribute('#stage', 'data-phase'), 'review');
+      assert.equal(await page.textContent('#readback'), before);
+      assert.equal(await page.textContent('#record'), 'No action executed.');
+      assert.equal(await page.isVisible('#cancel'), true);
+    };
+    await page.dblclick('#run');
+    await assertPending();
+    await page.press('#cancel', 'Enter');
+    assert.equal((await focus(page)).id, 'run');
+    assert.equal(await page.textContent('#readback'), before);
+    assert.equal(await page.textContent('#record'), 'No action executed.');
+    assert.equal(await page.isVisible('#cancel'), false);
+
+    // A held key sends repeated keydown events before the first keyup.
+    await page.keyboard.down('Enter');
+    await page.keyboard.down('Enter');
+    await page.keyboard.up('Enter');
+    await assertPending();
+    await page.click('#inspect');
+    await page.keyboard.press('Escape');
+    await assertPending();
+    await page.keyboard.press('Escape');
+    await waitPhase(page, 'idle');
+    assert.equal((await focus(page)).id, 'run');
+    assert.equal(await page.textContent('#record'), 'No action executed.');
+    await page.keyboard.press('Enter');
+    await assertPending();
+    await page.keyboard.press('Enter');
+    await waitPhase(page, 'complete');
+    assert.notEqual(await page.textContent('#readback'), before);
+  }
+}
+
+async function checkForm(page, url) {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(url + '#settings');
+  await page.click('#run');
+  await waitPhase(page, 'complete');
+  await page.click('#replay-scenes');
+  assert.equal(await page.getAttribute('[data-scenario="signin"]', 'aria-pressed'), 'true');
+  await page.click('button[data-scenario="settings"]');
+  await page.click('#run');
+  await waitPhase(page, 'complete');
+  await page.press('#run', 'Enter');
+  await page.waitForURL(new URL('form.html', url).href);
+  await page.waitForSelector('#check');
+  assert.equal(await page.textContent('#name'), 'preferences');
+  await page.press('#check', 'Enter');
+  assert.equal(await page.textContent('#positive-result'), 'Accepted');
+  assert.match(await page.textContent('#negative-result'), /Rejected.*boolean/);
+  await page.click('#inspect summary');
+  assert.equal(JSON.parse(await page.textContent('#tool')).name, 'preferences');
+  assert.equal(JSON.parse(await page.textContent('#panel')).ports[0].confirmation, 'user');
+  for (const width of [1280, 640, 390, 320]) {
+    await page.setViewportSize({ width, height: 850 });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), String(width));
+  }
+
+  assert.ok(await page.isVisible('#try-policy'));
+  await page.fill('#negative', '{');
+  assert.equal(await page.isVisible('#try-policy'), false);
+  assert.equal(await page.textContent('#outcome'), '');
+  await page.click('#check');
+  assert.match(await page.textContent('#negative-result'), /valid JSON/);
+  await page.fill('#negative', '{}');
+  await page.click('#check');
+  assert.match(await page.textContent('#negative-result'), /Accepted/);
+  await page.fill('#origin', 'invalid');
+  assert.equal(await page.textContent('#panel'), '');
+  await page.click('#review');
+  await page.waitForSelector('#status[data-state="error"]');
+  assert.match(await page.textContent('#status'), /origin/);
+  await page.fill('#origin', 'https://example.com');
+  await page.fill('#source', '<main>No form</main>');
+  await page.click('#review');
+  await page.waitForSelector('#status[data-state="error"]');
+  assert.match(await page.textContent('#status'), /No action/);
+
+  const requests = [];
+  const record = request => requests.push(request.url());
+  page.on('request', record);
+  await page.fill('#source', '<img src="/never"><form id="one" action="/never"><input name="q" required></form>' +
+    '<form id="two" action="https://elsewhere.example/orders" method="post"><input name="amount" type="number"><input name="order-id" required></form>');
+  await page.press('#review', 'Enter');
+  await page.waitForSelector('#ports');
+  assert.equal((await focus(page)).id, 'ports');
+  assert.equal(await page.isVisible('#check'), false);
+  await page.selectOption('#ports', 'one');
+  await page.click('#check');
+  assert.equal(await page.textContent('#positive-result'), 'Accepted');
+  await page.selectOption('#ports', 'two');
+  assert.equal(await page.textContent('#outcome'), '');
+  assert.equal(JSON.parse(await page.textContent('#tool')).name, 'two');
+  await page.click('#check');
+  assert.equal(await page.textContent('#positive-result'), 'Accepted');
+  assert.match(await page.textContent('#omissions'), /order-id/);
+  assert.match(await page.textContent('#omissions'), /destination/);
+  assert.doesNotMatch(await page.textContent('#omissions'), /elsewhere/);
+  assert.match(await page.textContent('#outcome'), /draft only/);
+  assert.equal(await page.isVisible('#try-policy'), false);
+  await page.selectOption('#ports', 'one');
+  assert.equal(await page.textContent('#omissions'), '');
+  assert.equal(await page.textContent('#outcome'), '');
+  assert.equal(await page.locator('img, form').count(), 0);
+  page.off('request', record);
+  assert.ok(requests.every(address => address.startsWith(new URL('.', url).href) && address.endsWith('.mjs')), JSON.stringify(requests));
+
+  // The invoice samples fit the guessed schema, even though the actual
+  // controls require a fixed amount, a currency choice and a hidden ID.
+  await page.fill('#source', await readFile(new URL('../examples/corpus/invoice/page.html', import.meta.url), 'utf8'));
+  await page.click('#review');
+  await page.click('#check');
+  assert.equal(await page.textContent('#name'), 'pay-invoice');
+  assert.match(await page.textContent('#omissions'), /hidden inputs/);
+  assert.match(await page.textContent('#omissions'), /limits/);
+  assert.match(await page.textContent('#omissions'), /choices/);
+  assert.match(await page.textContent('#outcome'), /draft only/);
+  assert.equal(await page.isVisible('#try-policy'), false);
+  assert.equal(await page.textContent('#positive-result'), 'Accepted');
+
+  // A synchronously edited capture must never be replaced by the previous task.
+  await page.evaluate(() => {
+    const source = document.querySelector('#source');
+    source.dispatchEvent(new Event('input'));
+    document.querySelector('#review').click();
+    source.value = 'é'.repeat(262145);
+    source.dispatchEvent(new Event('input'));
+  });
+  await page.click('#review');
+  assert.match(await page.textContent('#status'), /512 KiB/);
+  await page.click('#restore');
+  await page.waitForSelector('#check');
+  assert.equal(await page.textContent('#name'), 'preferences');
+  assert.equal(await page.textContent('#outcome'), '');
+  assert.equal(await page.isVisible('#ports'), false);
+  assert.equal(await page.textContent('#omissions'), '');
+}
+
 async function main() {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const url = `http://127.0.0.1:${server.address().port}/experiment.html`;
@@ -96,7 +239,7 @@ async function main() {
 
     // Keyboard order reaches every control with a visible focus outline.
     const tabOrder = [];
-    for (let index = 0; index < 10; index++) {
+    for (let index = 0; index < 11; index++) {
       await page.keyboard.press('Tab');
       tabOrder.push(await page.evaluate(() => {
         const element = document.activeElement;
@@ -111,7 +254,7 @@ async function main() {
     }
     assert.deepEqual(tabOrder.map(entry => entry.label), [
       'hardwire', 'Watch ↗', 'Sign in', 'Invoice', 'Settings',
-      'Run action', 'Try invalid input', 'Inputs & code', 'Reset experiment', 'GitHub ↗',
+      'Run action', 'Try invalid input', 'Inputs & code', 'Reset experiment', 'Review a form ↗', 'GitHub ↗',
     ]);
     assert.ok(tabOrder.every(entry => entry.outline === 'solid 2px'), JSON.stringify(tabOrder));
 
@@ -219,7 +362,8 @@ async function main() {
     await page.keyboard.press('Enter');
     await waitPhase(page, 'complete');
     assert.equal(await feedback(page), 'Off');
-    assert.equal(await page.textContent('#run'), 'Replay');
+    assert.equal(await page.textContent('#run'), 'Review a form →');
+    assert.equal(await page.isVisible('#replay-scenes'), true);
     await page.locator('#reset').focus();
     await page.keyboard.press('Enter');
     await waitPhase(page, 'idle');
@@ -272,7 +416,7 @@ async function main() {
       await page.setViewportSize({ width, height: 800 });
       const layout = await page.evaluate(() => {
         const run = document.querySelector('#run').getBoundingClientRect();
-        const utilities = [...document.querySelectorAll('.utilities button')]
+        const utilities = [...document.querySelectorAll('.utilities button:not([hidden])')]
           .map(button => Math.round(button.getBoundingClientRect().height));
         return {
           viewport: innerWidth,
@@ -295,6 +439,34 @@ async function main() {
 
     assert.deepEqual(pageErrors, []);
 
+    await checkApprovalGestures(page, url);
+    await checkForm(page, url);
+    await page.press('#check', 'Enter');
+    assert.equal((await focus(page)).id, 'outcome');
+    await page.keyboard.press('Tab');
+    assert.equal((await focus(page)).id, 'try-policy');
+    await page.keyboard.press('Enter');
+    await page.waitForURL(new URL('policy.html', url).href);
+    await page.waitForSelector('#change');
+    assert.equal(await page.getAttribute('#rule', 'data-state'), 'good');
+    await page.press('#change', 'Enter');
+    assert.match(await page.textContent('#confirmation'), /none/);
+    assert.equal(await page.getAttribute('#rule', 'data-state'), 'error');
+    assert.match(await page.textContent('#format'), /Valid/);
+    await page.press('#change', 'Enter');
+    assert.equal(await page.getAttribute('#rule', 'data-state'), 'good');
+    for (const width of [1280, 640, 390, 320]) {
+      await page.setViewportSize({ width, height: 850 });
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), String(width));
+    }
+    for (const name of ['preferences.json', 'action.test.mjs']) {
+      const pending = page.waitForEvent('download');
+      await page.click(`a[download][href$="${name}"]`);
+      const file = await pending;
+      assert.equal(file.suggestedFilename(), name);
+      assert.deepEqual(await readFile(await file.path()), await readFile(new URL('../examples/ci/' + name, import.meta.url)));
+    }
+
     // Film playback, disclosure and reduced-motion primitives.
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -309,6 +481,20 @@ async function main() {
     assert.equal(initialFilm.hidden, true);
     assert.equal(initialFilm.expanded, 'false');
 
+    assert.equal(await page.locator('.scene:visible').count(), 3);
+    await page.click('#playback');
+    for (const width of [640, 390, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      for (const [index, id] of ['signin', 'payment', 'settings'].entries()) {
+        await page.locator('#chapters button').nth(index).press('Enter');
+        assert.equal(await page.locator('.scene:visible').count(), 1);
+        const scene = await page.locator('.scene.' + id).boundingBox();
+        assert.ok(scene && scene.y + scene.height <= (await page.locator('.transport').boundingBox()).y);
+        assert.ok((await filmState(page)).paused);
+      }
+    }
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.click('#playback');
     await page.locator('#playback').focus();
     await page.keyboard.press('Enter');
     assert.equal((await filmState(page)).label, 'Play animation');
@@ -368,7 +554,7 @@ async function main() {
     assert.equal(reducedReplay.phase, '3');
 
     assert.deepEqual(pageErrors, []);
-    console.log('Browser playground check passed: tab order, focus, experiment journeys and dialog, film playback and disclosure, reduced motion and 640/390/320 layout.');
+    console.log('Browser playground check passed: tab order, focus, experiment journeys and dialog, form review, team rule and downloads, film playback and disclosure, reduced motion and 640/390/320 layout.');
   } finally {
     await browser?.close();
     await new Promise(resolve => server.close(resolve));

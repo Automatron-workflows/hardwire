@@ -1,0 +1,373 @@
+{
+  "canonical": [
+    {
+      "id": "utf16-order",
+      "input": {
+        "": 1,
+        "😀": 2,
+        "a": "café"
+      },
+      "expected": "{\"a\":\"café\",\"😀\":2,\"\":1}"
+    },
+    {
+      "id": "array-and-escaping",
+      "input": [
+        true,
+        null,
+        "A\n\"B\"",
+        false
+      ],
+      "expected": "[true,null,\"A\\n\\\"B\\\"\",false]"
+    },
+    {
+      "id": "numeric-boundaries",
+      "input": [
+        0.000001,
+        1e-7,
+        1e+21
+      ],
+      "expected": "[0.000001,1e-7,1e+21]"
+    }
+  ],
+  "panels": [
+    {
+      "id": "defaults-and-order",
+      "input": {
+        "panel": "hardwire.panel/1",
+        "origin": "https://SHOP.example.com:443/",
+        "revision": "v1",
+        "ports": [
+          {
+            "id": "set-email",
+            "kind": "write",
+            "summary": "Set email updates.",
+            "parameters": {
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "enabled"
+              ]
+            }
+          },
+          {
+            "id": "get-total",
+            "kind": "read",
+            "summary": "Read total in €."
+          }
+        ]
+      },
+      "canonical": "{\"origin\":\"https://shop.example.com\",\"panel\":\"hardwire.panel/1\",\"ports\":[{\"confirmation\":\"none\",\"id\":\"get-total\",\"kind\":\"read\",\"parameters\":{\"additionalProperties\":false,\"properties\":{},\"required\":[],\"type\":\"object\"},\"preconditions\":[],\"reversible\":false,\"summary\":\"Read total in €.\"},{\"confirmation\":\"user\",\"id\":\"set-email\",\"kind\":\"write\",\"parameters\":{\"additionalProperties\":false,\"properties\":{\"enabled\":{\"type\":\"boolean\"}},\"required\":[\"enabled\"],\"type\":\"object\"},\"preconditions\":[],\"reversible\":false,\"summary\":\"Set email updates.\"}],\"revision\":\"v1\"}",
+      "digest": "sha256:4a144573f2772c5f8a791c864ca7f29db7372a038061e7058e46c00ebe571134",
+      "toolNames": [
+        "get_total",
+        "set_email"
+      ],
+      "calls": [
+        {
+          "port": "get-total",
+          "params": {},
+          "accepted": true
+        },
+        {
+          "port": "get-total",
+          "params": {
+            "other": 1
+          },
+          "error": "hardwire_params_invalid"
+        },
+        {
+          "port": "set-email",
+          "params": {
+            "enabled": false
+          },
+          "accepted": true
+        },
+        {
+          "port": "set-email",
+          "params": {
+            "enabled": "false"
+          },
+          "error": "hardwire_params_invalid"
+        },
+        {
+          "port": "set-email",
+          "params": {},
+          "error": "hardwire_params_invalid"
+        }
+      ]
+    },
+    {
+      "id": "reversible-write",
+      "input": {
+        "panel": "hardwire.panel/1",
+        "origin": "https://SHOP.example.com:443/",
+        "revision": "v2",
+        "ports": [
+          {
+            "id": "set-email",
+            "kind": "write",
+            "summary": "Set email updates.",
+            "parameters": {
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "enabled"
+              ]
+            },
+            "reversible": true,
+            "confirmation": "none"
+          }
+        ]
+      },
+      "canonical": "{\"origin\":\"https://shop.example.com\",\"panel\":\"hardwire.panel/1\",\"ports\":[{\"confirmation\":\"none\",\"id\":\"set-email\",\"kind\":\"write\",\"parameters\":{\"additionalProperties\":false,\"properties\":{\"enabled\":{\"type\":\"boolean\"}},\"required\":[\"enabled\"],\"type\":\"object\"},\"preconditions\":[],\"reversible\":true,\"summary\":\"Set email updates.\"}],\"revision\":\"v2\"}",
+      "digest": "sha256:98dedd3fc28fd737ddbb3d7c2c69f0e556816f0a9341109de9726036d0e061d0",
+      "toolNames": [
+        "set_email"
+      ],
+      "calls": [
+        {
+          "port": "set-email",
+          "params": {
+            "enabled": true
+          },
+          "accepted": true
+        },
+        {
+          "port": "set-email",
+          "params": {
+            "enabled": true,
+            "extra": false
+          },
+          "error": "hardwire_params_invalid"
+        }
+      ]
+    },
+    {
+      "id": "owner-floors",
+      "input": {
+        "panel": "hardwire.panel/1",
+        "origin": "https://SHOP.example.com:443/",
+        "revision": "v1",
+        "ports": [
+          {
+            "id": "remove-item",
+            "kind": "destructive",
+            "summary": "Remove an item."
+          },
+          {
+            "id": "pay-invoice",
+            "kind": "payment",
+            "summary": "Pay the fixed invoice.",
+            "parameters": {
+              "properties": {
+                "currency": {
+                  "type": "string",
+                  "enum": [
+                    "EUR"
+                  ]
+                },
+                "amount": {
+                  "type": "integer",
+                  "enum": [
+                    2400
+                  ]
+                }
+              },
+              "required": [
+                "currency",
+                "amount"
+              ]
+            }
+          }
+        ]
+      },
+      "canonical": "{\"origin\":\"https://shop.example.com\",\"panel\":\"hardwire.panel/1\",\"ports\":[{\"confirmation\":\"owner\",\"id\":\"pay-invoice\",\"kind\":\"payment\",\"parameters\":{\"additionalProperties\":false,\"properties\":{\"amount\":{\"enum\":[2400],\"type\":\"integer\"},\"currency\":{\"enum\":[\"EUR\"],\"type\":\"string\"}},\"required\":[\"amount\",\"currency\"],\"type\":\"object\"},\"preconditions\":[],\"reversible\":false,\"summary\":\"Pay the fixed invoice.\"},{\"confirmation\":\"owner\",\"id\":\"remove-item\",\"kind\":\"destructive\",\"parameters\":{\"additionalProperties\":false,\"properties\":{},\"required\":[],\"type\":\"object\"},\"preconditions\":[],\"reversible\":false,\"summary\":\"Remove an item.\"}],\"revision\":\"v1\"}",
+      "digest": "sha256:b5dd8a4873519bd0d9e077bbe590b8280eb1e9b3a9aff8a182af26d24987605d",
+      "toolNames": [
+        "pay_invoice",
+        "remove_item"
+      ],
+      "calls": [
+        {
+          "port": "pay-invoice",
+          "params": {
+            "amount": 2400,
+            "currency": "EUR"
+          },
+          "accepted": true
+        },
+        {
+          "port": "pay-invoice",
+          "params": {
+            "amount": 2500,
+            "currency": "EUR"
+          },
+          "error": "hardwire_params_invalid"
+        },
+        {
+          "port": "pay-invoice",
+          "params": {
+            "amount": 2400,
+            "currency": "USD"
+          },
+          "error": "hardwire_params_invalid"
+        },
+        {
+          "port": "remove-item",
+          "params": {},
+          "accepted": true
+        }
+      ]
+    }
+  ],
+  "invalid": [
+    {
+      "id": "weak-write",
+      "input": {
+        "panel": "hardwire.panel/1",
+        "origin": "https://SHOP.example.com:443/",
+        "revision": "v1",
+        "ports": [
+          {
+            "id": "set-email",
+            "kind": "write",
+            "summary": "Set email updates.",
+            "parameters": {
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "enabled"
+              ]
+            },
+            "confirmation": "none"
+          }
+        ]
+      },
+      "error": "hardwire_confirmation_weakened"
+    },
+    {
+      "id": "weak-payment",
+      "input": {
+        "panel": "hardwire.panel/1",
+        "origin": "https://SHOP.example.com:443/",
+        "revision": "v1",
+        "ports": [
+          {
+            "id": "pay-invoice",
+            "kind": "payment",
+            "summary": "Pay the fixed invoice.",
+            "parameters": {
+              "properties": {
+                "currency": {
+                  "type": "string",
+                  "enum": [
+                    "EUR"
+                  ]
+                },
+                "amount": {
+                  "type": "integer",
+                  "enum": [
+                    2400
+                  ]
+                }
+              },
+              "required": [
+                "currency",
+                "amount"
+              ]
+            },
+            "confirmation": "user"
+          }
+        ]
+      },
+      "error": "hardwire_confirmation_weakened"
+    },
+    {
+      "id": "weak-destructive",
+      "input": {
+        "panel": "hardwire.panel/1",
+        "origin": "https://SHOP.example.com:443/",
+        "revision": "v1",
+        "ports": [
+          {
+            "id": "remove-item",
+            "kind": "destructive",
+            "summary": "Remove an item.",
+            "confirmation": "user"
+          }
+        ]
+      },
+      "error": "hardwire_confirmation_weakened"
+    },
+    {
+      "id": "duplicate-id",
+      "input": {
+        "panel": "hardwire.panel/1",
+        "origin": "https://SHOP.example.com:443/",
+        "revision": "v1",
+        "ports": [
+          {
+            "id": "get-total",
+            "kind": "read",
+            "summary": "Read total in €."
+          },
+          {
+            "id": "get-total",
+            "kind": "read",
+            "summary": "Read total in €."
+          }
+        ]
+      },
+      "error": "hardwire_port_duplicate"
+    },
+    {
+      "id": "unsupported-schema",
+      "input": {
+        "panel": "hardwire.panel/1",
+        "origin": "https://SHOP.example.com:443/",
+        "revision": "v1",
+        "ports": [
+          {
+            "id": "set-email",
+            "kind": "write",
+            "summary": "Set email updates.",
+            "parameters": {
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "optional": true
+                }
+              }
+            }
+          }
+        ]
+      },
+      "error": "hardwire_schema_invalid"
+    },
+    {
+      "id": "unknown-version",
+      "input": {
+        "panel": "hardwire.panel/2",
+        "origin": "https://SHOP.example.com:443/",
+        "revision": "v1",
+        "ports": [
+          {
+            "id": "get-total",
+            "kind": "read",
+            "summary": "Read total in €."
+          }
+        ]
+      },
+      "error": "hardwire_version_unsupported"
+    }
+  ]
+}

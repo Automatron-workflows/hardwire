@@ -114,6 +114,13 @@ The server exposes exactly five fixed inspection tools. It has no browse, file,
 shell, login or mutation tool. [The MCP guide](MCP.md) has the checkout
 alternative, a first task and troubleshooting.
 
+## Add a pull request check
+
+Copy the [application starter](../examples/ci/README.md) into your project
+and run `node --test contracts/action.test.mjs`. The example pairs a reviewed
+action with an independent application expectation. Try the documented policy
+change and make sure CI catches it before adapting the example.
+
 ## First integration checklist
 
 1. Pick one action with a clear input and a known effect.
