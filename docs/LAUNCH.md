@@ -7,9 +7,11 @@ run it whenever the action description changes.
 
 ## The launch demonstration
 
-Open the [44 second walkthrough](../.github/assets/developer-pilot.mp4).
+Open the [captioned walkthrough](../.github/assets/developer-pilot.mp4).
 Use the [interactive demo](DEMO.md) to explain the invoice and the limits of
-inference. Then show a real test failure with the [two file starter](../examples/ci/README.md).
+inference. Choose **Try a team rule** after checking the sample inputs.
+Preview the consent change, restore it and download both files. Then show
+a real test failure with the [two file starter](../examples/ci/README.md).
 
 Change a reversible preference from user confirmation to none. The format
 still permits it. The application test fails because the team chose a stricter

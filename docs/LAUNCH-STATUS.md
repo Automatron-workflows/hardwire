@@ -7,6 +7,12 @@ connects the three local actions to browser form review. The sample matches
 the CLI draft and MCP description. Input checks apply only to the inferred
 schema. Review any skipped names or missing destination before using a draft.
 
+The review build also connects a successful form check to a separate
+email preference contract. The browser previews the consent rule and offers
+the original [starter files](../examples/ci/README.md). Chrome verified the
+failure, recovery and both downloads against repository bytes. The browser
+does not run Node tests. A download alone gives no evidence of adoption.
+
 A maintainer reproduced a double click and held Enter advancing from review
 to local approval in one gesture. With the fix, Chrome stayed at review for
 both sign in and the invoice. Cancel left the initial state and empty call

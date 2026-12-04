@@ -127,7 +127,9 @@ async function checkForm(page, url) {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), String(width));
   }
 
+  assert.ok(await page.isVisible('#try-policy'));
   await page.fill('#negative', '{');
+  assert.equal(await page.isVisible('#try-policy'), false);
   assert.equal(await page.textContent('#outcome'), '');
   await page.click('#check');
   assert.match(await page.textContent('#negative-result'), /valid JSON/);
@@ -166,6 +168,7 @@ async function checkForm(page, url) {
   assert.match(await page.textContent('#omissions'), /destination/);
   assert.doesNotMatch(await page.textContent('#omissions'), /elsewhere/);
   assert.match(await page.textContent('#outcome'), /draft only/);
+  assert.equal(await page.isVisible('#try-policy'), false);
   await page.selectOption('#ports', 'one');
   assert.equal(await page.textContent('#omissions'), '');
   assert.equal(await page.textContent('#outcome'), '');
@@ -183,6 +186,7 @@ async function checkForm(page, url) {
   assert.match(await page.textContent('#omissions'), /limits/);
   assert.match(await page.textContent('#omissions'), /choices/);
   assert.match(await page.textContent('#outcome'), /draft only/);
+  assert.equal(await page.isVisible('#try-policy'), false);
   assert.equal(await page.textContent('#positive-result'), 'Accepted');
 
   // A synchronously edited capture must never be replaced by the previous task.
@@ -437,6 +441,31 @@ async function main() {
 
     await checkApprovalGestures(page, url);
     await checkForm(page, url);
+    await page.press('#check', 'Enter');
+    assert.equal((await focus(page)).id, 'outcome');
+    await page.keyboard.press('Tab');
+    assert.equal((await focus(page)).id, 'try-policy');
+    await page.keyboard.press('Enter');
+    await page.waitForURL(new URL('policy.html', url).href);
+    await page.waitForSelector('#change');
+    assert.equal(await page.getAttribute('#rule', 'data-state'), 'good');
+    await page.press('#change', 'Enter');
+    assert.match(await page.textContent('#confirmation'), /none/);
+    assert.equal(await page.getAttribute('#rule', 'data-state'), 'error');
+    assert.match(await page.textContent('#format'), /Valid/);
+    await page.press('#change', 'Enter');
+    assert.equal(await page.getAttribute('#rule', 'data-state'), 'good');
+    for (const width of [1280, 640, 390, 320]) {
+      await page.setViewportSize({ width, height: 850 });
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), String(width));
+    }
+    for (const name of ['preferences.json', 'action.test.mjs']) {
+      const pending = page.waitForEvent('download');
+      await page.click(`a[download][href$="${name}"]`);
+      const file = await pending;
+      assert.equal(file.suggestedFilename(), name);
+      assert.deepEqual(await readFile(await file.path()), await readFile(new URL('../examples/ci/' + name, import.meta.url)));
+    }
 
     // Film playback, disclosure and reduced-motion primitives.
     await page.setViewportSize({ width: 1280, height: 800 });
@@ -452,6 +481,20 @@ async function main() {
     assert.equal(initialFilm.hidden, true);
     assert.equal(initialFilm.expanded, 'false');
 
+    assert.equal(await page.locator('.scene:visible').count(), 3);
+    await page.click('#playback');
+    for (const width of [640, 390, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      for (const [index, id] of ['signin', 'payment', 'settings'].entries()) {
+        await page.locator('#chapters button').nth(index).press('Enter');
+        assert.equal(await page.locator('.scene:visible').count(), 1);
+        const scene = await page.locator('.scene.' + id).boundingBox();
+        assert.ok(scene && scene.y + scene.height <= (await page.locator('.transport').boundingBox()).y);
+        assert.ok((await filmState(page)).paused);
+      }
+    }
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.click('#playback');
     await page.locator('#playback').focus();
     await page.keyboard.press('Enter');
     assert.equal((await filmState(page)).label, 'Play animation');
@@ -511,7 +554,7 @@ async function main() {
     assert.equal(reducedReplay.phase, '3');
 
     assert.deepEqual(pageErrors, []);
-    console.log('Browser playground check passed: tab order, focus, experiment journeys and dialog, form review, film playback and disclosure, reduced motion and 640/390/320 layout.');
+    console.log('Browser playground check passed: tab order, focus, experiment journeys and dialog, form review, team rule and downloads, film playback and disclosure, reduced motion and 640/390/320 layout.');
   } finally {
     await browser?.close();
     await new Promise(resolve => server.close(resolve));

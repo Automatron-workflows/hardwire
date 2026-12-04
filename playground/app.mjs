@@ -25,16 +25,28 @@ const film = [
     ] },
 ];
 const stage = document.querySelector('#film');
+const chapters = [...document.querySelectorAll('#chapters button')];
+const compact = matchMedia('(max-width: 700px)');
+let chapter = 0;
+let selectedByUser = false;
+const policies = { signin: 'User consent', payment: 'Owner approval', settings: 'Reversible change' };
 for (const scene of film) {
   const figure = document.createElement('figure');
   figure.className = `scene ${scene.id}`;
   figure.setAttribute('role', 'img'); figure.setAttribute('aria-label', scene.description);
   figure.innerHTML = `<svg class="scene-art" viewBox="0 0 360 405" aria-hidden="true">
-    <g class="upper">${browser}${scene.frames.map((frame,i)=>`<g class="frame frame-${i}">${frame}</g>`).join('')}${cursor}</g>
+    <defs>
+      <linearGradient id="glass-${scene.id}" x2="0" y2="1">
+        <stop stop-color="#272a25"/><stop offset="1" stop-color="#171916"/>
+      </linearGradient>
+    </defs>
+    <g class="upper" fill="url(#glass-${scene.id})">${browser}<text class="window-title" x="180" y="44">${scene.label}</text>${scene.frames.map((frame,i)=>`<g class="frame frame-${i}">${frame}</g>`).join('')}${cursor}</g>
     <path class="separator" d="M40 274h280"/>
     <g class="direct"><path class="wire-base" d="M106 331h144"/><path class="wire-light" d="M106 331h144"/>
     <circle class="source" cx="70" cy="331" r="34"/>${scene.source}<circle class="destination" cx="286" cy="331" r="34"/>
-    <g class="result">${scene.result}</g><g class="permission">${lock(180,364)}${check(197,369,.45)}</g></g>
+    <circle class="arrival" cx="286" cy="331" r="34"/>
+    <g class="result">${scene.result}</g>
+    <text class="policy-caption" x="180" y="391">${policies[scene.id]}</text></g>
   </svg>`;
   stage.append(figure);
 }
@@ -52,6 +64,14 @@ let visible = true;
 let previous = null;
 let request = null;
 
+function showChapter(index) {
+  chapter = index;
+  chapters.forEach((button, i) => {
+    button.setAttribute('aria-pressed', String(i === index));
+    stage.children[i].classList.toggle('current', i === index);
+  });
+}
+
 function render() {
   const phase = elapsed < 1450 ? 0 : elapsed < 2850 ? 1 : elapsed < 4250 ? 2 : 3;
   const direct = elapsed >= 660;
@@ -68,7 +88,15 @@ function render() {
 }
 function tick(time) {
   request = null;
-  if (previous !== null) elapsed = (elapsed + Math.min(time - previous, 100)) % duration;
+  if (previous !== null) {
+    elapsed += Math.min(time - previous, 100);
+    if (elapsed >= duration) {
+      elapsed %= duration;
+      if (compact.matches && !selectedByUser && !document.querySelector('#chapters:focus-within')) {
+        showChapter((chapter + 1) % film.length);
+      }
+    }
+  }
   previous = time; render(); schedule();
 }
 function schedule() {
@@ -84,6 +112,12 @@ function syncMotion() {
   }
 }
 function setPlaying(value) { playing = value; previous = null; render(); syncMotion(); schedule(); }
+showChapter(0);
+chapters.forEach((button, index) => button.addEventListener('click', () => {
+  selectedByUser = true;
+  showChapter(index);
+  if (playing) { elapsed = 0; previous = null; render(); }
+}));
 playback.addEventListener('click', () => setPlaying(!playing));
 replay.addEventListener('click', () => { elapsed = reducedMotion.matches ? 5800 : 0; setPlaying(!reducedMotion.matches); });
 reducedMotion.addEventListener('change', () => { elapsed = reducedMotion.matches ? 5800 : 0; setPlaying(!reducedMotion.matches); });

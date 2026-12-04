@@ -24,6 +24,7 @@
 .review :is(textarea,select,pre):focus-visible { outline: 2px solid #c9e4b0; outline-offset: 3px; }
 .review .row button, .review a:not(header a) { color: #c6dbaf; min-height: 44px; padding: 10px 0; }
 .review .primary { margin: 14px 0 6px; }
+.review #try-policy:not([hidden]) { display: inline-flex; align-items: center; font-weight: 600; }
 .review summary { cursor: pointer; padding: 10px 0 14px; color: #e2e7de; }
 .review details { margin-top: 18px; padding-top: 4px; }
 .review pre { max-height: 340px; overflow: auto; }

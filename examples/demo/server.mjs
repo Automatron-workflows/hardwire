@@ -63,7 +63,7 @@ export async function createDemoServer({
 
     const assetPath = url.pathname === '/playground/' ? '/playground/index.html' : url.pathname;
     if (assets.has(assetPath)) {
-      const type = assetPath.endsWith('.mjs') ? 'text/javascript' : assetPath.endsWith('.css') ? 'text/css' : 'text/html';
+      const type = assetPath.endsWith('.mjs') ? 'text/javascript' : assetPath.endsWith('.css') ? 'text/css' : assetPath.endsWith('.json') ? 'application/json' : 'text/html';
       send(200, { 'content-type': `${type}; charset=utf-8`, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }, assets.get(assetPath));
       return;
     }
@@ -132,6 +132,7 @@ async function main() {
   process.stdout.write(`  playground  ${origin}/playground/\n`);
   process.stdout.write(`  experiment  ${origin}/playground/experiment.html\n`);
   process.stdout.write(`  form        ${origin}/playground/form.html\n`);
+  process.stdout.write(`  policy      ${origin}/playground/policy.html\n`);
   process.stdout.write(`  panel  ${origin}/.well-known/hardwire.json\n`);
   process.stdout.write("\nTry, in another terminal:\n");
   process.stdout.write(`  node src/cli.mjs probe ${origin} --allow-private --fail-under 30\n`);

@@ -1,7 +1,7 @@
 # Hardwire demo
 
 [Watch the captioned walkthrough](../.github/assets/developer-pilot.mp4).
-The recording shows the local examples and form review in Chrome. The opening
+The recording shows the local examples, form review and team rule in Chrome. The opening
 animation illustrates the concept. Its timing does not measure performance.
 
 Run `npm run dev` and open [the film](http://127.0.0.1:8787/playground/).
@@ -44,7 +44,16 @@ GitHub package release and desktop bundle.
    `false` with `"false"`.
 5. **Contract and MCP tool.** Open the details. “A developer can copy this
    description, review the proposed behavior and connect their own authorized
-   handler.” Finish with **Reset sample**.
+   handler.” Close the details.
+6. **Try a team rule.** Open the sample contract link. This is a separate
+   reviewed fixture. No form content carries over. Remove confirmation.
+   “The contract still validates because the change is reversible. This team
+   requires consent anyway.” Restore confirmation and download both files.
+   Run the [Node test](../examples/ci/README.md) to reproduce the failure
+   in a project. The browser previews the consent check only.
+
+On phones, the film cycles through one scene at a time. Choose a scene to
+stay on it. With reduced motion, use the scene buttons to compare results.
 
 ## Optional invoice comparison
 

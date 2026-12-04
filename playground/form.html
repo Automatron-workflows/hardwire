@@ -44,7 +44,8 @@
           <textarea id="negative" aria-describedby="negative-result" rows="1" autocomplete="off" spellcheck="false"></textarea>
           <p id="negative-result"></p>
           <button id="check" class="primary">Check inputs</button>
-          <p role="status" id="outcome"></p>
+          <p role="status" id="outcome" tabindex="-1"></p>
+          <a id="try-policy" hidden href="./policy.html">Try a team rule on a sample contract →</a>
           <details id="inspect"><summary>Contract and MCP tool</summary>
             <p>Review the draft against your application before connecting a handler. No permission is granted here.</p>
             <div class="row"><h3>Draft contract</h3><button data-copy="panel">Copy contract</button></div><pre id="panel" tabindex="0"></pre>

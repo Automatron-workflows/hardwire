@@ -27,6 +27,7 @@ flowchart TD
 | `toolkit.mjs`, `mcp-server.mjs` | Expose five fixed inspection tools through the official MCP SDK | Stdio transport; no supplied action execution |
 | `playground/model.mjs`, `worker.mjs` | Inspect bounded input and check arguments using the portable core | Worker messaging only |
 | `playground/form.mjs` | Review HTML as text, select a candidate and compare JSON samples | Browser memory, DOM and explicit clipboard writes |
+| `playground/policy.mjs` | Normalize a copy of the CI example and preview the team consent rule | Reads one bundled JSON asset from the same origin. No form content or execution |
 | `playground/comparison.mjs` | Validate and dispatch fixed session, invoice and preference handlers; bind approval to exact requests | Local fixtures and call records |
 | `playground/experiment-model.mjs`, `experiment.mjs` | Review requests, collect explicit local approval and show fixture results | Browser memory and DOM |
 | `examples/experiment.mjs` | Exercise all three handlers and assert rejection, result and duplicate behavior | Local fixtures and stdout |
@@ -108,7 +109,7 @@ a fixed archive timestamp. The extracted launcher uses Node builtins and the
 same local server on a free loopback port. The video, invoice text and guide
 stay outside the server's asset list.
 
-`npm run build:playground` copies only portable source modules, static assets and
+`npm run build:playground` copies portable source modules, static assets, two downloadable starter files and
 the license into `output/playground`. There is no bundler or third party script.
 The public GitHub Pages workflow runs the full checks before deploying this
 artifact from main. GitHub Pages must use GitHub Actions as its publishing source.

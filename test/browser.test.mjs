@@ -79,7 +79,7 @@ test('browser preference draft and tool match the installed command example', as
 test('static build includes the runnable portable graph and only allowlisted files', async () => {
   execFileSync(process.execPath, [fileURLToPath(new URL('../scripts/build-playground.mjs', import.meta.url))]);
   const output = new URL('../output/playground/', import.meta.url);
-  assert.deepEqual((await readdir(output)).sort(), ['.nojekyll', 'LICENSE', 'assets', 'experiment.html', 'form.html', 'index.html', 'playground', 'src']);
+  assert.deepEqual((await readdir(output)).sort(), ['.nojekyll', 'LICENSE', 'assets', 'examples', 'experiment.html', 'form.html', 'index.html', 'playground', 'policy.html', 'src']);
   assert.deepEqual(await readdir(new URL('assets/', output)), ['demo.png']);
   const html = await readFile(new URL('index.html', output), 'utf8');
   assert.match(html, /\.\/playground\/app\.mjs/);

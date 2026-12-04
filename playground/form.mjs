@@ -12,6 +12,8 @@ function message(id, text = '', state = '') {
 }
 
 function clearChecks() {
+  el('try-policy').hidden = true;
+  el('check').hidden = false;
   for (const id of ['positive-result', 'negative-result', 'outcome']) message(id);
 }
 
@@ -155,7 +157,11 @@ el('check').onclick = () => {
   if (el('omissions').textContent) {
     return message('outcome', 'The samples match the draft only. Review the omissions above. Nothing was submitted.', 'error');
   }
+  el('try-policy').hidden = false;
+  el('check').hidden = true;
   message('outcome', 'One accepted, one rejected. Nothing was submitted.', 'good');
+  el('outcome').focus({ preventScroll: true });
+  el('try-policy').scrollIntoView({ block: 'nearest' });
 };
 for (const id of ['positive', 'negative']) el(id).oninput = clearChecks;
 for (const id of ['origin', 'source']) el(id).oninput = invalidate;

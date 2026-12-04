@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* Added a browser preview of the CI consent check with both starter files available offline. The opening film now shows one selectable scene at a time on phones.
+
 * Added a copyable application policy test and fixed draft compatibility vectors for implementers. Run `npm run conformance` in the source checkout.
 * Added `npm run build:demo` for the offline pilot ZIP. Integration checks rebuild it in two time zones and run the extracted demo outside the checkout.
 * Added form specific review notes for omitted inputs, unchecked choices and numeric constraints in browser review, CLI output and MCP inference. Draft contracts and scoring are unchanged.

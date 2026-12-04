@@ -21,6 +21,10 @@ checks. Your application supplies the authorized handler.
 
 [![Sign in, invoice payment and settings: interface navigation compared with direct actions](docs/assets/demo.gif)](https://automatron-workflows.github.io/hardwire/)
 
+In the review build, choose **Check inputs** on the sample form and try the
+team rule. Remove confirmation to see a valid contract fail the team's
+consent check. Restore it to get the [two file CI starter](examples/ci/README.md).
+
 [Watch the captioned walkthrough](.github/assets/developer-pilot.mp4) · [Presenter script](docs/DEMO.md#presenter-script) · [Build the offline demo](docs/DEMO.md#take-the-demo-offline)
 
 ## Try a form in your browser
