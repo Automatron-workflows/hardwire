@@ -139,6 +139,9 @@ normalized bytes and panel digests therefore change from 0.3.0. Regenerate
 experimental fixtures, retain old panels with old traces, and never silently
 reinterpret old records.
 
-Before external adoption, freeze the format and canonicalization, publish fixed
-test vectors, and use a new format identifier for later semantic changes. The
-current `hardwire.panel/1` is still a draft, not a stable interoperability claim.
+[Fixed draft vectors](../examples/conformance/README.md) now cover selected
+normalization, canonicalization, digest, tool naming and rejection cases.
+Both JavaScript entry points share a core. The next milestone is a report
+from an independent implementation. Before stable adoption, freeze the
+format and canonicalization and use a new format identifier for later
+semantic changes. The current `hardwire.panel/1` remains a draft.

@@ -92,6 +92,14 @@ npm install --ignore-scripts github:Automatron-workflows/hardwire#v0.9.0
 [Use the library on one known action](docs/ADOPT.md), or use the guide’s MCP
 configuration to connect without cloning the repository.
 
+### Catch a policy change in CI
+
+[Try the two file starter](examples/ci/README.md). Remove confirmation from a
+reversible email change. The panel stays valid, but the application test
+rejects the change because this team requires consent.
+
+[Framework launch plan](docs/LAUNCH.md) · [Draft compatibility vectors](examples/conformance/README.md)
+
 ## Where it fits
 
 | You already have | Hardwire adds |

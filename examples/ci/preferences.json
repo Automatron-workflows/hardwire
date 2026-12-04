@@ -1,0 +1,19 @@
+{
+  "panel": "hardwire.panel/1",
+  "origin": "https://app.example.com",
+  "ports": [
+    {
+      "id": "set-email",
+      "kind": "write",
+      "summary": "Change the email preference.",
+      "reversible": true,
+      "confirmation": "user",
+      "parameters": {
+        "properties": {
+          "enabled": { "type": "boolean" }
+        },
+        "required": ["enabled"]
+      }
+    }
+  ]
+}

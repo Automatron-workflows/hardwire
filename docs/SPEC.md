@@ -170,6 +170,10 @@ Digests require byte-identical serialisation:
 - limits: depth 32, 10,000 nodes, 262,144 characters per string, 65,536 bytes of
   output.
 
+Compare implementations with the [fixed draft vectors](../examples/conformance/README.md).
+Run `npm run conformance` from the checkout. These examples cover selected
+normalization, digest, tool naming, approval and argument rules.
+
 ## 8. Error codes
 
 | Code | Meaning |
