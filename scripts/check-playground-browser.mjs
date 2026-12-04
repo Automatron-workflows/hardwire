@@ -64,6 +64,87 @@ async function reload(page, url) {
   await page.waitForSelector('#run');
 }
 
+async function checkForm(page, url) {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(url + '#settings');
+  await page.click('#run');
+  await waitPhase(page, 'complete');
+  await page.click('#replay-scenes');
+  assert.equal(await page.getAttribute('[data-scenario="signin"]', 'aria-pressed'), 'true');
+  await page.click('button[data-scenario="settings"]');
+  await page.click('#run');
+  await waitPhase(page, 'complete');
+  await page.press('#run', 'Enter');
+  await page.waitForURL(new URL('form.html', url).href);
+  await page.waitForSelector('#check');
+  assert.equal(await page.textContent('#name'), 'preferences');
+  await page.press('#check', 'Enter');
+  assert.equal(await page.textContent('#positive-result'), 'Accepted');
+  assert.match(await page.textContent('#negative-result'), /Rejected.*boolean/);
+  await page.click('#inspect summary');
+  assert.equal(JSON.parse(await page.textContent('#tool')).name, 'preferences');
+  assert.equal(JSON.parse(await page.textContent('#panel')).ports[0].confirmation, 'user');
+  for (const width of [1280, 640, 390, 320]) {
+    await page.setViewportSize({ width, height: 850 });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), String(width));
+  }
+
+  await page.fill('#negative', '{');
+  assert.equal(await page.textContent('#outcome'), '');
+  await page.click('#check');
+  assert.match(await page.textContent('#negative-result'), /valid JSON/);
+  await page.fill('#negative', '{}');
+  await page.click('#check');
+  assert.match(await page.textContent('#negative-result'), /Accepted/);
+  await page.fill('#origin', 'invalid');
+  assert.equal(await page.textContent('#panel'), '');
+  await page.click('#review');
+  await page.waitForSelector('#status[data-state="error"]');
+  assert.match(await page.textContent('#status'), /origin/);
+  await page.fill('#origin', 'https://example.com');
+  await page.fill('#source', '<main>No form</main>');
+  await page.click('#review');
+  await page.waitForSelector('#status[data-state="error"]');
+  assert.match(await page.textContent('#status'), /No action/);
+
+  const requests = [];
+  const record = request => requests.push(request.url());
+  page.on('request', record);
+  await page.fill('#source', '<img src="/never"><form id="one" action="/never"><input name="q" required></form>' +
+    '<form id="two" method="post"><input name="amount" type="number"></form>');
+  await page.press('#review', 'Enter');
+  await page.waitForSelector('#ports');
+  assert.equal((await focus(page)).id, 'ports');
+  assert.equal(await page.isVisible('#check'), false);
+  await page.selectOption('#ports', 'one');
+  await page.click('#check');
+  assert.equal(await page.textContent('#positive-result'), 'Accepted');
+  await page.selectOption('#ports', 'two');
+  assert.equal(await page.textContent('#outcome'), '');
+  assert.equal(JSON.parse(await page.textContent('#tool')).name, 'two');
+  await page.click('#check');
+  assert.equal(await page.textContent('#positive-result'), 'Accepted');
+  assert.equal(await page.locator('img, form').count(), 0);
+  page.off('request', record);
+  assert.ok(requests.every(address => address.startsWith(new URL('.', url).href) && address.endsWith('.mjs')), JSON.stringify(requests));
+
+  // A synchronously edited capture must never be replaced by the previous task.
+  await page.evaluate(() => {
+    const source = document.querySelector('#source');
+    source.dispatchEvent(new Event('input'));
+    document.querySelector('#review').click();
+    source.value = 'é'.repeat(262145);
+    source.dispatchEvent(new Event('input'));
+  });
+  await page.click('#review');
+  assert.match(await page.textContent('#status'), /512 KiB/);
+  await page.click('#restore');
+  await page.waitForSelector('#check');
+  assert.equal(await page.textContent('#name'), 'preferences');
+  assert.equal(await page.textContent('#outcome'), '');
+  assert.equal(await page.isVisible('#ports'), false);
+}
+
 async function main() {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const url = `http://127.0.0.1:${server.address().port}/experiment.html`;
@@ -96,7 +177,7 @@ async function main() {
 
     // Keyboard order reaches every control with a visible focus outline.
     const tabOrder = [];
-    for (let index = 0; index < 10; index++) {
+    for (let index = 0; index < 11; index++) {
       await page.keyboard.press('Tab');
       tabOrder.push(await page.evaluate(() => {
         const element = document.activeElement;
@@ -111,7 +192,7 @@ async function main() {
     }
     assert.deepEqual(tabOrder.map(entry => entry.label), [
       'hardwire', 'Watch ↗', 'Sign in', 'Invoice', 'Settings',
-      'Run action', 'Try invalid input', 'Inputs & code', 'Reset experiment', 'GitHub ↗',
+      'Run action', 'Try invalid input', 'Inputs & code', 'Reset experiment', 'Review a form ↗', 'GitHub ↗',
     ]);
     assert.ok(tabOrder.every(entry => entry.outline === 'solid 2px'), JSON.stringify(tabOrder));
 
@@ -219,7 +300,8 @@ async function main() {
     await page.keyboard.press('Enter');
     await waitPhase(page, 'complete');
     assert.equal(await feedback(page), 'Off');
-    assert.equal(await page.textContent('#run'), 'Replay');
+    assert.equal(await page.textContent('#run'), 'Review a form →');
+    assert.equal(await page.isVisible('#replay-scenes'), true);
     await page.locator('#reset').focus();
     await page.keyboard.press('Enter');
     await waitPhase(page, 'idle');
@@ -272,7 +354,7 @@ async function main() {
       await page.setViewportSize({ width, height: 800 });
       const layout = await page.evaluate(() => {
         const run = document.querySelector('#run').getBoundingClientRect();
-        const utilities = [...document.querySelectorAll('.utilities button')]
+        const utilities = [...document.querySelectorAll('.utilities button:not([hidden])')]
           .map(button => Math.round(button.getBoundingClientRect().height));
         return {
           viewport: innerWidth,
@@ -294,6 +376,8 @@ async function main() {
     }
 
     assert.deepEqual(pageErrors, []);
+
+    await checkForm(page, url);
 
     // Film playback, disclosure and reduced-motion primitives.
     await page.setViewportSize({ width: 1280, height: 800 });
@@ -368,7 +452,7 @@ async function main() {
     assert.equal(reducedReplay.phase, '3');
 
     assert.deepEqual(pageErrors, []);
-    console.log('Browser playground check passed: tab order, focus, experiment journeys and dialog, film playback and disclosure, reduced motion and 640/390/320 layout.');
+    console.log('Browser playground check passed: tab order, focus, experiment journeys and dialog, form review, film playback and disclosure, reduced motion and 640/390/320 layout.');
   } finally {
     await browser?.close();
     await new Promise(resolve => server.close(resolve));

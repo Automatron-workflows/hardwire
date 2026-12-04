@@ -4,6 +4,26 @@ Start with the email preference from the third demo scene. Generate a candidate
 action contract, accept a boolean, reject a string and produce an MCP tool
 description. Nothing is executed and no account is required.
 
+## In your browser
+
+[Review a form](https://automatron-workflows.github.io/hardwire/form.html) or run
+`npm run dev` and open `http://127.0.0.1:8787/playground/form.html`.
+
+1. Choose **Check inputs**. Compare the boolean with the quoted string.
+2. Open **Contract and MCP tool** to inspect the draft and copy the description.
+3. Replace the HTML with a permitted, sanitized form and enter its site origin.
+   Choose **Review form** and select an action if several are found.
+4. Edit the suggested JSON samples and check them again. A malformed JSON
+   sample needs correction before it can demonstrate a schema rejection.
+
+Use only synthetic values. Remove sensitive information from markup, labels,
+URLs and inputs before pasting. The page keeps the review in memory. Copying
+a draft places it on your system clipboard. **Reset sample** clears the review
+and restores the email setting. Allow up to 512 KiB of HTML and 256 KiB per
+JSON sample.
+
+## In your terminal
+
 With Node 22 or newer:
 
 ```sh

@@ -59,8 +59,10 @@ function currentState() {
 function update() {
   $('#stage').dataset.phase = lastError ? 'error' : complete ? 'complete' : awaiting ? 'review' : 'idle';
   $('#stage').dataset.enabled = String(experiment.snapshot().marketingEmails);
-  $('#run').textContent = complete ? (selected === 'settings' ? 'Replay' : 'Next example →') : awaiting ? configs[selected].approve : 'Run action';
+  $('#run').textContent = complete ? (selected === 'settings' ? 'Review a form →' : 'Next example →') : awaiting ? configs[selected].approve : 'Run action';
   $('#run').disabled = busy;
+  $('#replay-scenes').hidden = !(selected === 'settings' && complete);
+  $('#invalid').hidden = !$('#replay-scenes').hidden;
   $('#invalid').disabled = busy || complete;
   $('#use-inputs').disabled = busy || complete;
   for (const input of $('#fields').querySelectorAll('input')) input.disabled = busy || complete;
@@ -101,6 +103,7 @@ async function run(params, invalid = false) {
 $('#action-form').addEventListener('submit', event => {
   event.preventDefault();
   if (complete) {
+    if (selected === 'settings') return location.assign('./form.html');
     const ids = Object.keys(scenarios), next = ids[(ids.indexOf(selected) + 1) % ids.length];
     choose(next); history.replaceState(null, '', `#${next}`);
   } else run(configs[selected].params());
@@ -113,6 +116,10 @@ $('#inspect').addEventListener('click', () => dialog.showModal());
 $('#close').addEventListener('click', () => dialog.close());
 $('#use-inputs').addEventListener('click', () => { dialog.close(); $('#run').focus(); });
 $('#invalid').addEventListener('click', () => run(invalidArguments[selected], true));
+$('#replay-scenes').addEventListener('click', () => {
+  choose('signin'); history.replaceState(null, '', '#signin');
+  $('#run').focus();
+});
 $('#reset').addEventListener('click', () => choose(selected));
 for (const button of document.querySelectorAll('.scenarios button[data-scenario]')) button.addEventListener('click', () => {
   choose(button.dataset.scenario); history.replaceState(null, '', `#${selected}`);

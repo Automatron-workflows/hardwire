@@ -45,7 +45,7 @@ button:disabled { cursor: default; opacity: .45; }
 .utilities button:hover:enabled { color: #e1edda; }
 .utilities #reset { width: 44px; height: 44px; padding: 13px; }
 .boundary { margin: 14px 0 0; color: #a8b09d; font-size: 11px; text-align: center; }
-.experiment footer { justify-content: flex-end; font-size: 12px; color: #a8b49a; margin-top: 16px; }
+.experiment footer { justify-content: space-between; font-size: 12px; color: #a8b49a; margin-top: 16px; }
 dialog { color: #e2e8db; background: #151911; border: 1px solid #414b37; border-radius: 18px; padding: 26px 30px; width: min(640px,calc(100vw - 32px)); max-height: 85dvh; }
 dialog::backdrop { background: #000b; backdrop-filter: blur(6px); }
 .dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }

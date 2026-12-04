@@ -14,7 +14,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '../..');
 const ASSETS = [
-  ...['index.html', 'styles.css', 'app.mjs', 'art.mjs', 'model.mjs', 'worker.mjs', 'samples.mjs', 'comparison.mjs', 'experiment.html', 'experiment.css', 'experiment.mjs', 'experiment-model.mjs'].map(name => `playground/${name}`),
+  ...['index.html', 'styles.css', 'app.mjs', 'art.mjs', 'model.mjs', 'worker.mjs', 'samples.mjs', 'comparison.mjs', 'experiment.html', 'experiment.css', 'experiment.mjs', 'experiment-model.mjs', 'form.html', 'form.css', 'form.mjs'].map(name => `playground/${name}`),
   ...['browser', 'panel-schema', 'canonical', 'infer-html', 'mcp', 'score'].map(name => `src/${name}.mjs`),
 ];
 const DEFAULT_PORT = 8787;
@@ -134,6 +134,7 @@ async function main() {
   process.stdout.write(`Hardwire demo serving ${origin}\n`);
   process.stdout.write(`  playground  ${origin}/playground/\n`);
   process.stdout.write(`  experiment  ${origin}/playground/experiment.html\n`);
+  process.stdout.write(`  form        ${origin}/playground/form.html\n`);
   process.stdout.write(`  panel  ${origin}/.well-known/hardwire.json\n`);
   process.stdout.write("\nTry, in another terminal:\n");
   process.stdout.write(`  node src/cli.mjs probe ${origin} --allow-private --fail-under 30\n`);

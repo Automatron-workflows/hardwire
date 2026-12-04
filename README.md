@@ -9,7 +9,8 @@ The goal is simple: applications should tell agents what they can do, what each
 action changes and which approval it needs. Hardwire provides the format and
 checks. Your application supplies the authorized handler.
 
-[Try the three actions](https://automatron-workflows.github.io/hardwire/experiment.html)
+[Review a form](https://automatron-workflows.github.io/hardwire/form.html)
+· [Try the three actions](https://automatron-workflows.github.io/hardwire/experiment.html)
 · [Watch the demo](https://automatron-workflows.github.io/hardwire/)
 · [Download](https://github.com/Automatron-workflows/hardwire/releases/tag/v0.9.0)
 · [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.Automatron-workflows/hardwire)
@@ -19,6 +20,13 @@ checks. Your application supplies the authorized handler.
 [![Browser](https://github.com/Automatron-workflows/hardwire/actions/workflows/browser.yml/badge.svg)](https://github.com/Automatron-workflows/hardwire/actions/workflows/browser.yml)
 
 [![Sign in, invoice payment and settings: interface navigation compared with direct actions](docs/assets/demo.gif)](https://automatron-workflows.github.io/hardwire/)
+
+## Try a form in your browser
+
+[Open the sample](https://automatron-workflows.github.io/hardwire/form.html) and
+choose **Check inputs**. See why a checkbox accepts `false` and rejects `"false"`.
+Open **Contract and MCP tool** to inspect the draft, or replace the sample with
+sanitized HTML. Your browser processes the text locally. Nothing is submitted.
 
 ## One form. One command.
 

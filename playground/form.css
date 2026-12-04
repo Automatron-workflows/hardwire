@@ -1,0 +1,39 @@
+@import url('./experiment.css');
+.review main { max-width: 1100px; padding-top: 12px; padding-bottom: 36px; }
+.review h1 { font-size: clamp(36px,5vw,60px); margin-bottom: 16px; }
+.review p, .review li, .review nav, .review details { font-size: 14px; line-height: 1.5; color: #b8bfb1; }
+.review p { margin: 9px 0; }
+.review .intro { font-size: 16px; color: #c9cec4; max-width: 680px; }
+.workspace { margin: 30px 0; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7%; }
+.review section, .review details { border-top: 1px solid #343931; padding-top: 12px; overflow-wrap: anywhere; }
+.row, .review label, .review nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.row { min-height: 44px; }
+.review h2, .review h3 { margin: 0; font-weight: 400; font-size: 23px; letter-spacing: -.04em; }
+.review h3 { font-size: 17px; }
+.review #name { color: #c6dbaf; font: 20px/1.4 ui-monospace,monospace; margin-top: 12px; }
+.review ul { margin: 8px 0; padding: 0; list-style: none; }
+.review li { color: #e0e6db; font: 13px/1.6 ui-monospace,monospace; }
+.review label { margin-top: 18px; }
+.review label span { color: #a2a99d; font-size: 12px; }
+.review textarea, .review input[type=text], .review select {
+  display: block; width: 100%; min-height: 44px; resize: vertical; border: 1px solid #474f40;
+  color: #e7ede1; background: #161815; border-radius: 8px; padding: 12px; font: 13px/1.55 ui-monospace,monospace;
+}
+.review :is(textarea,select,pre):focus-visible { outline: 2px solid #c9e4b0; outline-offset: 3px; }
+.review .row button, .review a:not(header a) { color: #c6dbaf; min-height: 44px; padding: 10px 0; }
+.review .primary { margin: 14px 0 6px; }
+.review summary { cursor: pointer; padding: 10px 0 14px; color: #e2e7de; }
+.review details { margin-top: 18px; padding-top: 4px; }
+.review pre { max-height: 340px; overflow: auto; }
+.review p:empty { margin: 0; }
+.review [data-state="good"] { color: #c6e3aa; }
+.review [data-state="error"] { color: #efb18c; }
+.review nav { flex-wrap: wrap; margin-top: 8px; }
+@media (max-width: 760px) {
+  .workspace { grid-template-columns: minmax(0,1fr); gap: 22px; margin: 20px 0; }
+  .review main { padding: 10px 20px 28px; }
+  .review #source { height: 150px; }
+  .review h2 { font-size: 21px; }
+  .review .primary { width: 100%; }
+  .review textarea, .review input[type=text], .review select { font-size: 16px; }
+}

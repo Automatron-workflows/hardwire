@@ -1,4 +1,14 @@
 export const samples = {
+  preferences: {
+    label: 'Email preferences', mode: 'html', origin: 'https://example.com',
+    source: `<form action="/preferences" method="post">
+  <label>
+    <input type="checkbox" name="marketingEmails">
+    Marketing emails
+  </label>
+  <button type="submit">Save</button>
+</form>`,
+  },
   search: {
     label: 'Search a catalogue', mode: 'html', origin: 'https://shop.example.com',
     source: `<form id="search" action="/search" method="get">

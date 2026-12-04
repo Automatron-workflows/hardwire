@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import * as browser from '../src/browser.mjs';
 import * as node from '../src/index.mjs';
 import { inspect, checkArguments } from '../playground/model.mjs';
+import { inspectForm } from '../examples/form.mjs';
 import { samples } from '../playground/samples.mjs';
 
 test('browser and Node APIs produce identical panels, tools and digests across the corpus', async () => {
@@ -63,10 +64,22 @@ test('playground handles empty captures, malicious markup, invalid JSON and over
   await assert.rejects(inspect({ ...samples.search, origin: 'https://user:secret@example.com' }), /credentials/);
 });
 
+test('browser preference draft and tool match the installed command example', async () => {
+  const html = await readFile(new URL('../examples/forms/settings.html', import.meta.url), 'utf8');
+  const valid = { marketingEmails: false }, invalid = { marketingEmails: 'false' };
+  const cli = inspectForm({ html, origin: samples.preferences.origin, valid, invalid });
+  const { panel, tools } = await inspect(samples.preferences);
+  assert.deepEqual(panel, cli.draft);
+  assert.deepEqual(tools, [cli.tool]);
+  const check = params => checkArguments({ panel, portId: cli.port, params: JSON.stringify(params) });
+  assert.equal(check(valid).executed, false);
+  assert.throws(() => check(invalid), { code: 'hardwire_params_invalid' });
+});
+
 test('static build includes the runnable portable graph and only allowlisted files', async () => {
   execFileSync(process.execPath, [fileURLToPath(new URL('../scripts/build-playground.mjs', import.meta.url))]);
   const output = new URL('../output/playground/', import.meta.url);
-  assert.deepEqual((await readdir(output)).sort(), ['.nojekyll', 'LICENSE', 'assets', 'experiment.html', 'index.html', 'playground', 'src']);
+  assert.deepEqual((await readdir(output)).sort(), ['.nojekyll', 'LICENSE', 'assets', 'experiment.html', 'form.html', 'index.html', 'playground', 'src']);
   assert.deepEqual(await readdir(new URL('assets/', output)), ['demo.png']);
   const html = await readFile(new URL('index.html', output), 'utf8');
   assert.match(html, /\.\/playground\/app\.mjs/);

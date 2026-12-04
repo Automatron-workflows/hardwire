@@ -4,6 +4,8 @@
 invalid request before local state changes.**
 
 [Open the experiment](https://automatron-workflows.github.io/hardwire/experiment.html).
+After Settings, choose **Review a form** to inspect the inferred version of the
+same preference, or **Replay** to return to sign in. [Demo script](DEMO.md).
 Choose sign in, invoice payment or settings. Run the action, review any requested
 approval, then inspect its result. Reset and try an invalid input.
 

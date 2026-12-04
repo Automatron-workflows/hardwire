@@ -1,0 +1,166 @@
+import { toolName } from '../src/browser.mjs';
+import { checkArguments } from './model.mjs';
+import { samples } from './samples.mjs';
+
+const el = id => document.getElementById(id);
+const sample = samples.preferences;
+let worker, timer, draft, port;
+
+function message(id, text = '', state = '') {
+  el(id).textContent = text;
+  el(id).dataset.state = state;
+}
+
+function clearChecks() {
+  for (const id of ['positive-result', 'negative-result', 'outcome']) message(id);
+}
+
+function clearAction() {
+  port = null;
+  el('result').hidden = true;
+  el('inspect').open = false;
+  for (const id of ['name', 'policy', 'fields', 'limits', 'panel', 'tool', 'copied']) message(id);
+  el('positive').value = el('negative').value = '';
+  clearChecks();
+}
+
+function stop() {
+  worker?.terminate();
+  worker = null;
+  clearTimeout(timer);
+}
+
+function invalidate() {
+  stop();
+  clearAction();
+  draft = null;
+  el('ports').replaceChildren();
+  el('choice').hidden = true;
+  el('review').hidden = false;
+  message('status', 'Review the edited form to see its actions.');
+}
+
+function selectAction(id, moveFocus) {
+  clearAction();
+  port = draft.panel.ports.find(item => item.id === id);
+  if (!port) return;
+  const { properties, required } = port.parameters;
+  const fields = Object.entries(properties);
+  const isSample = el('source').value === sample.source && el('origin').value === sample.origin;
+  message('name', port.id);
+  message('policy', `Inferred ${port.kind} · ${port.confirmation === 'none' ? 'No confirmation declared' : 'User confirmation required'}`);
+  const valid = {};
+  for (const [key, field] of fields) {
+    const li = document.createElement('li');
+    li.textContent = `${key} · ${field.type} · ${required.includes(key) ? 'required' : 'optional'}`;
+    el('fields').append(li);
+    valid[key] = ({ boolean: false, number: 1, integer: 1, string: 'example' })[field.type];
+  }
+  if (!fields.length) {
+    const li = document.createElement('li');
+    li.textContent = 'No supported fields found.';
+    el('fields').append(li);
+  }
+  message('limits', isSample
+    ? 'The Settings demo allows this change without approval because it can undo it. A checkbox alone cannot establish that.'
+    : 'Check these guesses against the app. Hidden fields, custom controls and some field names may be missing.');
+  // Suggest schema examples only. Never reuse a value from the pasted form.
+  const first = fields[0]?.[0];
+  const invalid = first ? { ...valid, [first]: typeof valid[first] === 'string' ? false : String(valid[first]) } : { extra: true };
+  el('positive').value = JSON.stringify(valid);
+  el('negative').value = JSON.stringify(invalid);
+  message('panel', JSON.stringify(draft.panel, null, 2));
+  message('tool', JSON.stringify(draft.tools.find(tool => tool.name === toolName(port.id)), null, 2));
+  el('result').hidden = false;
+  if (moveFocus) el('name').focus();
+}
+
+function review(moveFocus = true) {
+  invalidate();
+  const source = el('source').value, origin = el('origin').value;
+  if (new TextEncoder().encode(source).length > 512 * 1024) {
+    return message('status', 'Shorten the HTML to 512 KiB or less.', 'error');
+  }
+  el('review').hidden = true;
+  message('status', 'Reading the form locally…');
+  function fail(text) {
+    stop();
+    el('review').hidden = false;
+    message('status', text, 'error');
+    if (moveFocus) el('review').focus();
+  }
+  const unavailable = () => fail('Review stopped. Try again or run the terminal sample below.');
+  try {
+    const task = new Worker(new URL('./worker.mjs', import.meta.url), { type: 'module' });
+    worker = task;
+    timer = setTimeout(unavailable, 10000);
+    task.onerror = task.onmessageerror = () => { if (worker === task) unavailable(); };
+    task.onmessage = ({ data }) => {
+      if (worker !== task) return;
+      stop();
+      if (data.error) return fail(data.error.code === 'hardwire_origin_invalid'
+        ? 'Enter a site origin such as https://example.com without a path or credentials.'
+        : 'Could not draft this form. Simplify the markup or reset the sample.');
+      if (!data.result.panel) return fail('No action found. Paste a static form with named inputs.');
+      draft = data.result;
+      const ports = draft.panel.ports;
+      message('status');
+      if (ports.length === 1) return selectAction(ports[0].id, moveFocus);
+      el('ports').replaceChildren(new Option('Select an action', ''), ...ports.map(p => new Option(p.id, p.id)));
+      el('choice').hidden = false;
+      if (moveFocus) el('ports').focus();
+    };
+    task.postMessage({ operation: 'inspect', input: { mode: 'html', source, origin } });
+  } catch { unavailable(); }
+}
+
+function check(id) {
+  const expected = id === 'positive';
+  try {
+    checkArguments({ panel: draft.panel, portId: port.id, params: el(id).value });
+    message(id + '-result', expected ? 'Accepted' : 'Accepted. Try a different type or an unknown field.', expected ? 'good' : 'error');
+    return expected;
+  } catch (error) {
+    if (error.code !== 'hardwire_params_invalid') {
+      message(id + '-result', 'Enter valid JSON within 256 KiB.', 'error');
+      return false;
+    }
+    message(id + '-result', `Rejected · ${error.path?.replace(/^\./, '') || 'input'} · ${error.detail}`, expected ? 'error' : 'good');
+    return !expected;
+  }
+}
+
+el('check').onclick = () => {
+  const positive = check('positive'), negative = check('negative');
+  message('outcome', positive && negative
+    ? 'One accepted, one rejected. Nothing was submitted.'
+    : 'Check the samples above and try again.', positive && negative ? 'good' : 'error');
+};
+for (const id of ['positive', 'negative']) el(id).oninput = clearChecks;
+for (const id of ['origin', 'source']) el(id).oninput = invalidate;
+el('ports').onchange = () => selectAction(el('ports').value, false);
+el('review').onclick = () => review();
+for (const button of document.querySelectorAll('[data-copy]')) {
+  button.onclick = async () => {
+    const current = port;
+    try {
+      await navigator.clipboard.writeText(el(button.dataset.copy).textContent);
+      if (port === current) message('copied', 'Copied to clipboard.');
+    } catch {
+      if (port === current) message('copied', 'Select the text and copy it manually.', 'error');
+    }
+  };
+}
+
+function restore() {
+  el('source').value = sample.source;
+  el('origin').value = sample.origin;
+  review(false);
+}
+el('restore').onclick = restore;
+window.addEventListener('pagehide', () => {
+  invalidate();
+  el('source').value = el('origin').value = '';
+});
+window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
+restore();

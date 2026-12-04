@@ -19,7 +19,7 @@ npm run dev
 ```
 
 Open http://127.0.0.1:8787/playground/experiment.html. Run sign in, the invoice and
-the setting. The local server prints both page URLs. Stop with Ctrl+C and restart
+the setting. Choose **Review a form** and check the two samples. Stop with Ctrl+C and restart
 after editing an asset. The server reads its explicit asset list at startup.
 
 Already have a checkout? Inspect `git status` first. With a clean tree, switch
@@ -52,7 +52,7 @@ that order.
 | Types and approval declarations | `src/panel-schema.mjs`, `test/panel.test.mjs` | `node --test test/panel.test.mjs test/foundation.test.mjs` |
 | Corpus evidence | `examples/corpus/`, `src/score.mjs` | `node --test test/corpus.test.mjs test/score.test.mjs` |
 | Sign in, invoice, settings | `playground/comparison.mjs`, `playground/experiment-model.mjs` | `npm run experiment` and `node --test test/comparison.test.mjs test/experiment.test.mjs` |
-| Visual experience | `playground/art.mjs`, `app.mjs`, `experiment.mjs`, CSS | `npm run dev`, then the checks in [CONTRIBUTING.md](CONTRIBUTING.md); `npm run test:browser` locks the experiment and film primitives in headless Chrome |
+| Visual experience | `playground/art.mjs`, `app.mjs`, `experiment.mjs`, CSS | `npm run dev`, then the checks in [CONTRIBUTING.md](CONTRIBUTING.md); `npm run test:browser` locks the form review, experiment and film primitives in headless Chrome |
 | MCP tools | `src/toolkit.mjs`, `src/mcp-server.mjs` | `npm run test:mcp` |
 | Distribution | `scripts/check-package.mjs`, `scripts/build-bundle.mjs`, workflows | `npm run check` |
 
@@ -70,7 +70,7 @@ Node 22 and 24, Windows with Node 24, and the headless Chrome playground check.
 Do not merge a failing job by reclassifying it as a local environment problem.
 
 After merging, GitHub Pages builds and deploys from main. Check the `playground`
-workflow and both public routes. A source merge updates the site; it does not
+workflow and all three public routes. A source merge updates the site; it does not
 replace an existing downloadable package. Roll back a source or site change with
 a reviewed revert, keeping published packages immutable.
 
