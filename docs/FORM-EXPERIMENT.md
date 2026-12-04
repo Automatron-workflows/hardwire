@@ -16,6 +16,12 @@ description. Nothing is executed and no account is required.
 4. Edit the suggested JSON samples and check them again. A malformed JSON
    sample needs correction before it can demonstrate a schema rejection.
 
+If a field name such as `order-id` cannot be represented, the page flags it
+for the selected action. A missing destination also prompts you to check the
+origin and form action. Passing samples cover only the fields in the draft.
+Compare every capture with the application, including hidden inputs and custom
+controls that static inference may miss.
+
 Use only synthetic values. Remove sensitive information from markup, labels,
 URLs and inputs before pasting. The page keeps the review in memory. Copying
 a draft places it on your system clipboard. **Reset sample** clears the review

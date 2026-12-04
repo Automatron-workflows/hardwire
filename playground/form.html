@@ -32,9 +32,10 @@
         <p id="status" role="status"></p>
         <div id="choice" hidden><label for="ports">Choose an action</label><select id="ports"></select></div>
         <div id="result" hidden>
-          <h3 id="name" tabindex="-1"></h3>
+          <h3 id="name" tabindex="-1" aria-describedby="omissions"></h3>
           <p id="policy"></p>
           <ul id="fields"></ul>
+          <p id="omissions" role="status"></p>
           <p id="limits"></p>
           <label for="positive">Should pass <span>JSON</span></label>
           <textarea id="positive" aria-describedby="positive-result" rows="1" autocomplete="off" spellcheck="false"></textarea>

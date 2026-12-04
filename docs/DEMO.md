@@ -1,5 +1,9 @@
 # Hardwire demo
 
+[Watch the captioned walkthrough](../.github/assets/developer-pilot.mp4).
+The recording shows the local examples and form review in Chrome. The opening
+animation illustrates the concept. Its timing does not measure performance.
+
 Run `npm run dev` and open [the film](http://127.0.0.1:8787/playground/).
 Allow about two minutes. Use only the supplied synthetic examples.
 

@@ -19,7 +19,7 @@ function clearAction() {
   port = null;
   el('result').hidden = true;
   el('inspect').open = false;
-  for (const id of ['name', 'policy', 'fields', 'limits', 'panel', 'tool', 'copied']) message(id);
+  for (const id of ['name', 'policy', 'fields', 'omissions', 'limits', 'panel', 'tool', 'copied']) message(id);
   el('positive').value = el('negative').value = '';
   clearChecks();
 }
@@ -61,6 +61,17 @@ function selectAction(id, moveFocus) {
     li.textContent = 'No supported fields found.';
     el('fields').append(li);
   }
+  // Use the parser's evidence for this candidate. Never repeat the submitted URL.
+  const candidate = draft.candidates.find(item => item.id === id);
+  const omitted = candidate.unsupported ?? [];
+  const warnings = [];
+  if (omitted.length) {
+    const names = omitted.slice(0, 3).map(name => name.length > 48 ? name.slice(0, 47) + '…' : name);
+    const more = omitted.length > names.length ? ` and ${omitted.length - names.length} more` : '';
+    warnings.push(`The draft skips ${names.join(', ')}${more}. Review these field names before using it.`);
+  }
+  if (!port.endpoint) warnings.push('No destination in the draft. Check the site origin and form action.');
+  message('omissions', warnings.join(' '), warnings.length ? 'error' : '');
   message('limits', isSample
     ? 'The Settings demo allows this change without approval because it can undo it. A checkbox alone cannot establish that.'
     : 'Check these guesses against the app. Hidden fields, custom controls and some field names may be missing.');
@@ -132,9 +143,11 @@ function check(id) {
 
 el('check').onclick = () => {
   const positive = check('positive'), negative = check('negative');
-  message('outcome', positive && negative
-    ? 'One accepted, one rejected. Nothing was submitted.'
-    : 'Check the samples above and try again.', positive && negative ? 'good' : 'error');
+  if (!positive || !negative) return message('outcome', 'Check the samples above and try again.', 'error');
+  if (el('omissions').textContent) {
+    return message('outcome', 'The samples match the draft only. Review the omissions above. Nothing was submitted.', 'error');
+  }
+  message('outcome', 'One accepted, one rejected. Nothing was submitted.', 'good');
 };
 for (const id of ['positive', 'negative']) el(id).oninput = clearChecks;
 for (const id of ['origin', 'source']) el(id).oninput = invalidate;

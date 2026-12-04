@@ -111,7 +111,7 @@ async function checkForm(page, url) {
   const record = request => requests.push(request.url());
   page.on('request', record);
   await page.fill('#source', '<img src="/never"><form id="one" action="/never"><input name="q" required></form>' +
-    '<form id="two" method="post"><input name="amount" type="number"></form>');
+    '<form id="two" action="https://elsewhere.example/orders" method="post"><input name="amount" type="number"><input name="order-id" required></form>');
   await page.press('#review', 'Enter');
   await page.waitForSelector('#ports');
   assert.equal((await focus(page)).id, 'ports');
@@ -124,6 +124,13 @@ async function checkForm(page, url) {
   assert.equal(JSON.parse(await page.textContent('#tool')).name, 'two');
   await page.click('#check');
   assert.equal(await page.textContent('#positive-result'), 'Accepted');
+  assert.match(await page.textContent('#omissions'), /order-id/);
+  assert.match(await page.textContent('#omissions'), /destination/);
+  assert.doesNotMatch(await page.textContent('#omissions'), /elsewhere/);
+  assert.match(await page.textContent('#outcome'), /draft only/);
+  await page.selectOption('#ports', 'one');
+  assert.equal(await page.textContent('#omissions'), '');
+  assert.equal(await page.textContent('#outcome'), '');
   assert.equal(await page.locator('img, form').count(), 0);
   page.off('request', record);
   assert.ok(requests.every(address => address.startsWith(new URL('.', url).href) && address.endsWith('.mjs')), JSON.stringify(requests));
