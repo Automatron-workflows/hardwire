@@ -6,6 +6,7 @@
 // It serves a panel at the discovery path, a page with forms for inference, and
 // a robots.txt that allows the probe. Endpoints answer GET with a fixed demo
 // response; nothing is written, stored or executed.
+import { assets as assetPaths } from "./assets.mjs";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -13,10 +14,6 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '../..');
-const ASSETS = [
-  ...['index.html', 'styles.css', 'app.mjs', 'art.mjs', 'model.mjs', 'worker.mjs', 'samples.mjs', 'comparison.mjs', 'experiment.html', 'experiment.css', 'experiment.mjs', 'experiment-model.mjs', 'form.html', 'form.css', 'form.mjs'].map(name => `playground/${name}`),
-  ...['browser', 'panel-schema', 'canonical', 'infer-html', 'mcp', 'score'].map(name => `src/${name}.mjs`),
-];
 const DEFAULT_PORT = 8787;
 const HOST = "127.0.0.1";
 
@@ -48,7 +45,7 @@ export async function createDemoServer({
     readFile(pagePath, "utf8"),
   ]);
 
-  const assets = new Map(await Promise.all(ASSETS.map(async path => [`/${path}`, await readFile(join(ROOT, path))])));
+  const assets = new Map(await Promise.all(assetPaths.map(async path => [`/${path}`, await readFile(join(ROOT, path))])));
   const server = createServer((request, response) => {
     const send = (status, headers, body) => {
       response.writeHead(status, headers);

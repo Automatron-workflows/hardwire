@@ -101,6 +101,13 @@ explicit asset allowlist. It does not expose repository files through arbitrary
 paths. The package includes the film, experiment and form review. The
 `hardwire-experiment` binary runs the three fixtures from an installed package.
 
+The dev server, static build and offline ZIP share the explicit portable asset
+list in `examples/demo/assets.mjs`. The ZIP builder reads tracked sources and
+the captioned MP4 directly. It uses the development dependency `fflate` and
+a fixed archive timestamp. The extracted launcher uses Node builtins and the
+same local server on a free loopback port. The video, invoice text and guide
+stay outside the server's asset list.
+
 `npm run build:playground` copies only portable source modules, static assets and
 the license into `output/playground`. There is no bundler or third party script.
 The public GitHub Pages workflow runs the full checks before deploying this

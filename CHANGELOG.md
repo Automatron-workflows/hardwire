@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+* Added `npm run build:demo` for the offline pilot ZIP. Integration checks rebuild it in two time zones and run the extracted demo outside the checkout.
 * Added form specific review notes for omitted inputs, unchecked choices and numeric constraints in browser review, CLI output and MCP inference. Draft contracts and scoring are unchanged.
 * Added explicit cancellation to sign in and invoice review. A double click or held Enter on Run action now stops at review.
 * Added local browser review for saved forms, JSON sample checks and copyable draft contracts and MCP descriptions. The Settings demo now leads into form review.

@@ -7,6 +7,25 @@ animation illustrates the concept. Its timing does not measure performance.
 Run `npm run dev` and open [the film](http://127.0.0.1:8787/playground/).
 Allow about two minutes. Use only the supplied synthetic examples.
 
+## Take the demo offline
+
+From a source checkout with Node 22 or newer, run these commands.
+
+```sh
+npm ci --ignore-scripts
+npm run build:demo
+```
+
+The preview is saved as `output/Hardwire-offline-demo.zip`. Extract the whole
+archive, open a terminal in the extracted `Hardwire` folder and run
+`node start.mjs`. Use the first printed address. The server picks a free port
+on this computer. Press Ctrl+C to stop it. The extracted demo needs no npm
+installation or internet connection. Documentation links open external sites.
+
+Open `Watch.mp4` to watch without Node. Use `Invoice-example.txt` for the
+optional comparison below. The ZIP is a review preview, separate from the
+GitHub package release and desktop bundle.
+
 ## Presenter script
 
 1. **Watch.** “An app can describe what an agent may request, which inputs
