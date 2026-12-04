@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+* Added explicit cancellation to sign in and invoice review. A double click or held Enter on Run action now stops at review.
 * Added local browser review for saved forms, JSON sample checks and copyable draft contracts and MCP descriptions. The Settings demo now leads into form review.
 
 * Expanded the synthetic corpus to six cases: blog 100, legacy 60, shop 45, settings 40, sign-in 80 and invoice 40; mean 60.8/100, 2/6 at the 80 threshold. Each fixture records the contract fields inference cannot establish.

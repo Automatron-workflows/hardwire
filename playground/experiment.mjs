@@ -62,7 +62,9 @@ function update() {
   $('#run').textContent = complete ? (selected === 'settings' ? 'Review a form →' : 'Next example →') : awaiting ? configs[selected].approve : 'Run action';
   $('#run').disabled = busy;
   $('#replay-scenes').hidden = !(selected === 'settings' && complete);
-  $('#invalid').hidden = !$('#replay-scenes').hidden;
+  $('#cancel').hidden = !awaiting;
+  $('#cancel').disabled = busy;
+  $('#invalid').hidden = awaiting || !$('#replay-scenes').hidden;
   $('#invalid').disabled = busy || complete;
   $('#use-inputs').disabled = busy || complete;
   for (const input of $('#fields').querySelectorAll('input')) input.disabled = busy || complete;
@@ -100,6 +102,26 @@ async function run(params, invalid = false) {
     if (current === generation) { busy = false; update(); }
   }
 }
+// The primary control changes meaning after review. A repeated activation
+// from the same gesture must never approve or advance to another example.
+$('#run').addEventListener('click', event => {
+  if (event.detail > 1) event.preventDefault();
+});
+$('#run').addEventListener('keydown', event => {
+  if (event.repeat && (event.key === 'Enter' || event.key === ' ')) event.preventDefault();
+});
+function cancelReview() {
+  if (!awaiting || busy) return;
+  experiment.cancel();
+  awaiting = false;
+  showFeedback(`Cancelled. ${currentState()}.`);
+  update();
+  $('#run').focus();
+}
+$('#cancel').addEventListener('click', cancelReview);
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !dialog.open && !event.repeat) cancelReview();
+});
 $('#action-form').addEventListener('submit', event => {
   event.preventDefault();
   if (complete) {

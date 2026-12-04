@@ -14,7 +14,8 @@ Allow about two minutes. Use only the supplied synthetic examples.
    illustrative. Let’s check what actually happens.”
 2. **Try it.** Run sign in and give local consent. Advance to the invoice.
    Choose **Try invalid input** to show the altered amount being rejected.
-   Run the original €24 request and approve it locally. “These are fixed
+   Run the original €24 request, choose **Cancel** and show that it stays
+   unpaid. Run it again and approve it locally. “These are fixed
    examples. No account is connected and no money moves.”
 3. **Settings.** Run the preference change. “This reviewed example knows
    how to undo the change. What could we learn from its HTML alone?”

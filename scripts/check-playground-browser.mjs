@@ -64,6 +64,44 @@ async function reload(page, url) {
   await page.waitForSelector('#run');
 }
 
+async function checkApprovalGestures(page, url) {
+  for (const scenario of ['signin', 'payment']) {
+    await reload(page, url + '#' + scenario);
+    const before = await page.textContent('#readback');
+    const assertPending = async () => {
+      assert.equal(await page.getAttribute('#stage', 'data-phase'), 'review');
+      assert.equal(await page.textContent('#readback'), before);
+      assert.equal(await page.textContent('#record'), 'No action executed.');
+      assert.equal(await page.isVisible('#cancel'), true);
+    };
+    await page.dblclick('#run');
+    await assertPending();
+    await page.press('#cancel', 'Enter');
+    assert.equal((await focus(page)).id, 'run');
+    assert.equal(await page.textContent('#readback'), before);
+    assert.equal(await page.textContent('#record'), 'No action executed.');
+    assert.equal(await page.isVisible('#cancel'), false);
+
+    // A held key sends repeated keydown events before the first keyup.
+    await page.keyboard.down('Enter');
+    await page.keyboard.down('Enter');
+    await page.keyboard.up('Enter');
+    await assertPending();
+    await page.click('#inspect');
+    await page.keyboard.press('Escape');
+    await assertPending();
+    await page.keyboard.press('Escape');
+    await waitPhase(page, 'idle');
+    assert.equal((await focus(page)).id, 'run');
+    assert.equal(await page.textContent('#record'), 'No action executed.');
+    await page.keyboard.press('Enter');
+    await assertPending();
+    await page.keyboard.press('Enter');
+    await waitPhase(page, 'complete');
+    assert.notEqual(await page.textContent('#readback'), before);
+  }
+}
+
 async function checkForm(page, url) {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(url + '#settings');
@@ -384,6 +422,7 @@ async function main() {
 
     assert.deepEqual(pageErrors, []);
 
+    await checkApprovalGestures(page, url);
     await checkForm(page, url);
 
     // Film playback, disclosure and reduced-motion primitives.

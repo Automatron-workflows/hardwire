@@ -65,7 +65,9 @@ three fixed ports: `start-session`, `pay-invoice` and `set-preferences`. It uses
 portable core to pin the contract digest, validate exact arguments and dispatch
 only known local fixture handlers. It is not loaded by the public film. The separate `experiment.html` page imports
 it through `experiment-model.mjs`, which snapshots reviewed arguments and cancels
-pending approval when an input changes. The UI only dispatches after a user
+pending approval when an input changes or the user cancels. The browser
+ignores repeated key presses and extra clicks in a single click sequence on
+the primary control. The UI only dispatches after a user
 action, exposes actual state and records, and resets into a new fixture. Each
 scenario is isolated; the sign in fixture does not authorize the payment fixture.
 Visual phases follow model state. Review stops at a lock, errors stop the route,

@@ -21,7 +21,7 @@ checks. Your application supplies the authorized handler.
 
 [![Sign in, invoice payment and settings: interface navigation compared with direct actions](docs/assets/demo.gif)](https://automatron-workflows.github.io/hardwire/)
 
-[Watch the 40 second walkthrough](.github/assets/developer-pilot.mp4) · [Presenter script](docs/DEMO.md)
+[Watch the captioned walkthrough](.github/assets/developer-pilot.mp4) · [Presenter script](docs/DEMO.md)
 
 ## Try a form in your browser
 
