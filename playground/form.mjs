@@ -20,8 +20,8 @@ function clearChecks() {
 function clearAction() {
   port = null;
   el('result').hidden = true;
-  el('inspect').open = false;
-  for (const id of ['name', 'policy', 'fields', 'omissions', 'limits', 'panel', 'tool', 'copied']) message(id);
+  el('output').close();
+  for (const id of ['name', 'output-name', 'policy', 'fields', 'omissions', 'limits', 'panel', 'tool', 'copied']) message(id);
   el('positive').value = el('negative').value = '';
   clearChecks();
 }
@@ -161,23 +161,48 @@ el('check').onclick = () => {
   el('check').hidden = true;
   message('outcome', 'One accepted, one rejected. Nothing was submitted.', 'good');
   el('outcome').focus({ preventScroll: true });
-  el('try-policy').scrollIntoView({ block: 'nearest' });
+  el('inspect').scrollIntoView({ block: 'nearest' });
 };
 for (const id of ['positive', 'negative']) el(id).oninput = clearChecks;
 for (const id of ['origin', 'source']) el(id).oninput = invalidate;
 el('ports').onchange = () => selectAction(el('ports').value, false);
 el('review').onclick = () => review();
-for (const button of document.querySelectorAll('[data-copy]')) {
-  button.onclick = async () => {
-    const current = port;
-    try {
-      await navigator.clipboard.writeText(el(button.dataset.copy).textContent);
-      if (port === current) message('copied', 'Copied to clipboard.');
-    } catch {
-      if (port === current) message('copied', 'Select the text and copy it manually.', 'error');
-    }
-  };
+const outputs = document.querySelectorAll('#output [aria-controls]');
+let viewRevision = 0;
+function showOutput(id) {
+  viewRevision++;
+  message('copied');
+  for (const button of outputs) {
+    const target = button.getAttribute('aria-controls');
+    button.setAttribute('aria-pressed', String(target === id));
+    el(target).hidden = target !== id;
+    el(target).scrollTop = 0;
+  }
+  el('copy').textContent = id === 'tool' ? 'Copy tool' : 'Copy contract';
 }
+for (const button of outputs) {
+  button.onclick = () => showOutput(button.getAttribute('aria-controls'));
+}
+el('inspect').onclick = () => {
+  if (!port) return;
+  message('output-name', port.id);
+  showOutput('tool');
+  el('output').showModal();
+  el('output').scrollTop = 0;
+};
+el('close').onclick = () => el('output').close();
+el('copy').onclick = async () => {
+  const revision = viewRevision;
+  const selected = el('tool').hidden ? 'panel' : 'tool';
+  let result;
+  try {
+    await navigator.clipboard.writeText(el(selected).textContent);
+    result = 'Copied to clipboard.';
+  } catch {
+    result = 'Select the text and copy it manually.';
+  }
+  if (el('output').open && revision === viewRevision) message('copied', result);
+};
 
 function restore() {
   el('source').value = sample.source;

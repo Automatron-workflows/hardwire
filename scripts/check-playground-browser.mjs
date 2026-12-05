@@ -119,7 +119,11 @@ async function checkForm(page, url) {
   await page.press('#check', 'Enter');
   assert.equal(await page.textContent('#positive-result'), 'Accepted');
   assert.match(await page.textContent('#negative-result'), /Rejected.*boolean/);
-  await page.click('#inspect summary');
+  await page.press('#inspect', 'Enter');
+  assert.equal(await page.isVisible('#output'), true);
+  assert.equal((await focus(page)).id, 'close');
+  assert.equal(await page.isVisible('#tool'), true);
+  assert.equal(await page.isVisible('#panel'), false);
   assert.equal(JSON.parse(await page.textContent('#tool')).name, 'preferences');
   assert.equal(JSON.parse(await page.textContent('#panel')).ports[0].confirmation, 'user');
   for (const width of [1280, 640, 390, 320]) {
@@ -127,6 +131,23 @@ async function checkForm(page, url) {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), String(width));
   }
 
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
+    configurable: true, value: { writeText: async text => { window.copied = text; } },
+  }));
+  for (const id of ['tool', 'panel']) {
+    await page.press('#output [aria-controls="' + id + '"]', 'Enter');
+    const box = await page.locator('#' + id).boundingBox();
+    assert.ok(box && box.y >= 0 && box.y + box.height <= 850);
+    assert.equal(await page.textContent('#copied'), '');
+    await page.click('#copy');
+    assert.equal(await page.evaluate(() => window.copied), await page.textContent('#' + id));
+  }
+  await page.evaluate(() => { delete navigator.clipboard; delete window.copied; });
+  await page.keyboard.press('Escape');
+  assert.equal((await focus(page)).id, 'inspect');
+  await page.click('#inspect');
+  assert.ok(await page.isVisible('#tool'));
+  await page.click('#close');
   assert.ok(await page.isVisible('#try-policy'));
   await page.fill('#negative', '{');
   assert.equal(await page.isVisible('#try-policy'), false);
@@ -443,6 +464,8 @@ async function main() {
     await checkForm(page, url);
     await page.press('#check', 'Enter');
     assert.equal((await focus(page)).id, 'outcome');
+    await page.keyboard.press('Tab');
+    assert.equal((await focus(page)).id, 'inspect');
     await page.keyboard.press('Tab');
     assert.equal((await focus(page)).id, 'try-policy');
     await page.keyboard.press('Enter');

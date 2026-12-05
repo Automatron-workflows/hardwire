@@ -26,7 +26,7 @@ flowchart TD
 | `probe.mjs`, `infer.mjs`, `corpus.mjs` | Explicit network and filesystem operations | Bounded reads through documented adapters |
 | `toolkit.mjs`, `mcp-server.mjs` | Expose five fixed inspection tools through the official MCP SDK | Stdio transport; no supplied action execution |
 | `playground/model.mjs`, `worker.mjs` | Inspect bounded input and check arguments using the portable core | Worker messaging only |
-| `playground/form.mjs` | Review HTML as text, select a candidate and compare JSON samples | Browser memory, DOM and explicit clipboard writes |
+| `playground/form.mjs` | Review HTML as text, compare JSON samples and inspect one selected output at a time | Browser memory, DOM and explicit clipboard writes |
 | `playground/policy.mjs` | Normalize a copy of the CI example and preview the team consent rule | Reads one bundled JSON asset from the same origin. No form content or execution |
 | `playground/comparison.mjs` | Validate and dispatch fixed session, invoice and preference handlers; bind approval to exact requests | Local fixtures and call records |
 | `playground/experiment-model.mjs`, `experiment.mjs` | Review requests, collect explicit local approval and show fixture results | Browser memory and DOM |

@@ -24,7 +24,7 @@
 .review :is(textarea,select,pre):focus-visible { outline: 2px solid #c9e4b0; outline-offset: 3px; }
 .review .row button, .review a:not(header a) { color: #c6dbaf; min-height: 44px; padding: 10px 0; }
 .review .primary { margin: 14px 0 6px; }
-.review #try-policy:not([hidden]) { display: inline-flex; align-items: center; font-weight: 600; }
+.review #try-policy:not([hidden]) { display: inline-flex; align-items: center; font-size: 14px; }
 .review summary { cursor: pointer; padding: 10px 0 14px; color: #e2e7de; }
 .review details { margin-top: 18px; padding-top: 4px; }
 .review pre { max-height: 340px; overflow: auto; }
@@ -39,4 +39,20 @@
   .review h2 { font-size: 21px; }
   .review .primary { width: 100%; }
   .review textarea, .review input[type=text], .review select { font-size: 16px; }
+}
+.review #inspect { width: 100%; display: flex; justify-content: space-between; align-items: center; min-height: 50px; padding: 0; margin-top: 12px; border-block: 1px solid #343931; font-size: 15px; }
+.review #inspect span, .review #inspect:hover { color: #c6dbaf; }
+#output { background: #151714; max-height: 90dvh; }
+#output-name { min-width: 0; overflow-wrap: anywhere; }
+#output #close { flex: none; font-size: 24px; line-height: 20px; color: #c5cbbb; }
+#output .switch { display: flex; margin: 14px 0; gap: 4px; }
+#output .switch button { padding: 10px 15px; min-height: 44px; border-radius: 24px; font-size: 14px; color: #b5bcb1; }
+#output .switch [aria-pressed="true"] { background: #2a3422; color: #d4edbf; }
+#output pre { margin: 0 0 16px; max-height: min(42dvh, 400px); background: #0f110e; color: #dbe7d0; }
+#output p { margin: 0; }
+#output .copy-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 18px; }
+#output .primary { margin: 0; min-width: 150px; }
+#output #copied:empty { display: none; }
+@media (max-width: 380px) {
+  #output .switch button { padding-inline: 10px; font-size: 13px; }
 }

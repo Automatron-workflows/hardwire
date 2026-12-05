@@ -1,0 +1,23 @@
+Hardwire developer pilot
+
+Extract this ZIP. In the extracted Hardwire folder, use Node.js 22 or newer
+to run the following command in a terminal.
+
+  node start.mjs
+
+Open the address it prints. The app runs on your computer and needs no
+internet connection, account or package installation. External links are
+optional. Press Ctrl+C in the terminal when you finish.
+
+Your task
+
+Using the supplied email preference form, show one input the action accepts
+and one it rejects. Find the MCP tool description you would give a developer.
+
+Try this on your own first. Stop if you get stuck. A partial attempt is
+useful. Leave any other examples until after recording your first attempt.
+
+After your attempt
+
+Use NOTES.txt if you want to share feedback. Nothing is sent automatically.
+Use only the sample. Leave out names, private URLs, source code and secrets.

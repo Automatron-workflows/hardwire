@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* Added a separate offline first attempt kit and a keyboard accessible inspector that opens on the MCP tool. Updated the locked development copies of cross-spawn and node-forge.
+
 * Added a browser preview of the CI consent check with both starter files available offline. The opening film now shows one selectable scene at a time on phones.
 
 * Added a copyable application policy test and fixed draft compatibility vectors for implementers. Run `npm run conformance` in the source checkout.

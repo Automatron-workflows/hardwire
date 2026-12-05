@@ -15,12 +15,21 @@ test('the offline demo builds reproducibly and runs outside the checkout', async
   const build = async TZ => {
     execFileSync(process.execPath, [fileURLToPath(new URL('scripts/build-demo.mjs', root))],
       { cwd: stage, env: { ...process.env, TZ }, timeout: 30000 });
-    return readFile(new URL('output/Hardwire-offline-demo.zip', root));
+    return Promise.all(['offline-demo', 'developer-pilot'].map(name =>
+      readFile(new URL('output/Hardwire-' + name + '.zip', root))));
   };
-  const archive = await build('UTC');
-  assert.ok(archive.equals(await build('America/Los_Angeles')), 'ZIP bytes changed with the timezone');
+  const archives = await build('UTC');
+  const otherZone = await build('America/Los_Angeles');
+  for (const [i, archive] of archives.entries()) {
+    assert.ok(archive.equals(otherZone[i]), 'ZIP bytes changed with the timezone');
+    await verifyArchive(root, join(stage, String(i)), archive, i === 1);
+  }
+});
+
+async function verifyArchive(root, stage, archive, pilot) {
   const files = unzipSync(archive);
-  const expected = ['START-HERE.txt', 'start.mjs', 'Watch.mp4', 'Invoice-example.txt', 'LICENSE',
+  const extras = pilot ? ['NOTES.txt'] : ['Watch.mp4', 'Invoice-example.txt'];
+  const expected = ['START-HERE.txt', 'start.mjs', ...extras, 'LICENSE',
     'examples/demo/assets.mjs', 'examples/demo/server.mjs', 'examples/demo/panel.json',
     'examples/demo/page.html', ...assets];
   assert.deepEqual(Object.keys(files).sort(), expected.map(name => 'Hardwire/' + name).sort());
@@ -29,13 +38,20 @@ test('the offline demo builds reproducibly and runs outside the checkout', async
     await mkdir(dirname(path), { recursive: true });
     await writeFile(path, files['Hardwire/' + name]);
   }
-  for (const [name, source] of [['Watch.mp4', '.github/assets/developer-pilot.mp4'],
-    ['Invoice-example.txt', 'examples/corpus/invoice/page.html']]) {
+  const originals = pilot ? [['START-HERE.txt', 'scripts/offline-demo/PILOT.txt'], ['NOTES.txt', 'scripts/offline-demo/NOTES.txt']]
+    : [['Watch.mp4', '.github/assets/developer-pilot.mp4'],
+    ['Invoice-example.txt', 'examples/corpus/invoice/page.html']];
+  for (const [name, source] of originals) {
     assert.ok((await readFile(new URL(source, root))).equals(files['Hardwire/' + name]));
   }
-  const { server, origin } = await import(pathToFileURL(join(stage, 'Hardwire/start.mjs')).href);
+  const { server, origin, task } = await import(pathToFileURL(join(stage, 'Hardwire/start.mjs')).href);
   try {
     assert.equal(server.address().address, '127.0.0.1');
+    if (pilot) {
+      assert.equal(task, origin + '/playground/form.html');
+      assert.equal((await fetch(task)).status, 200);
+      assert.equal((await fetch(origin + '/NOTES.txt')).status, 404);
+    }
     for (const path of ['playground/', ...assets]) {
       const response = await fetch(origin + '/' + path);
       assert.equal(response.status, 200, path);
@@ -47,4 +63,4 @@ test('the offline demo builds reproducibly and runs outside the checkout', async
   } finally {
     await new Promise(resolve => server.close(resolve));
   }
-});
+}

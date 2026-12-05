@@ -45,13 +45,8 @@
           <p id="negative-result"></p>
           <button id="check" class="primary">Check inputs</button>
           <p role="status" id="outcome" tabindex="-1"></p>
+          <button id="inspect" aria-haspopup="dialog" aria-controls="output">Contract and MCP tool <span aria-hidden="true">↗</span></button>
           <a id="try-policy" hidden href="./policy.html">Try a team rule on a sample contract →</a>
-          <details id="inspect"><summary>Contract and MCP tool</summary>
-            <p>Review the draft against your application before connecting a handler. No permission is granted here.</p>
-            <div class="row"><h3>Draft contract</h3><button data-copy="panel">Copy contract</button></div><pre id="panel" tabindex="0"></pre>
-            <div class="row"><h3>MCP description</h3><button data-copy="tool">Copy tool</button></div><pre id="tool" tabindex="0"></pre>
-            <p id="copied" role="status"></p>
-          </details>
         </div>
       </section>
     </div>
@@ -62,5 +57,22 @@
     </details>
     <nav><a href="https://github.com/Automatron-workflows/hardwire/blob/main/docs/ADOPT.md">Integration guide ↗</a><a href="https://github.com/Automatron-workflows/hardwire/issues/new?template=experiment.yml">Share feedback ↗</a></nav>
   </main>
+  <dialog id="output" aria-labelledby="output-name">
+    <div class="dialog-heading">
+      <h2 id="output-name"></h2>
+      <button id="close" aria-label="Close inspector" autofocus>×</button>
+    </div>
+    <div class="switch" role="group" aria-label="Choose output">
+      <button aria-controls="tool" aria-pressed="true">MCP tool</button>
+      <button aria-controls="panel" aria-pressed="false">Draft contract</button>
+    </div>
+    <pre id="tool" aria-label="MCP tool description" tabindex="0"></pre>
+    <pre id="panel" aria-label="Draft contract" tabindex="0" hidden></pre>
+    <p>Review the draft with the app owner. A tool description grants no permission.</p>
+    <div class="copy-row">
+      <button class="primary" id="copy">Copy tool</button>
+      <p id="copied" role="status"></p>
+    </div>
+  </dialog>
 </body>
 </html>

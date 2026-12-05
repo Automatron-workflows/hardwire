@@ -1,5 +1,5 @@
 name: Experiment feedback
-description: Share a result or problem from the sign in, invoice or settings experiment.
+description: Share a synthetic example from the actions, form review or team rule.
 title: "Experiment: "
 body:
   - type: dropdown
@@ -34,6 +34,11 @@ body:
       description: Browser and URL, or operating system, Node version and commit.
     validations:
       required: true
+  - type: textarea
+    id: first_confusion
+    attributes:
+      label: Where did you first hesitate?
+      description: Mention any help you needed. Leave out pasted content, private links and personal details.
   - type: textarea
     id: usefulness
     attributes:

@@ -9,7 +9,7 @@ The goal is simple: applications should tell agents what they can do, what each
 action changes and which approval it needs. Hardwire provides the format and
 checks. Your application supplies the authorized handler.
 
-[Review a form](https://automatron-workflows.github.io/hardwire/form.html)
+[Review a form](#try-a-form-in-your-browser)
 · [Try the three actions](https://automatron-workflows.github.io/hardwire/experiment.html)
 · [Watch the demo](https://automatron-workflows.github.io/hardwire/)
 · [Download](https://github.com/Automatron-workflows/hardwire/releases/tag/v0.9.0)
@@ -29,8 +29,11 @@ consent check. Restore it to get the [two file CI starter](examples/ci/README.md
 
 ## Try a form in your browser
 
-[Open the sample](https://automatron-workflows.github.io/hardwire/form.html) and
-choose **Check inputs**. See why a checkbox accepts `false` and rejects `"false"`.
+For an independent trial, use the [pilot kit](docs/DEMO.md#independent-pilot)
+before watching the walkthrough. For a guided review of this branch, run
+`npm ci --ignore-scripts` and `npm run dev` with Node 22 or newer.
+[Open the local sample](http://127.0.0.1:8787/playground/form.html)
+and choose **Check inputs**. See why a checkbox accepts `false` and rejects `"false"`.
 Open **Contract and MCP tool** to inspect the draft, or replace the sample with
 sanitized HTML. Your browser processes the text locally. Nothing is submitted.
 

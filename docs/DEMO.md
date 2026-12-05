@@ -42,9 +42,9 @@ GitHub package release and desktop bundle.
    checkbox tells us the input type. A reviewer still has to establish
    whether a change can be undone.” Choose **Check inputs**. Compare
    `false` with `"false"`.
-5. **Contract and MCP tool.** Open the details. “A developer can copy this
+5. **Contract and MCP tool.** Open the inspector. Switch between **MCP tool** and **Draft contract**. “A developer can copy this
    description, review the proposed behavior and connect their own authorized
-   handler.” Close the details.
+   handler.” Press Escape to return to the form.
 6. **Try a team rule.** Open the sample contract link. This is a separate
    reviewed fixture. No form content carries over. Remove confirmation.
    “The contract still validates because the change is reversible. This team
@@ -66,17 +66,41 @@ explain why an inferred tool description needs review before integration.
 
 ## Independent pilot
 
-For an unassisted attempt, skip the walkthrough. Give five developers the
-[form review](https://automatron-workflows.github.io/hardwire/form.html) and
-ask each to demonstrate an accepted and rejected input and locate the MCP
-description. Invite them to try a permitted, sanitized form of their own.
+Run the [offline build](#take-the-demo-offline) and give each participant
+only `output/Hardwire-developer-pilot.zip` once outreach is approved.
+The guided archive contains the answers. The pilot archive starts at the
+sample form and contains no walkthrough or video. It requires Node 22 or
+newer. Participants extract the folder, run `node start.mjs` and open the
+printed address. No package installation or account is needed.
 
-Record completion without help, first confusion and usefulness separately
-for each attempt. Distinguish sample runs from custom forms. Ask for
-[feedback](https://github.com/Automatron-workflows/hardwire/issues/new?template=experiment.yml)
-using synthetic examples only. Keep personal notes private. Prioritize the first
-repeated blocker. Maintainer and automated runs do not count.
+Use the [same prompt](../scripts/offline-demo/PILOT.txt) for five independent
+developers. Leave them time to try it before offering help. Record setup
+failures separately. A completed task means showing an accepted input, a
+rejected input and the matching MCP description. Record any assistance.
+A blocked attempt counts toward attempts only. Record the first confusion
+verbatim with permission. The optional [notes](../scripts/offline-demo/NOTES.txt)
+stay on the participant's computer unless they share them.
+
+Keep a copy of this table outside the repository. Use anonymous identifiers.
+Leave unknowns blank. Separate sample results from later custom form trials.
+
+| Attempt | Setup | Outcome and help | First confusion | Useful output | Next step |
+| --- | --- | --- | --- | --- | --- |
+| 01 | | | | | |
+| 02 | | | | | |
+| 03 | | | | | |
+| 04 | | | | | |
+| 05 | | | | | |
+
+After the attempt, offer the team rule and the [CI starter](../examples/ci/README.md).
+Count a repository only with evidence of integration. Use the
+[repeat use definition](LAUNCH.md#distribution-and-measurement) for follow up.
+Fix the first repeated blocker before expanding. Report totals for independent
+attempts, unassisted completions, assisted completions and blocked attempts.
+Exclude internal runs, downloads and automated checks.
 
 ## Browser reference
 
 [Desktop](assets/form-1280.png) · [Mobile](assets/form-390.png)
+
+[Desktop inspector](assets/inspector-1280.png) · [Mobile inspector](assets/inspector-390.png)

@@ -1,5 +1,30 @@
 # Launch status
 
+## Release audit, 5 December 2026
+
+The review branch is ready for a [private first attempt](DEMO.md#independent-pilot).
+No independent results have been recorded here. The public film and experiment
+returned HTTP 200. The form and policy routes returned 404. Use the pilot ZIP
+until deployment, then verify both public routes and the two starter downloads.
+The published v0.9.0 package, bundle and server metadata passed all three
+release checksum checks. Separately, the MCP Registry returned version 0.9.0
+with the same bundle URL, SHA256 and stdio transport as the release metadata.
+This branch changes no published asset.
+
+A clean install with Node 24.16.0 reported eight affected packages. Updating
+the locked development copies of cross-spawn to 7.1.2 and node-forge to 1.4.4
+cleared the critical finding and one low finding. The production audit
+(`npm audit --omit=dev`) found zero. The full audit still reports three high
+and three low findings under the MCPB 2.1.2 development CLI, including its
+nested Zod 3 and the editor chain through tmp. These counts include dependent
+packages. The desktop build stages production dependencies separately.
+
+Before a public release, recheck the MCPB dependency tree and resolve or
+explicitly review the remaining risks. The compatible lockfile update left
+them in place. Do not force a different major version of the packager's
+validator without validating its manifest handling. Keep independent Windows,
+screen reader and native host checks open. CI cannot substitute for those trials.
+
 ## Developer pilot review, 4 December 2026
 
 The [pilot branch](https://github.com/Automatron-workflows/hardwire/pull/47)

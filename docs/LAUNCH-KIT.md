@@ -74,15 +74,14 @@ Check the current submission rules before posting. Do not ask for votes.
 
 ## Personal invitation draft
 
-I am looking for a few developers building agent integrations to try Hardwire.
-The experiment is small: bring a saved form, check two inputs and inspect its
-MCP tool description. No API key is needed.
+Would you try a small offline developer exercise and tell me where you
+hesitate? It uses a sample email preference form, runs locally with Node 22
+or newer and needs no account. Getting stuck is useful feedback too.
+Please try it on your own before watching the demo. You decide what notes
+to share. Please leave out private data.
 
-Would you try it and tell me the first step that is confusing or unhelpful?
-https://github.com/Automatron-workflows/hardwire/blob/main/docs/FORM-EXPERIMENT.md
-
-Use only after selecting a relevant recipient. Personalize the introduction to
-work they have actually shared. One useful response matters more than a star.
+After outreach approval, send only the [independent pilot kit](DEMO.md#independent-pilot).
+Save the walkthrough and sample solution for the follow up.
 
 ## Distribution sequence
 
