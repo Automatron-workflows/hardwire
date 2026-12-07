@@ -125,14 +125,13 @@ identity, execution or approval. [Read the format](docs/SPEC.md).
 ## Experimental, with explicit limits
 
 Inference cannot establish actual endpoint behavior, reversibility or permission.
-In this review build, three of six synthetic fixtures pass at 80. The mean is
-67.5. The [profile example](docs/DEMO.md#profile-review) reaches 80 by using a
-label to suggest a flat field name. Its destination remains unknown.
-The settings case shows why a checkbox alone cannot
-establish a required boolean, the absence of confirmation, or reversibility. The
-sign-in case leaves session reversibility to a reviewer. The invoice draft now requires owner confirmation. HTML cannot establish
-that money moves. Supplying an [explicit example rule](docs/GETTING-STARTED.md#declare-a-payment-route)
-raises the result to four of six in a separate assisted run. None establishes accuracy on real websites. No general executor or
+In this review build, **four of six synthetic fixtures pass** at 80 without a
+policy file. The mean is 70.8. The [invoice simulation](docs/DEMO.md#optional-invoice-comparison)
+shows how matching price and currency evidence supports a payment draft.
+Owner confirmation remains mandatory. The invoice identifier and amount units
+still need review. The [profile example](docs/DEMO.md#profile-review) still
+lacks a destination. Settings and shop fail. These scores measure synthetic
+examples only. No general executor or
 WebMCP adapter is included. [Evidence and next gates](docs/ROADMAP.md).
 
 ## Bring one form

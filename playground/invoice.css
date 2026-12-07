@@ -1,0 +1,13 @@
+@import url('./choices.css');
+.flow { grid-template-columns: 1fr .55fr 1fr; }
+.flow strong { display: block; font-size: clamp(20px,4.2vw,32px); letter-spacing: -.045em; font-weight: 400; margin-top: 12px; color: #eef1ea; }
+#approval { color: #d3e6c1; margin: 12px 0; }
+.review #explanation { min-height: 0; }
+.review #verdict { font-size: clamp(25px,5vw,34px); }
+@media (prefers-reduced-motion: no-preference) {
+  #scene-result[data-state="good"] #verdict { animation: reveal-result .35s ease-out; }
+}
+@media (max-width: 520px) {
+  .flow { grid-template-columns: 1fr .25fr 1fr; }
+  .review #explanation { min-height: 42px; }
+}

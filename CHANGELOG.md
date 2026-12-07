@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-* Require owner confirmation for possible financial writes. The invoice draft scores 60 and the automatic mean rises to 67.5 with three passes. A separate optional payment declaration supplies the missing effect for a fourth assisted pass.
+* Recognize payment intent from a direct POST with a matching fixed amount, currency and explicit submit price. The invoice scores 80 without a policy. Four of six synthetic cases pass with a mean of 70.8. Financial writes still require owner confirmation when prices conflict.
+* Added an invoice simulation that reruns inference when the button price changes.
 * Split the local inspector into Inputs, Result and Code. Keep review details visible and keyboard focus inside the dialog.
 
 * Suggest flat names from unambiguous wrapping labels on simple bracket fields. The legacy fixture rises from 60 to 80. This brought the previous mean to 64.2 with three passes. The destination is still unknown.

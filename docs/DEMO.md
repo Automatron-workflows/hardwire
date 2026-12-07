@@ -79,6 +79,13 @@ input type only. It cannot establish which topics the application allows.
 
 ## Optional invoice comparison
 
+[Open the local invoice simulation](http://127.0.0.1:8787/playground/invoice.html)
+or [watch the recording](../.github/assets/invoice-intent.mp4). The form fixes
+the amount at €24.00 while its button says €25.00. Choose **Match the button
+price**. Hardwire runs the parser again and proposes payment intent. Owner
+confirmation stays required in both states. Open **Inspect the evidence** to
+compare the saved form with the draft. Replay restores the conflicting price.
+
 Copy the [synthetic invoice markup](../examples/corpus/invoice/page.html)
 into the form review and use `https://invoice.example.com` as the origin.
 Choose **Review form**, then **Check inputs**. The draft accepts a number and

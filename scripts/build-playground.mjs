@@ -12,7 +12,7 @@ await mkdir(resolve(output, 'examples/ci'), { recursive: true });
 for (const path of assets) await copyFile(resolve(root, path), resolve(output, path));
 const html = await readFile(resolve(root, 'playground/index.html'), 'utf8');
 await writeFile(resolve(output, 'index.html'), html.replace('./styles.css', './playground/styles.css').replace('./app.mjs', './playground/app.mjs'));
-for (const page of ['experiment', 'form', 'policy', 'choices']) {
+for (const page of ['experiment', 'form', 'policy', 'choices', 'invoice']) {
   const source = await readFile(resolve(root, `playground/${page}.html`), 'utf8');
   await writeFile(resolve(output, `${page}.html`), source
     .replaceAll('../examples/ci/', './examples/ci/')

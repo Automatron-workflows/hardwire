@@ -211,7 +211,7 @@ async function checkForm(page, url) {
   await page.click('#review');
   await page.click('#check');
   assert.equal(await page.textContent('#name'), 'pay-invoice');
-  assert.match(await page.textContent('#policy'), /Owner confirmation/);
+  assert.match(await page.textContent('#policy'), /Inferred payment.*Owner confirmation/);
   assert.match(await page.textContent('#omissions'), /financial/);
   assert.match(await page.textContent('#omissions'), /hidden inputs/);
   assert.match(await page.textContent('#omissions'), /limits/);
@@ -628,6 +628,32 @@ async function main() {
     await page.press('#inspect', 'Enter');
     assert.deepEqual(JSON.parse(await page.textContent('#tool')).inputSchema.required, ['email', 'fullName']);
     await page.keyboard.press('Escape');
+    await page.press('.next summary', 'Enter');
+    await page.press('a[href="./invoice.html"]', 'Enter');
+    await page.waitForURL(new URL('invoice.html', url).href);
+    await page.waitForSelector('#advance');
+    for (const width of [1280, 390, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.emulateMedia({ reducedMotion: width === 320 ? 'reduce' : 'no-preference' });
+      for (const kind of ['write', 'payment']) {
+        assert.equal(await page.textContent('#approval'), 'Owner confirmation required');
+        if (kind === 'write') await page.press('#evidence summary', 'Enter');
+        await page.press('[aria-controls="markup"]', 'Enter');
+        assert.ok((await page.textContent('#markup')).includes(await page.textContent('#label')));
+        await page.press('[aria-controls="schema"]', 'Enter');
+        const draft = JSON.parse(await page.textContent('#schema'));
+        assert.equal(draft.revision, 'inferred/1');
+        assert.equal(draft.ports[0].kind, kind);
+        assert.equal(draft.ports[0].confirmation, 'owner');
+        assert.equal(await page.locator('#evidence pre:visible').count(), 1);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        if (width === 320) assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
+        await page.press('#advance', 'Enter');
+      }
+      assert.equal(await page.isVisible('#schema'), false);
+      assert.equal(await page.textContent('#verdict'), 'Prices disagree');
+    }
+    await page.goto(new URL('form.html', url).href);
     await page.press('.next summary', 'Enter');
     await page.press('a[href="./choices.html"]', 'Enter');
     await page.waitForURL(new URL('choices.html', url).href);
