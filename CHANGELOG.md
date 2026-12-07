@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+* Infer radio groups as strings and multiple selections as lists of strings. Omit explicitly disabled controls, flag ambiguous repeated names and preserve password redaction. Review regenerated drafts before adoption.
+* Added a local choice simulation and a private observer view that opens one trial at a time.
+
 * Added a private observer sheet for five trials and made the saved form editor collapsible on phones. The desktop build now validates the official MCPB schema and uses the same ZIP library as the offline demo.
 
 * Added a separate offline first attempt kit and a keyboard accessible inspector that opens on the MCP tool. Updated the locked development copies of cross-spawn and node-forge.
@@ -10,7 +13,7 @@
 
 * Added a copyable application policy test and fixed draft compatibility vectors for implementers. Run `npm run conformance` in the source checkout.
 * Added `npm run build:demo` for the offline pilot ZIP. Integration checks rebuild it in two time zones and run the extracted demo outside the checkout.
-* Added form specific review notes for omitted inputs, unchecked choices and numeric constraints in browser review, CLI output and MCP inference. Draft contracts and scoring are unchanged.
+* Added form specific review notes for omitted inputs, unchecked choices and numeric constraints in browser review, CLI output and MCP inference.
 * Added explicit cancellation to sign in and invoice review. A double click or held Enter on Run action now stops at review.
 * Added local browser review for saved forms, JSON sample checks and copyable draft contracts and MCP descriptions. The Settings demo now leads into form review.
 

@@ -23,6 +23,14 @@ The browser and source CLI also flag named hidden and file inputs, radio
 buttons, select choices and explicit numeric limits when detected. These notes
 describe what the draft misses. They add no parameters or permissions.
 
+In the review build, a radio group suggests one string and a multiple
+selection suggests a list of strings. The parser copies no option values.
+Review allowed choices and selection counts separately. Directly disabled
+controls are omitted. Inherited fieldset state and script changes still need
+review. Repeated names outside a radio group trigger a warning. The first
+type is retained unless a password requires redaction. Compare the
+[choice simulation](DEMO.md#choice-simulation) with the generated draft.
+
 For example, the invoice fixture includes a hidden invoice ID, a fixed amount
 and a currency selector. A number and a string can satisfy the draft while
 violating all three requirements of the reviewed action. Check the actual

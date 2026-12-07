@@ -26,6 +26,8 @@ open external sites and need an internet connection.
 7. Return to Review a form. Expand Saved form and copy the contents of Invoice-example.txt into the
    HTML box. Enter https://invoice.example.com as the origin and choose
    Review form. Check inputs and compare the warnings with step 3.
+8. Under Developer resources, choose Simulate a choice field. Add a second
+   topic. Allow multiple topics and compare the same request in the new draft.
 
 The three actions change only local demo state. No accounts are connected
 and no money moves. Use synthetic or sanitized HTML. The form review checks

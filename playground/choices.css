@@ -1,0 +1,22 @@
+@import url('./form.css');
+.review main { max-width: 730px; padding-top: clamp(16px,5vh,72px); }
+.review section { text-align: center; margin-top: 32px; padding-bottom: 12px; }
+.flow { display: grid; grid-template-columns: 1fr .7fr 1fr; align-items: center; margin: 36px 0 44px; font-size: 14px; color: #bbc2b6; }
+.topics, #control strong { min-height: 40px; margin-top: 14px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.topics span { padding: 10px 14px; background: #20261c; color: #d3e6c1; border: 1px solid #425137; border-radius: 24px; }
+#control strong { font-size: 20px; font-weight: 400; color: #eeefeb; letter-spacing: -.04em; }
+.wire { height: 1px; background: #43493e; position: relative; margin-top: 30px; }
+.wire::after { content: ''; position: absolute; right: 0; top: -3px; width: 7px; height: 7px; border-radius: 50%; background: #c6dbaf; }
+[data-state="error"] .wire::after { background: #efb18c; }
+.review #verdict { font-size: 34px; }
+.review #explanation { min-height: 42px; margin-bottom: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  #extra:not([hidden]) { animation: reveal-result .3s ease-out; }
+  .wire::after { transition: background .3s, right .45s ease; }
+  [data-state="error"] .wire::after { right: 50%; }
+}
+@media (max-width: 520px) {
+  .flow { grid-template-columns: 1fr .24fr 1fr; font-size: 12px; margin: 28px 0 32px; }
+  .topics span { padding: 8px; }
+  #control strong { font-size: 16px; }
+}

@@ -34,8 +34,9 @@ before watching the walkthrough. For a guided review of this branch, run
 `npm ci --ignore-scripts` and `npm run dev` with Node 22 or newer.
 [Open the local sample](http://127.0.0.1:8787/playground/form.html)
 and choose **Check inputs**. See why a checkbox accepts `false` and rejects `"false"`.
-Open **Contract and MCP tool** to inspect the draft, or replace the sample with
-sanitized HTML. Your browser processes the text locally. Nothing is submitted.
+Open **Contract and MCP tool** to inspect the draft. Under **Developer resources**,
+[simulate a choice field](docs/DEMO.md#choice-simulation) to see how changing
+one control changes the accepted input. Expand **Saved form** to try sanitized HTML. Your browser processes the text locally. Nothing is submitted.
 
 ## One form. One command.
 

@@ -56,6 +56,17 @@ GitHub package release and desktop bundle.
 On phones, the film cycles through one scene at a time. Choose a scene to
 stay on it. With reduced motion, use the scene buttons to compare results.
 
+## Choice simulation
+
+Watch the [15 second example](../.github/assets/choice-simulation.mp4).
+Open [the local simulation](http://127.0.0.1:8787/playground/choices.html)
+or expand **Developer resources** on the form page. Choose **Simulate a choice
+field**. The radio group accepts Design as one topic. Choose **Add a second topic** to see the
+draft reject a list. Choose **Allow multiple topics** to change the form to a
+multiple selection. The same list now passes. Expand **Inspect the form and
+draft** to compare the source, input and inferred schema. This checks the
+input type only. It cannot establish which topics the application allows.
+
 ## Optional invoice comparison
 
 Copy the [synthetic invoice markup](../examples/corpus/invoice/page.html)
@@ -86,12 +97,14 @@ Open `output/Hardwire-observer.html` locally as the facilitator. It stays
 outside both ZIPs. Assign slots 01 through 05 in arrival order, one per
 outside developer. For each session, record the outcome, first hesitation
 and useful output. Leave the outcome at **Not started** until an attempt
-has happened. The sheet calls out repeated hesitation categories. Check
+has happened. The sheet shows one trial at a time. A dot marks each recorded outcome.
+Open **View results** for totals. The sheet calls out repeated hesitation categories. Check
 your private notes before deciding whether two reports have the same cause.
 
 Choose **Save results** after each attempt and keep the downloaded JSON
 outside the checkout. Use **Open results** to continue from the latest file.
-There is no automatic saving or network reporting. Keep the guided demo
+Loading a saved file selects the first unused slot, or the first trial if
+all five have outcomes. There is no automatic saving or network reporting. Keep the guided demo
 until after scoring. If the participant cannot start Node, record a setup
 block before offering help. Ask for permission before direct follow up.
 

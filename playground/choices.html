@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <link rel="canonical" href="https://automatron-workflows.github.io/hardwire/choices.html">
+  <title>Hardwire | Simulate a choice field</title>
+  <link rel="stylesheet" href="./choices.css">
+  <script type="module" src="./choices.mjs"></script>
+</head>
+<body class="review">
+  <header><a href="./" aria-label="Hardwire home">hardwire</a><a class="try-link" href="./form.html">Review a form ↗</a></header>
+  <main>
+    <h1>One topic.<br><span>What about two?</span></h1>
+    <p class="intro">Try a newsletter signup. Only the local draft changes.</p>
+    <section aria-label="Choice simulation">
+      <div id="scene-result" role="status" aria-atomic="true">
+        <div class="flow">
+          <div>Requested topics<div class="topics"><span>Design</span><span id="extra" hidden>Code</span></div></div>
+          <div class="wire" aria-hidden="true"></div>
+          <div id="control"></div>
+        </div>
+        <h2 id="verdict"></h2>
+        <p id="explanation">Enable JavaScript to run this simulation.</p>
+      </div>
+      <button class="primary" id="advance" hidden></button>
+    </section>
+    <details id="evidence" hidden>
+      <summary>Inspect the form and draft</summary>
+      <p>Sample HTML</p><pre id="markup" tabindex="0"></pre>
+      <p>Requested input</p><pre id="request" tabindex="0"></pre>
+      <p>Inferred parameters</p><pre id="schema" tabindex="0"></pre>
+      <p>Confirm allowed values and selection limits with the app owner. The draft checks types only.</p>
+    </details>
+  </main>
+</body>
+</html>

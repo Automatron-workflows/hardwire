@@ -6,7 +6,7 @@ The production and full npm audits both returned zero findings after replacing
 the development packaging CLI with the [schema checked build](DESKTOP-BUNDLE.md#reproduce-verification).
 The official MCPB 2.1.2 CLI independently unpacked the new archive and
 validated its manifest. All five inspection calls passed against that copy.
-The 824 retained files matched the prior build from this checkout exactly.
+At the packaging change, the 824 retained files matched the prior build exactly.
 The only omission was npm's internal lockfile. Published assets are unchanged.
 
 The [first five sessions](DEMO.md#independent-pilot) have a participant ZIP
@@ -14,7 +14,14 @@ and a separate offline observer sheet. These are prepared materials. No
 outside completions are recorded. Keep public promotion pending independent
 first attempts and follow up on the first repeated blocker. A named screen
 reader test, independent Windows setup and native client reports remain open.
-Verify the public form, policy page and starter downloads after deployment.
+Verify the public form, policy page, choice simulation and starter downloads after deployment.
+
+The review build infers radio groups as strings and multiple selections as
+lists of strings. It drops directly disabled controls and preserves password
+redaction on repeated names. Regression tests cover these cases, including a
+redacted trace. The existing six synthetic cases still score 60.8 on average
+with two passing. None measures the new choice behavior. Collect permitted
+forms and reviewed results before making accuracy claims.
 
 The browser check runs the built demo under the same `/hardwire/` path as
 GitHub Pages. It checks both starter downloads against the originals and

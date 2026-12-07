@@ -216,6 +216,13 @@ async function checkForm(page, url) {
   assert.equal(await page.isVisible('#try-policy'), false);
   assert.equal(await page.textContent('#positive-result'), 'Accepted');
 
+  await page.fill('#source', '<form action="/topics"><select name="topics" multiple required></select></form>');
+  await page.click('#review');
+  await page.click('#check');
+  assert.equal(await page.textContent('#positive-result'), 'Accepted');
+  assert.match(await page.textContent('#negative-result'), /Rejected.*array/);
+  assert.match(await page.textContent('#omissions'), /choices/);
+
   // A synchronously edited capture must never be replaced by the previous task.
   await page.evaluate(() => {
     const source = document.querySelector('#source');
@@ -258,8 +265,10 @@ async function checkPilot(page, url) {
   const sheet = new URL('./offline-demo/observer.html', import.meta.url).href;
   await page.goto(sheet);
   assert.equal(await page.locator('fieldset').count(), 5);
-  assert.equal(await page.locator('#totals strong').first().innerText(), '0');
+  assert.equal(await page.locator('fieldset:visible').count(), 1);
+  assert.equal(await page.locator('#totals strong').first().textContent(), '0');
   for (const [i, outcome] of ['Completed alone', 'Blocked in task'].entries()) {
+    await page.locator('#slots button').nth(i).press('Enter');
     const fields = page.locator('fieldset').nth(i).locator('select');
     await fields.nth(0).selectOption(outcome);
     await fields.nth(1).selectOption('Reading the result');
@@ -273,9 +282,17 @@ async function checkPilot(page, url) {
   await page.goto(sheet);
   await page.setInputFiles('#file', file);
   await page.waitForSelector('#hint:has-text("Reading the result")');
+  assert.equal(await page.locator('fieldset:visible').getAttribute('id'), 'trial-2');
+  for (let i = 2; i < 5; i++) {
+    await page.locator('#slots button').nth(i).press('Enter');
+    await page.locator('fieldset:visible select').first().selectOption('Completed with help');
+  }
+  await page.press('#progress', 'Enter');
+  assert.deepEqual(await page.locator('#totals strong').allTextContents(), ['5', '1', '3', '0', '1']);
+  assert.equal(await page.locator('#slots [data-done="true"]').count(), 5);
   await page.setInputFiles('#file', { name: 'invalid.json', mimeType: 'application/json', buffer: Buffer.from('{}') });
   await page.waitForSelector('#notice:has-text("unchanged")');
-  assert.deepEqual(await page.locator('#totals strong').allTextContents(), ['2', '1', '0', '0', '1']);
+  assert.deepEqual(await page.locator('#totals strong').allTextContents(), ['5', '1', '3', '0', '1']);
 }
 
 async function main() {
@@ -564,6 +581,32 @@ async function main() {
     assert.equal(await page.isVisible('#change'), false);
     assert.equal(await page.textContent('#rule'), '');
     await page.unroute(starterUrl);
+
+    await page.goto(new URL('form.html', url).href);
+    await page.press('.next summary', 'Enter');
+    await page.press('a[href="./choices.html"]', 'Enter');
+    await page.waitForURL(new URL('choices.html', url).href);
+    await page.waitForSelector('#advance');
+    for (const width of [1280, 390, 320]) {
+      await page.emulateMedia({ reducedMotion: width === 320 ? 'reduce' : 'no-preference' });
+      await page.setViewportSize({ width, height: 844 });
+      assert.equal(await page.textContent('#verdict'), 'Accepted');
+      assert.equal(await page.isVisible('#schema'), false);
+      await page.press('#advance', 'Enter');
+      assert.equal(await page.textContent('#verdict'), 'Rejected');
+      await page.press('#evidence summary', 'Enter');
+      if (width === 320) assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
+      const request = await page.textContent('#request');
+      assert.equal(JSON.parse(await page.textContent('#schema')).properties.topic.type, 'string');
+      await page.press('#advance', 'Enter');
+      assert.equal(await page.textContent('#request'), request);
+      assert.equal(await page.textContent('#verdict'), 'Accepted');
+      assert.deepEqual(JSON.parse(await page.textContent('#schema')).properties.topic, { type: 'array', items: { type: 'string' } });
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), String(width));
+      await page.press('#advance', 'Enter');
+      assert.equal((await focus(page)).id, 'advance');
+      assert.equal(await page.isVisible('#extra'), false);
+    }
 
     // Film playback, disclosure and reduced-motion primitives.
     await page.setViewportSize({ width: 1280, height: 800 });
