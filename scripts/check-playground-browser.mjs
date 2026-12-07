@@ -18,11 +18,15 @@ const types = {
   '.svg': 'image/svg+xml',
 };
 
+// GitHub Pages serves this project below the account root.
+const prefix = '/hardwire/';
 const server = createServer(async (request, response) => {
   try {
     let pathname = decodeURIComponent(new URL(request.url, 'http://127.0.0.1').pathname);
+    if (!pathname.startsWith(prefix)) return response.writeHead(404).end();
+    pathname = pathname.slice(prefix.length);
     if (pathname.endsWith('/')) pathname += 'index.html';
-    const target = resolve(root, `.${pathname}`);
+    const target = resolve(root, pathname);
     if (target !== root && !target.startsWith(root + sep)) {
       response.writeHead(403).end('forbidden');
       return;
@@ -116,6 +120,7 @@ async function checkForm(page, url) {
   await page.waitForURL(new URL('form.html', url).href);
   await page.waitForSelector('#check');
   assert.equal(await page.textContent('#name'), 'preferences');
+  assert.equal(await page.isVisible('#source'), false);
   await page.press('#check', 'Enter');
   assert.equal(await page.textContent('#positive-result'), 'Accepted');
   assert.match(await page.textContent('#negative-result'), /Rejected.*boolean/);
@@ -157,6 +162,7 @@ async function checkForm(page, url) {
   await page.fill('#negative', '{}');
   await page.click('#check');
   assert.match(await page.textContent('#negative-result'), /Accepted/);
+  await page.press('#editor summary', 'Enter');
   await page.fill('#origin', 'invalid');
   assert.equal(await page.textContent('#panel'), '');
   await page.click('#review');
@@ -274,7 +280,7 @@ async function checkPilot(page, url) {
 
 async function main() {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-  const url = `http://127.0.0.1:${server.address().port}/experiment.html`;
+  const url = `http://127.0.0.1:${server.address().port}${prefix}experiment.html`;
   let browser;
   try {
     // Use the installed Google Chrome instead of downloading another browser.
@@ -517,7 +523,7 @@ async function main() {
     await page.waitForSelector('#change');
     assert.equal(await page.getAttribute('#rule', 'data-state'), 'good');
     await page.press('#change', 'Enter');
-    assert.match(await page.textContent('#confirmation'), /none/);
+    assert.match(await page.textContent('#confirmation'), /No consent/);
     assert.equal(await page.getAttribute('#rule', 'data-state'), 'error');
     assert.match(await page.textContent('#format'), /Valid/);
     await page.press('#change', 'Enter');
@@ -526,6 +532,12 @@ async function main() {
       await page.setViewportSize({ width, height: 850 });
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), String(width));
     }
+    assert.equal((await focus(page)).id, 'get-starter');
+    assert.equal(await page.locator('a[download]').first().isVisible(), false);
+    await page.keyboard.press('Enter');
+    assert.equal(await page.isVisible('#starter pre'), false);
+    await page.press('#commands summary', 'Enter');
+    assert.ok(await page.isVisible('#starter pre'));
     for (const name of ['preferences.json', 'action.test.mjs']) {
       const pending = page.waitForEvent('download');
       await page.click(`a[download][href$="${name}"]`);
@@ -533,6 +545,25 @@ async function main() {
       assert.equal(file.suggestedFilename(), name);
       assert.deepEqual(await readFile(await file.path()), await readFile(new URL('../examples/ci/' + name, import.meta.url)));
     }
+
+    await page.press('#again', 'Enter');
+    assert.equal((await focus(page)).id, 'change');
+    assert.equal(await page.isVisible('#starter pre'), false);
+    await page.keyboard.press('Enter');
+    assert.equal(await page.getAttribute('#rule', 'data-state'), 'error');
+
+    // A stale sample must never show a successful simulation.
+    const starterUrl = new URL('examples/ci/preferences.json', url).href;
+    await page.route(starterUrl, async route => {
+      const sample = await (await route.fetch()).json();
+      sample.ports[0].confirmation = 'none';
+      await route.fulfill({ json: sample });
+    });
+    await page.reload();
+    await page.waitForFunction(() => document.querySelector('#reason').textContent.includes('Reload'));
+    assert.equal(await page.isVisible('#change'), false);
+    assert.equal(await page.textContent('#rule'), '');
+    await page.unroute(starterUrl);
 
     // Film playback, disclosure and reduced-motion primitives.
     await page.setViewportSize({ width: 1280, height: 800 });

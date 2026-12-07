@@ -4,7 +4,6 @@ import { samples } from './samples.mjs';
 
 const el = id => document.getElementById(id);
 const sample = samples.preferences;
-el('editor').open = !matchMedia('(max-width: 760px)').matches;
 let worker, timer, draft, port;
 
 function message(id, text = '', state = '') {
@@ -20,6 +19,8 @@ function clearChecks() {
 
 function clearAction() {
   port = null;
+  message('candidate', 'Candidate action');
+  message('intro', 'Check the suggested inputs locally. Nothing is submitted.');
   el('result').hidden = true;
   el('output').close();
   for (const id of ['name', 'output-name', 'policy', 'fields', 'omissions', 'limits', 'panel', 'tool', 'copied']) message(id);
@@ -50,6 +51,12 @@ function selectAction(id, moveFocus) {
   const { properties, required } = port.parameters;
   const fields = Object.entries(properties);
   const isSample = el('source').value === sample.source && el('origin').value === sample.origin;
+  el('try-policy').textContent = isSample ? 'Try a team rule →' : 'Try a team rule on a separate sample →';
+  if (isSample) {
+    message('candidate', 'Email preference');
+    message('intro', 'Compare a checkbox value with the same word in quotes. Nothing is submitted.');
+  }
+  el('name').hidden = el('fields').hidden = isSample;
   message('name', port.id);
   message('policy', `Inferred ${port.kind} · ${port.confirmation === 'none' ? 'No confirmation declared' : 'User confirmation required'}`);
   const valid = {};
@@ -84,7 +91,7 @@ function selectAction(id, moveFocus) {
     el('omissions').append(list);
   }
   message('limits', isSample
-    ? 'A checkbox cannot tell us whether the app can undo this change.'
+    ? 'HTML alone cannot prove this change can be undone.'
     : 'Verify the effect and approval with the app owner. HTML alone cannot establish either.');
   // Suggest schema examples only. Never reuse a value from the pasted form.
   const first = fields[0]?.[0];
@@ -94,7 +101,7 @@ function selectAction(id, moveFocus) {
   message('panel', JSON.stringify(draft.panel, null, 2));
   message('tool', JSON.stringify(draft.tools.find(tool => tool.name === toolName(port.id)), null, 2));
   el('result').hidden = false;
-  if (moveFocus) el('name').focus();
+  if (moveFocus) el(isSample ? 'candidate' : 'name').focus();
 }
 
 function review(moveFocus = true) {
@@ -112,7 +119,7 @@ function review(moveFocus = true) {
     message('status', text, 'error');
     if (moveFocus) el('review').focus();
   }
-  const unavailable = () => fail('Review stopped. Try again or run the terminal sample below.');
+  const unavailable = () => fail('Review stopped. Try again or open Developer resources for the terminal sample.');
   try {
     const task = new Worker(new URL('./worker.mjs', import.meta.url), { type: 'module' });
     worker = task;
@@ -163,7 +170,7 @@ el('check').onclick = () => {
   el('check').hidden = true;
   message('outcome', 'One accepted, one rejected. Nothing was submitted.', 'good');
   el('outcome').focus({ preventScroll: true });
-  el('inspect').scrollIntoView({ block: 'nearest' });
+  el('try-policy').scrollIntoView({ block: 'nearest' });
 };
 for (const id of ['positive', 'negative']) el(id).oninput = clearChecks;
 for (const id of ['origin', 'source']) el(id).oninput = invalidate;

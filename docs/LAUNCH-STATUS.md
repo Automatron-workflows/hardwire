@@ -16,6 +16,12 @@ first attempts and follow up on the first repeated blocker. A named screen
 reader test, independent Windows setup and native client reports remain open.
 Verify the public form, policy page and starter downloads after deployment.
 
+The browser check runs the built demo under the same `/hardwire/` path as
+GitHub Pages. It checks both starter downloads against the originals and
+rejects a sample that already lacks consent. The Pages workflow now runs
+this check before it uploads the site. This is a local rehearsal. After
+deployment, repeat the consent change and verify both public downloads.
+
 ## Release audit, 5 December 2026
 
 The review branch is ready for a [private first attempt](DEMO.md#independent-pilot).

@@ -20,9 +20,10 @@ open external sites and need an internet connection.
 4. Turn off marketing emails and choose Review a form.
 5. Choose Check inputs. Compare false with "false". Open Contract and MCP tool.
 6. Choose Try a team rule. Remove confirmation from the separate sample.
-   The format passes but the team rule fails. Restore it to see both files.
+   The format passes but the team rule fails. Restore confirmation.
+   Open Get the CI starter for both files or choose Replay.
    Installing the package in your own project requires internet access.
-7. Return to Review a form. For a second example, copy the contents of Invoice-example.txt into the
+7. Return to Review a form. Expand Saved form and copy the contents of Invoice-example.txt into the
    HTML box. Enter https://invoice.example.com as the origin and choose
    Review form. Check inputs and compare the warnings with step 3.
 

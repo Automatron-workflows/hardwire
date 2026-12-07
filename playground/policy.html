@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
+  <link rel="canonical" href="https://automatron-workflows.github.io/hardwire/policy.html">
   <title>Hardwire | Test a team rule</title>
   <link rel="stylesheet" href="./policy.css">
   <script type="module" src="./policy.mjs"></script>
@@ -13,29 +14,52 @@
   <header><a href="./" aria-label="Hardwire home">hardwire</a><a class="try-link" href="./form.html">Review a form ↗</a></header>
   <main>
     <h1>One change.<br><span>Two checks.</span></h1>
-    <p class="intro">This team requires consent for email changes, even when they can be undone. Try removing that requirement from the sample contract.</p>
-    <section aria-label="Email preference example">
-      <div class="row"><h2>Email preference</h2><code id="confirmation"></code></div>
+    <p class="intro">This team requires consent for email changes, even when they can be undone.</p>
+    <section id="simulation" aria-label="Email preference simulation">
       <div role="status" aria-atomic="true">
-        <div class="row">Contract format <strong id="format"></strong></div>
-        <div class="row">Team rule <strong id="rule"></strong></div>
-        <p id="reason">Loading the starter contract. If it does not load, use the files below.</p>
+        <div class="path">
+          <div>
+            <span class="node" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.5">
+                <rect x="2" y="5" width="22" height="16" rx="3"/>
+                <path d="M3 7l10 7 10-7"/>
+              </svg>
+            </span>
+            Email setting
+            <strong id="confirmation"></strong>
+          </div>
+          <div>
+            <span class="node" aria-hidden="true"></span>
+            Format
+            <strong id="format"></strong>
+          </div>
+          <div>
+            <span class="node" aria-hidden="true"></span>
+            Team rule
+            <strong id="rule"></strong>
+          </div>
+        </div>
+        <p id="reason">Loading the sample. If it does not load, use the files below.</p>
       </div>
       <button class="primary" id="change" hidden>Remove confirmation</button>
+      <button id="again" hidden>Replay</button>
     </section>
     <details id="starter">
-      <summary>Get the CI starter</summary>
+      <summary id="get-starter">Get the CI starter</summary>
       <p>Save both original files in a folder named <code>contracts</code> in your Node.js project.</p>
       <nav aria-label="Download starter files">
         <a href="../examples/ci/preferences.json" download>preferences.json ↓</a>
         <a href="../examples/ci/action.test.mjs" download>action.test.mjs ↓</a>
       </nav>
-      <p>Run these commands from the project root with Node 22 or newer. Installation requires internet access.</p>
-      <pre tabindex="0">npm install --ignore-scripts github:Automatron-workflows/hardwire#v0.9.0
+      <details id="commands">
+        <summary>Run the checks with Node</summary>
+        <p>Run these commands from the project root with Node 22 or newer. Installation requires internet access.</p>
+        <pre tabindex="0">npm install --ignore-scripts github:Automatron-workflows/hardwire#v0.9.0
 node --test contracts/action.test.mjs</pre>
-      <p>Change <code>confirmation</code> from <code>user</code> to <code>none</code> in the JSON. Run the test again and watch the consent check fail. Restore <code>user</code> before committing.</p>
+        <p>Change <code>confirmation</code> from <code>user</code> to <code>none</code> in the JSON. Run the test again and watch the consent check fail. Restore <code>user</code> before committing.</p>
+      </details>
+      <nav><a href="https://github.com/Automatron-workflows/hardwire/issues/new?template=experiment.yml">Share feedback ↗</a></nav>
     </details>
-    <nav><a href="https://github.com/Automatron-workflows/hardwire/issues/new?template=experiment.yml">Share feedback ↗</a></nav>
   </main>
 </body>
 </html>

@@ -1,14 +1,37 @@
 @import url('./form.css');
 .review main { max-width: 730px; padding-top: clamp(16px,5vh,72px); }
-.review section { margin-top: 32px; }
-.review .row { min-height: 56px; border-bottom: 1px solid #30342d; flex-wrap: wrap; }
-.review .row:first-child { padding-bottom: 8px; }
+.review section { margin-top: 32px; text-align: center; }
 .review code { color: #c7cfbf; font-size: 13px; }
-.review strong { color: #c6e3aa; font-weight: 500; }
+.path { display: grid; grid-template-columns: repeat(3,1fr); margin: 32px 0; font-size: 15px; }
+.path > div { position: relative; }
+.path strong { display: block; margin-top: 7px; font-size: 14px; font-weight: 400; color: #c6e3aa; }
+.node {
+  width: 60px; height: 60px; display: grid; place-items: center; margin: 0 auto 18px;
+  border: 1px solid #56674a; border-radius: 50%; background: #191f15; color: #c6dbaf;
+}
+.path > div + div::before {
+  content: ''; position: absolute; top: 30px; left: calc(-50% + 38px);
+  width: calc(100% - 76px); height: 1px; background: #617451; transform-origin: left;
+}
+[data-stage] .node:empty::after { content: '✓'; font-size: 24px; }
+[data-stage="blocked"] .path > div:last-child .node { color: #efb18c; background: #261b15; border-color: #956448; }
+[data-stage="blocked"] .path > div:last-child .node::after { content: '×'; }
+[data-stage="blocked"] .path > div:last-child::before { background: #ad7454; }
+[data-stage="blocked"] #confirmation { color: #efb18c; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-stage="blocked"] .path > div:last-child::before { animation: block .38s ease-out; }
+  [data-stage="restored"] .path > div:last-child::before { animation: restore .38s ease-out; }
+  .node { transition: background .35s, color .35s, border-color .35s; }
+}
+@keyframes block { from { transform: scaleX(0); } }
+@keyframes restore { from { transform: scaleX(0); } }
 .review #reason { margin: 18px 0 4px; }
+.review #again { min-height: 48px; margin: 14px 0 6px; color: #c6dbaf; font-size: 14px; }
 .review summary { padding-block: 16px; }
-.review summary:focus-visible { outline: 2px solid #c9e4b0; outline-offset: 3px; }
-@media (max-width: 480px) {
-  .review section > .row { display: grid; padding-bottom: 16px; }
-  .review .row { font-size: 14px; }
+[data-stage="restored"] + #starter:not([open]) #get-starter { text-align: center; color: #c6dbaf; font-weight: 600; }
+@media (max-width: 520px) {
+  .path { font-size: 13px; line-height: 1.4; }
+  .path strong { font-size: 12px; }
+  .node { width: 46px; height: 46px; margin-bottom: 12px; }
+  .path > div + div::before { top: 23px; left: calc(-50% + 28px); width: calc(100% - 56px); }
 }

@@ -2,9 +2,9 @@ import { normalizePanel } from '../src/browser.mjs';
 
 const el = id => document.getElementById(id);
 const change = el('change');
-let sample;
+let original, withoutConsent;
 
-function render(removed) {
+function evaluate(sample, removed) {
   const candidate = structuredClone(sample);
   const preference = candidate.ports.find(item => item.id === 'set-email');
   if (removed) preference.confirmation = 'none';
@@ -13,29 +13,42 @@ function render(removed) {
   const passes = panel.origin === 'https://app.example.com' &&
     port.kind === 'write' && port.confirmation === 'user';
 
-  el('confirmation').textContent = 'confirmation: ' + port.confirmation;
-  el('format').textContent = '✓ Valid';
-  el('rule').textContent = passes ? '✓ Consent required' : '× Consent missing';
+  return { passes, confirmation: port.confirmation };
+}
+
+function render(stage) {
+  const removed = stage === 'blocked';
+  const complete = stage === 'restored';
+  const { passes, confirmation } = removed ? withoutConsent : original;
+  el('simulation').dataset.stage = stage;
+  el('confirmation').textContent = confirmation === 'user' ? 'User consent' : 'No consent';
+  el('format').textContent = 'Valid';
+  el('rule').textContent = passes ? 'Passed' : 'Blocked';
   el('rule').dataset.state = passes ? 'good' : 'error';
   el('reason').textContent = passes
-    ? 'Both checks pass. No email setting has changed.'
-    : 'The format allows a reversible change without consent. The team test blocks it.';
+    ? complete ? 'Consent restored. Both checks pass.' : 'Both checks pass. Try removing consent from the sample.'
+    : 'The contract is valid, but the team blocks changes without consent.';
   change.textContent = removed ? 'Restore confirmation' : 'Remove confirmation';
-  change.onclick = () => {
-    render(!removed);
-    if (removed) {
-      el('starter').open = true;
-      el('starter').querySelector('summary').focus();
-    } else el('starter').open = false;
-  };
-  change.hidden = false;
+  change.hidden = complete;
+  el('again').hidden = !complete;
+  el('starter').open = el('commands').open = false;
+  if (complete) el('get-starter').focus();
 }
+
+change.onclick = () => render(el('simulation').dataset.stage === 'ready' ? 'blocked' : 'restored');
+el('again').onclick = () => {
+  render('ready');
+  change.focus();
+};
 
 try {
   const response = await fetch(new URL('../examples/ci/preferences.json', import.meta.url));
   if (!response.ok) throw new Error();
-  sample = await response.json();
-  render(false);
+  const sample = await response.json();
+  original = evaluate(sample, false);
+  withoutConsent = evaluate(sample, true);
+  if (!original.passes || withoutConsent.passes) throw new Error();
+  render('ready');
 } catch {
   el('reason').textContent = 'Could not read the sample contract. Reload the page or check the starter files below.';
 }

@@ -10,7 +10,7 @@ run it whenever the action description changes.
 Open the [captioned walkthrough](../.github/assets/developer-pilot.mp4).
 Use the [interactive demo](DEMO.md) to explain the invoice and the limits of
 inference. Choose **Try a team rule** after checking the sample inputs.
-Preview the consent change, restore it and download both files. Then show
+Preview the consent change, restore it and open **Get the CI starter** for both files. Then show
 a real test failure with the [two file starter](../examples/ci/README.md).
 
 Change a reversible preference from user confirmation to none. The format

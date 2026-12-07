@@ -48,7 +48,8 @@ GitHub package release and desktop bundle.
 6. **Try a team rule.** Open the sample contract link. This is a separate
    reviewed fixture. No form content carries over. Remove confirmation.
    “The contract still validates because the change is reversible. This team
-   requires consent anyway.” Restore confirmation and download both files.
+   requires consent anyway.” Restore confirmation. Open **Get the CI starter** and download both files.
+   Choose **Replay** to run the simulation again.
    Run the [Node test](../examples/ci/README.md) to reproduce the failure
    in a project. The browser previews the consent check only.
 
