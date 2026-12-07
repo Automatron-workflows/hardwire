@@ -64,7 +64,7 @@ function selectAction(id, moveFocus) {
     const li = document.createElement('li');
     li.textContent = `${key} · ${field.type} · ${required.includes(key) ? 'required' : 'optional'}`;
     el('fields').append(li);
-    valid[key] = ({ boolean: false, number: 1, integer: 1, string: 'example' })[field.type];
+    valid[key] = ({ boolean: false, number: 1, integer: 1, string: 'example', array: ['example'] })[field.type];
   }
   if (!fields.length) {
     const li = document.createElement('li');

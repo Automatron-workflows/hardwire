@@ -19,7 +19,7 @@ const FIELD_TYPES = Object.freeze({
   password: "string", date: "string", time: "string", "datetime-local": "string",
   month: "string", week: "string", color: "string",
   number: "number", range: "number",
-  checkbox: "boolean", radio: "boolean",
+  checkbox: "boolean", radio: "string",
 });
 const IGNORED_INPUTS = new Set(["submit", "button", "reset", "image", "file", "hidden"]);
 
@@ -53,12 +53,13 @@ function lastSegment(action) {
 
 function fieldSchema(type) {
   if (type === "password") return { type: "string", writeOnly: true };
-  return { type: FIELD_TYPES[type] ?? "string" };
+  return { type: Object.hasOwn(FIELD_TYPES, type) ? FIELD_TYPES[type] : "string" };
 }
 
 function collectFields(body) {
   const properties = {};
-  const required = [];
+  const required = new Set();
+  const seen = new Map();
   const unsupported = [];
   // Report gaps once per form without returning hidden names or input values.
   const reviewNotes = new Set();
@@ -68,6 +69,10 @@ function collectFields(body) {
     const name = attrs.name;
     if (!name) continue;
     const type = tag === "input" ? (attrs.type ?? "text").toLowerCase() : tag;
+    if (Object.hasOwn(attrs, "disabled")) {
+      reviewNotes.add("Disabled controls were omitted. Check when the app enables them.");
+      continue;
+    }
     if (type === "hidden") reviewNotes.add("Check omitted hidden inputs with the app owner.");
     if (type === "file") reviewNotes.add("File inputs are omitted. Review upload requirements.");
     if (IGNORED_INPUTS.has(type)) continue;
@@ -78,15 +83,26 @@ function collectFields(body) {
       unsupported.push(name);
       continue;
     }
-    if (tag === "select") reviewNotes.add("Check allowed choices. The draft accepts any text.");
-    if (type === "radio") reviewNotes.add("The draft treats radio inputs as booleans. Verify the submitted choice.");
+    const multiple = tag === "select" && Object.hasOwn(attrs, "multiple");
+    if (multiple) reviewNotes.add("Check allowed choices and how many selections the app accepts.");
+    else if (tag === "select" || type === "radio") reviewNotes.add("Check allowed choices. The draft accepts any text.");
     if ((type === "number" || type === "range") && ["min", "max", "step"].some(key => Object.hasOwn(attrs, key))) {
       reviewNotes.add("Verify numeric limits, step size and units.");
     }
-    properties[name] = fieldSchema(type);
-    if ("required" in attrs) required.push(name);
+    // Radios share a single choice. Other repeated names are ambiguous.
+    // A later control must never remove a password's redaction marker.
+    if (seen.has(name)) {
+      if (seen.get(name) !== "radio" || type !== "radio") {
+        reviewNotes.add("Repeated field names need review. Check their types and submitted values.");
+      }
+      if (type === "password") properties[name] = fieldSchema(type);
+    } else {
+      seen.set(name, type);
+      properties[name] = multiple ? { type: "array", items: { type: "string" } } : fieldSchema(type);
+    }
+    if ("required" in attrs) required.add(name);
   }
-  return { schema: { type: "object", properties, required: required.sort() }, unsupported, reviewNotes: [...reviewNotes] };
+  return { schema: { type: "object", properties, required: [...required].sort() }, unsupported, reviewNotes: [...reviewNotes] };
 }
 
 function walk(node, visit, depth = 0) {

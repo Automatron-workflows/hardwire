@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { inferFromHtml, inferFromUrl, toPanelDraft } from "../src/infer.mjs";
-import { normalizePanel } from "../src/panel.mjs";
+import { normalizePanel, validateParams } from "../src/panel.mjs";
+import { buildTrace } from "../src/trace.mjs";
 import { site } from "./fixtures.mjs";
 
 const PAGE = `<!doctype html>
@@ -166,14 +167,55 @@ test("control limitations stay with one candidate and never enter the draft", ()
     <select name="unit"><option>kg</option></select>
   </form>${plain}`);
   const [custom, simple] = report.candidates;
-  assert.equal(custom.reviewNotes.length, 5);
-  assert.equal(new Set(custom.reviewNotes).size, 5);
+  assert.equal(custom.reviewNotes.length, 4);
+  assert.equal(new Set(custom.reviewNotes).size, 4);
   assert.equal(simple.reviewNotes, undefined);
   assert.doesNotMatch(JSON.stringify(report), /privateMarker|sampleMarker|anotherMarker|documentMarker/);
   const draft = toPanelDraft(report);
   assert.deepEqual(draft, toPanelDraft(infer(`<form id="custom" method="post" action="/apply">
-    <input type="checkbox" name="colour">
+    <input type="text" name="colour">
     <input type="number" name="amount">
     <input name="unit">
   </form>${plain}`)));
+});
+
+test("a required radio group is one string, and multiple selections are strings in a list", () => {
+  const html = `<form method="post" action="/edit">
+    ${'<input type="radio" name="plan" value="privateChoice" required>'.repeat(70)}
+    <select name="topics" MULTIPLE required><option value="privateOption">Example</option></select>
+    <input disabled="false" name="disabledMarker" required>
+    <input type="checkbox" name="enabled">
+  </form>`;
+  const report = infer(html);
+  assert.doesNotMatch(JSON.stringify(report), /privateChoice|privateOption|disabledMarker/);
+  const [port] = toPanelDraft(report).ports;
+  assert.deepEqual(port.parameters.required, ["plan", "topics"]);
+  assert.equal(port.confirmation, "user");
+  assert.equal(port.reversible, false);
+  const valid = { plan: "example", topics: ["one", "two"], enabled: true };
+  assert.deepEqual(validateParams(port, valid), valid);
+  for (const patch of [{ plan: true }, { topics: "one" }, { topics: [false] }, { disabledMarker: "x" }]) {
+    assert.throws(() => validateParams(port, { ...valid, ...patch }), { code: "hardwire_params_invalid" });
+  }
+});
+
+test("duplicate controls preserve password redaction in either order and flag ambiguity", () => {
+  const password = '<input type="password" name="entry" required>';
+  const text = '<input name="entry">';
+  for (const fields of [password + text, text + password, password + '<input type="radio" name="entry">'.repeat(2)]) {
+    const report = infer(`<form>${fields}</form>`);
+    const panel = toPanelDraft(report);
+    const [port] = panel.ports;
+    const trace = buildTrace({ panel, port, params: { entry: "syntheticMarker" }, at: "2026-12-07T09:00:00Z" });
+    assert.equal(trace.params.entry, "[redacted]");
+    assert.doesNotMatch(JSON.stringify(trace), /syntheticMarker/);
+    assert.deepEqual(port.parameters.properties.entry, { type: "string", writeOnly: true });
+    assert.deepEqual(port.parameters.required, ["entry"]);
+    assert.match(report.candidates[0].reviewNotes.join(" "), /Repeated/);
+  }
+});
+
+test("unknown control types cannot inherit a schema from Object.prototype", () => {
+  const report = infer('<form><input type="constructor" name="query"></form>');
+  assert.deepEqual(toPanelDraft(report).ports[0].parameters.properties.query, { type: "string" });
 });
