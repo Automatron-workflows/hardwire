@@ -11,7 +11,7 @@ in this branch and open [the local form](http://127.0.0.1:8787/playground/form.h
 
 1. Choose **Check inputs**. Compare the boolean with the quoted string.
 2. Open **Contract and MCP tool** to inspect the draft and copy the description.
-3. Replace the HTML with a permitted, sanitized form and enter its site origin.
+3. On phones, expand **Saved form**. Replace the HTML with a permitted, sanitized form and enter its site origin.
    Choose **Review form** and select an action if several are found.
 4. Edit the suggested JSON samples and check them again. A malformed JSON
    sample needs correction before it can demonstrate a schema rejection.

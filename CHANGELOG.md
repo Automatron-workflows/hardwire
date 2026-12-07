@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* Added a private observer sheet for five trials and made the saved form editor collapsible on phones. The desktop build now validates the official MCPB schema and uses the same ZIP library as the offline demo.
+
 * Added a separate offline first attempt kit and a keyboard accessible inspector that opens on the MCP tool. Updated the locked development copies of cross-spawn and node-forge.
 
 * Added a browser preview of the CI consent check with both starter files available offline. The opening film now shows one selectable scene at a time on phones.

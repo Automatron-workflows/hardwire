@@ -15,18 +15,21 @@
   <header><a href="./" aria-label="Hardwire home">hardwire</a><a class="try-link" href="./experiment.html">Try the actions ↗</a></header>
   <main>
     <h1>Review a form.<br><span>Check what it accepts.</span></h1>
-    <p class="intro">Try the email setting or paste sanitized HTML. Your browser reads the text locally and never submits the form.</p>
+    <p class="intro">Try the email sample or edit the HTML. Nothing is submitted.</p>
     <noscript>Enable JavaScript to review a form locally.</noscript>
     <div class="workspace">
-      <section>
-        <div class="row"><h2>Saved form</h2><button id="restore">Reset sample</button></div>
+      <details id="editor" open>
+        <summary>Saved form <span>View or edit HTML</span></summary>
         <label for="origin">Site origin</label>
         <input id="origin" type="text" autocomplete="off" spellcheck="false">
         <label for="source">HTML <span>Up to 512 KiB</span></label>
         <textarea id="source" rows="9" autocomplete="off" spellcheck="false" aria-describedby="privacy"></textarea>
         <p id="privacy">Remove private values, tokens and credentials before pasting. The origin is a label only.</p>
-        <button class="primary" id="review" hidden>Review form</button>
-      </section>
+        <div class="row">
+          <button class="primary" id="review" hidden>Review form</button>
+          <button id="restore">Reset sample</button>
+        </div>
+      </details>
       <section aria-labelledby="candidate">
         <div class="row"><h2 id="candidate">Candidate action</h2></div>
         <p id="status" role="status"></p>

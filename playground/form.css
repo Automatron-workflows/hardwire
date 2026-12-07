@@ -56,3 +56,20 @@
 @media (max-width: 380px) {
   #output .switch button { padding-inline: 10px; font-size: 13px; }
 }
+
+.review #editor { margin: 0; min-width: 0; }
+#editor summary { font-size: 21px; letter-spacing: -.04em; padding: 12px 0; }
+#editor summary::marker { font-size: 13px; color: #b9d4a4; }
+#editor summary span { float: right; font-size: 13px; color: #c6dbaf; letter-spacing: 0; line-height: 30px; }
+#editor[open] summary span { display: none; }
+#editor .row { flex-wrap: wrap; }
+.review #editor #review { padding: 12px 24px; color: #192311; }
+@media (max-width: 760px) {
+  .review .workspace { gap: 0; margin-top: 16px; }
+  .review #editor summary { font-size: 18px; }
+  .review #editor .row { gap: 0; }
+  .review #editor[open] { padding-bottom: 12px; }
+  .review #editor + section { padding-top: 4px; }
+  .review #name { margin-top: 2px; }
+  .review label { margin-top: 12px; }
+}

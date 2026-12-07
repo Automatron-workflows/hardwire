@@ -4,6 +4,7 @@ import { samples } from './samples.mjs';
 
 const el = id => document.getElementById(id);
 const sample = samples.preferences;
+el('editor').open = !matchMedia('(max-width: 760px)').matches;
 let worker, timer, draft, port;
 
 function message(id, text = '', state = '') {
@@ -83,7 +84,7 @@ function selectAction(id, moveFocus) {
     el('omissions').append(list);
   }
   message('limits', isSample
-    ? 'The Settings demo allows this change without approval because it can undo it. A checkbox alone cannot establish that.'
+    ? 'A checkbox cannot tell us whether the app can undo this change.'
     : 'Verify the effect and approval with the app owner. HTML alone cannot establish either.');
   // Suggest schema examples only. Never reuse a value from the pasted form.
   const first = fields[0]?.[0];
@@ -107,6 +108,7 @@ function review(moveFocus = true) {
   function fail(text) {
     stop();
     el('review').hidden = false;
+    el('editor').open = true;
     message('status', text, 'error');
     if (moveFocus) el('review').focus();
   }

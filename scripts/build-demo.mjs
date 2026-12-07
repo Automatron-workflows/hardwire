@@ -33,3 +33,8 @@ await build('Hardwire-developer-pilot.zip', {
   'start.mjs': 'scripts/offline-demo/pilot.mjs',
   'NOTES.txt': 'scripts/offline-demo/NOTES.txt',
 });
+
+// The observer sheet stays outside both participant archives.
+await writeFile(new URL('output/Hardwire-observer.html', root),
+  await readFile(new URL('scripts/offline-demo/observer.html', root)));
+console.log('Built output/Hardwire-observer.html');

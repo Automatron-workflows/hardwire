@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Hardwire | Pilot observer</title>
+<style>
+  :root { color-scheme:dark; font:16px/1.5 Arial,sans-serif; background:#101110; color:#eef0ea }
+  body { max-width:940px; margin:auto; padding:4vh 5vw }
+  header,footer,.stats { display:flex; align-items:center; gap:16px; flex-wrap:wrap }
+  header { justify-content:space-between; color:#b1b9ac; font-size:14px }
+  b { color:#eef0ea; font-size:25px; letter-spacing:-1.2px }
+  h1 { font-size:clamp(38px,6vw,65px); line-height:1; letter-spacing:-.06em; font-weight:500; margin:7vh 0 20px }
+  p { color:#c1c8bc; max-width:72ch; margin:10px 0 }
+  .stats { margin:32px 0 20px; gap:12px 28px; color:#b7bfaf; font-size:14px }
+  strong { color:#c6e4ac; font-size:24px; margin-right:5px; font-weight:400 }
+  fieldset { min-width:0; padding:16px 0; border:0; border-top:1px solid #353a31; margin:0; display:grid; gap:12px; grid-template-columns:44px repeat(3,minmax(0,1fr)); align-items:center }
+  legend { float:left; color:#c6dbaf; padding:22px 0 0 }
+  label { font-size:13px; color:#b7bfaf }
+  select,button { font:15px Arial,sans-serif; background:#1b1e19; color:#edf1e8; border:1px solid #41473b; border-radius:8px; min-height:44px; padding:0 10px }
+  select { display:block; margin-top:5px; width:100% }
+  button { cursor:pointer; border-radius:26px; padding:0 22px }
+  #save { background:#c6dbaf; color:#172011; font-weight:bold }
+  #hint { color:#c6dbaf }
+  footer { margin:24px 0 12px }
+  :focus-visible { outline:2px solid #d2efb7; outline-offset:3px }
+  @media(max-width:680px) { fieldset { grid-template-columns:32px minmax(0,1fr) } label { grid-column:2 } }
+</style>
+<header><b>hardwire</b>Private observer sheet</header>
+<main>
+  <h1>Five first attempts.</h1>
+  <p>Give each developer the same pilot ZIP before showing the walkthrough. Ask them to show one accepted input, one rejected input and the matching MCP tool description.</p>
+  <p>Count a completion only after all three. Record the first hesitation before offering help. Keep names, quotes and private examples out of this sheet.</p>
+  <div class="stats" role="status" id="totals"></div>
+  <div id="sessions"></div>
+  <p id="hint" role="status"></p>
+  <footer><button id="save">Save results</button><button id="load">Open results</button><input type="file" id="file" accept=".json" hidden></footer>
+  <p id="notice" role="status">Nothing is sent or saved automatically. Save a local JSON file before closing. Open it here to continue.</p>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const choices = {
+  Outcome: ['Not started', 'Completed alone', 'Completed with help', 'Blocked at setup', 'Blocked in task'],
+  'First hesitation': ['Unknown', 'None', 'Setup', 'Finding the sample', 'Checking inputs', 'Reading the result', 'Finding the MCP tool', 'Other'],
+  'Useful output': ['Unknown', 'None', 'Input check', 'Draft contract', 'MCP description', 'Several outputs', 'Other'],
+};
+const rows = Array.from({length:5}, (_, i) => {
+  const group = document.createElement('fieldset');
+  const legend = document.createElement('legend');
+  legend.textContent = '0' + (i + 1);
+  group.append(legend);
+  el('sessions').append(group);
+  return Object.entries(choices).map(([name, values]) => {
+    const label = document.createElement('label');
+    label.textContent = name;
+    const select = document.createElement('select');
+    for (const value of values) select.add(new Option(value, value));
+    label.append(select);
+    group.append(label);
+    return select;
+  });
+});
+function update() {
+  const active = rows.filter(([outcome]) => outcome.selectedIndex > 0);
+  const counts = [active.length, ...[1,2,3,4].map(n => active.filter(([s]) => s.selectedIndex === n).length)];
+  el('totals').replaceChildren();
+  ['attempted', 'alone', 'with help', 'setup blocks', 'task blocks'].forEach((label, index) => {
+    const item = document.createElement('span'), number = document.createElement('strong');
+    number.textContent = counts[index];
+    item.append(number, label);
+    el('totals').append(item);
+  });
+  const repeated = choices['First hesitation'].slice(2,-1).filter(value =>
+    active.filter(([,step]) => step.value === value).length >= 2);
+  el('hint').textContent = repeated.length ? 'Review repeated friction at ' + repeated.join(', ') + '.' : '';
+}
+el('sessions').onchange = () => { update(); el('notice').textContent = 'Unsaved changes. Save results before closing.'; };
+el('save').onclick = () => {
+  const trials = rows.map(row => Object.fromEntries(Object.keys(choices).map((key,i) => [key,row[i].value])));
+  const url = URL.createObjectURL(new Blob([JSON.stringify({version:1,trials}, null, 2)], {type:'application/json'}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'Hardwire-trials.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  el('notice').textContent = 'Check your downloads for Hardwire-trials.json. Keep the file private.';
+};
+el('load').onclick = () => el('file').click();
+el('file').onchange = async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  event.target.value = '';
+  try {
+    if (file.size > 8192) throw Error();
+    const data = JSON.parse(await file.text());
+    if (data.version !== 1 || !Array.isArray(data.trials) || data.trials.length !== rows.length) throw Error();
+    const values = data.trials.map(trial => Object.entries(choices).map(([key, options]) => {
+      if (!options.includes(trial[key])) throw Error();
+      return trial[key];
+    }));
+    if (rows.flat().some(s => s.selectedIndex) && !confirm('Replace the current sheet with these results?')) return;
+    rows.forEach((row,i) => row.forEach((select,j) => select.value = values[i][j]));
+    update();
+    el('notice').textContent = 'Local results loaded.';
+  } catch {
+    el('notice').textContent = 'Could not open that file. Choose an exported trial sheet. Current results are unchanged.';
+  }
+};
+update();
+</script>
+</html>

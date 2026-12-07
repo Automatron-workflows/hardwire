@@ -81,7 +81,20 @@ A blocked attempt counts toward attempts only. Record the first confusion
 verbatim with permission. The optional [notes](../scripts/offline-demo/NOTES.txt)
 stay on the participant's computer unless they share them.
 
-Keep a copy of this table outside the repository. Use anonymous identifiers.
+Open `output/Hardwire-observer.html` locally as the facilitator. It stays
+outside both ZIPs. Assign slots 01 through 05 in arrival order, one per
+outside developer. For each session, record the outcome, first hesitation
+and useful output. Leave the outcome at **Not started** until an attempt
+has happened. The sheet calls out repeated hesitation categories. Check
+your private notes before deciding whether two reports have the same cause.
+
+Choose **Save results** after each attempt and keep the downloaded JSON
+outside the checkout. Use **Open results** to continue from the latest file.
+There is no automatic saving or network reporting. Keep the guided demo
+until after scoring. If the participant cannot start Node, record a setup
+block before offering help. Ask for permission before direct follow up.
+
+For a manual alternative, copy this table privately. Use anonymous identifiers.
 Leave unknowns blank. Separate sample results from later custom form trials.
 
 | Attempt | Setup | Outcome and help | First confusion | Useful output | Next step |

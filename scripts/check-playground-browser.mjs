@@ -228,6 +228,50 @@ async function checkForm(page, url) {
   assert.equal(await page.textContent('#omissions'), '');
 }
 
+async function checkPilot(page, url) {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(new URL('form.html', url).href);
+  await page.waitForSelector('#check');
+  assert.equal(await page.isVisible('#source'), false);
+  const button = await page.locator('#check').boundingBox();
+  assert.ok(button.y + button.height <= 844);
+  await page.press('#editor summary', 'Enter');
+  await page.fill('#origin', 'invalid');
+  await page.click('#review');
+  await page.waitForSelector('#status[data-state="error"]');
+  await page.click('#restore');
+  await page.waitForSelector('#check');
+  await page.click('#editor summary');
+  await page.click('#check');
+  await page.click('#inspect');
+  assert.equal(JSON.parse(await page.textContent('#tool')).name, 'preferences');
+  await page.keyboard.press('Escape');
+  assert.equal((await focus(page)).id, 'inspect');
+
+  // The observer file runs separately, even without the preview server.
+  const sheet = new URL('./offline-demo/observer.html', import.meta.url).href;
+  await page.goto(sheet);
+  assert.equal(await page.locator('fieldset').count(), 5);
+  assert.equal(await page.locator('#totals strong').first().innerText(), '0');
+  for (const [i, outcome] of ['Completed alone', 'Blocked in task'].entries()) {
+    const fields = page.locator('fieldset').nth(i).locator('select');
+    await fields.nth(0).selectOption(outcome);
+    await fields.nth(1).selectOption('Reading the result');
+  }
+  assert.deepEqual(await page.locator('#totals strong').allTextContents(), ['2', '1', '0', '0', '1']);
+  assert.match(await page.textContent('#hint'), /Reading the result/);
+  const pending = page.waitForEvent('download');
+  await page.click('#save');
+  const file = await (await pending).path();
+  await page.goto('about:blank');
+  await page.goto(sheet);
+  await page.setInputFiles('#file', file);
+  await page.waitForSelector('#hint:has-text("Reading the result")');
+  await page.setInputFiles('#file', { name: 'invalid.json', mimeType: 'application/json', buffer: Buffer.from('{}') });
+  await page.waitForSelector('#notice:has-text("unchanged")');
+  assert.deepEqual(await page.locator('#totals strong').allTextContents(), ['2', '1', '0', '0', '1']);
+}
+
 async function main() {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const url = `http://127.0.0.1:${server.address().port}/experiment.html`;
@@ -576,6 +620,7 @@ async function main() {
     assert.equal(reducedReplay.paused, true);
     assert.equal(reducedReplay.phase, '3');
 
+    await checkPilot(page, url);
     assert.deepEqual(pageErrors, []);
     console.log('Browser playground check passed: tab order, focus, experiment journeys and dialog, form review, team rule and downloads, film playback and disclosure, reduced motion and 640/390/320 layout.');
   } finally {

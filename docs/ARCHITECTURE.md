@@ -120,6 +120,11 @@ Rollback the demo by reverting a change on main and letting the workflow deploy
 again. Package releases use immutable version tags and checksummed tarballs;
 publish a new version to change a package. Do not replace existing assets.
 
+The desktop build stages the production install separately. The archive
+adapter validates the pinned manifest schema and rejects ambiguous paths
+before extraction. It handles Hardwire bundles only. The pilot observer
+sheet is a standalone local file outside the static site and both demo ZIPs.
+
 ## Verification and remaining scope
 
 Tests cover cross runtime output and digest parity, schema enforcement, malformed
