@@ -68,7 +68,8 @@ function selectAction(id, moveFocus) {
   el('field-list').hidden = isSample && !profile;
   message('field-count', fields.length ? `${fields.length} inferred field${fields.length === 1 ? '' : 's'} · ${required.length} required` : 'No supported fields found');
   message('name', port.id);
-  message('policy', `Inferred ${port.kind} · ${port.confirmation === 'none' ? 'No confirmation declared' : 'User confirmation required'}`);
+  const confirmation = { none: 'No confirmation declared', user: 'User confirmation required', owner: 'Owner confirmation required' };
+  message('policy', `Inferred ${port.kind} · ${confirmation[port.confirmation]}`);
   const valid = {};
   for (const [key, field] of fields) {
     const li = document.createElement('li');

@@ -4,7 +4,7 @@
 // rate, which means many pages, each with the panel a human would have
 // published next to it, scored the same way every time.
 import { HardwireError, normalizePanel } from "./panel.mjs";
-import { inferFromHtml, toPanelDraft } from "./infer.mjs";
+import { inferFromHtml, normalizePaymentPolicy, toPanelDraft } from "./infer.mjs";
 import { comparePanels, DEFAULT_THRESHOLD, passes } from "./score.mjs";
 
 const round1 = (value) => Math.round(value * 10) / 10;
@@ -17,12 +17,13 @@ const round1 = (value) => Math.round(value * 10) / 10;
  * aborting the run: a corpus is a measurement, and one broken capture must not
  * hide the other twenty.
  */
-export function scoreCorpus(cases, { threshold = DEFAULT_THRESHOLD } = {}) {
+export function scoreCorpus(cases, { threshold = DEFAULT_THRESHOLD, paymentPolicy } = {}) {
   if (!Number.isFinite(threshold) || threshold < 0 || threshold > 100) throw new HardwireError("hardwire_corpus_invalid", "threshold", "expected 0–100");
   if (!Array.isArray(cases) || cases.length === 0) {
     throw new HardwireError("hardwire_corpus_invalid", "cases", "expected a non-empty array");
   }
 
+  if (paymentPolicy !== undefined) normalizePaymentPolicy(paymentPolicy);
   const seen = new Set();
   const results = cases.map((entry) => {
     const name = entry?.name;
@@ -46,7 +47,7 @@ export function scoreCorpus(cases, { threshold = DEFAULT_THRESHOLD } = {}) {
 
     let actual;
     try {
-      actual = toPanelDraft(inferFromHtml(entry.html, { origin: expected.origin }));
+      actual = toPanelDraft(inferFromHtml(entry.html, { origin: expected.origin }), { paymentPolicy });
     } catch (error) {
       if (!(error instanceof HardwireError)) throw error;
       return {
@@ -72,7 +73,8 @@ export function scoreCorpus(cases, { threshold = DEFAULT_THRESHOLD } = {}) {
       };
     }
 
-    return { name, ...comparePanels(entry.expected, actual) };
+    const declared = actual.ports.filter(port => port.kind === "payment").map(port => port.id);
+    return { name, ...(paymentPolicy ? { declaredPayments: declared } : {}), ...comparePanels(entry.expected, actual) };
   });
 
   const scores = results.map((result) => result.score);
@@ -94,6 +96,7 @@ export function scoreCorpus(cases, { threshold = DEFAULT_THRESHOLD } = {}) {
 
   return {
     corpus: "hardwire.corpus/1",
+    ...(paymentPolicy ? { mode: "policy-assisted" } : {}),
     threshold,
     cases: results.length,
     mean: round1(mean),

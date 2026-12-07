@@ -1,0 +1,4 @@
+{
+  "origin": "https://invoice.example.com",
+  "paymentPosts": ["/api/invoices/demo001/pay"]
+}

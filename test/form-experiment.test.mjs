@@ -58,7 +58,8 @@ test('form command reports only the selected action limitations in text and JSON
   const json = spawnSync(process.execPath, [...args, '--json'], { encoding: 'utf8' });
   assert.equal(json.status, 0, json.stderr);
   const result = JSON.parse(json.stdout);
-  assert.equal(result.reviewNotes.length, 3);
+  assert.equal(result.draft.ports[0].confirmation, 'owner');
+  assert.match(result.reviewNotes.join(' '), /owner approval/);
   assert.equal(result.executed, false);
   assert.equal(result.tool.inputSchema.properties.invoiceId, undefined);
   const text = spawnSync(process.execPath, args, { encoding: 'utf8' });

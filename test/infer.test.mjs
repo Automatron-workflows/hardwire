@@ -267,3 +267,50 @@ test("missing or conflicting evidence and reserved paths never create aliases", 
     assert.deepEqual(candidate.parameters.properties, {}, control);
   }
 });
+
+test("financial cues raise the review floor without asserting payment or approval", () => {
+  for (const body of [
+    '<form method="post" action="/orders/charge?source=demo"></form>',
+    '<form method="post"><input name="amount"><input name="currency"></form>',
+  ]) {
+    const report = infer(body);
+    const [port] = toPanelDraft(report).ports;
+    assert.equal(port.kind, "write");
+    assert.equal(port.confirmation, "owner");
+    assert.equal(port.reversible, false);
+    assert.match(report.candidates[0].reviewNotes.join(" "), /financial/);
+  }
+  const ordinary = infer('<form action="/repay" method="post"><button>Pay</button></form>');
+  assert.equal(toPanelDraft(ordinary).ports[0].confirmation, "user");
+});
+
+test("a separate declaration only binds literal same origin POST paths", () => {
+  const paymentPolicy = { origin: "https://shop.example.com", paymentPosts: ["/orders/settle"] };
+  const form = '<form method="post" action="/orders/settle"><input name="total" required></form>';
+  const report = infer(form);
+  const raw = toPanelDraft(report);
+  const [bound] = toPanelDraft(report, { paymentPolicy }).ports;
+  assert.equal(bound.kind, "payment");
+  assert.equal(bound.confirmation, "owner");
+  assert.equal(bound.reversible, false);
+  assert.deepEqual(bound.parameters, raw.ports[0].parameters);
+  assert.deepEqual(raw, toPanelDraft(report));
+  assert.equal(raw.ports[0].kind, "write");
+  for (const candidate of [
+    inferFromHtml(form, { origin: "https://elsewhere.example" }),
+    infer(form.replace('post', 'get')), infer(form.replace('post', 'put')),
+    infer(form.replace('/orders/settle', 'https://elsewhere.example/orders/settle')),
+    infer(form.replace('/orders/settle', '/orders/settle?x=1')),
+    infer(form.replace('/orders/settle', '/orders/settle-more')),
+    infer(form.replace('/orders/settle', '/other/../orders/settle')),
+    infer(form.replace('<input', '<input formaction="/other"')),
+    infer('<base href="https://elsewhere.example">' + form),
+  ]) {
+    assert.notEqual(toPanelDraft(candidate, { paymentPolicy }).ports[0].kind, "payment");
+  }
+  for (const bad of [null, { ...paymentPolicy, confirmation: "none" }, ...[
+    [], ["/a", "/a"], ["//evil.example"], ["/a/../b"], ["/orders/*"], ["/a?q=1"], ["/a%2Fb"],
+  ].map(paymentPosts => ({ ...paymentPolicy, paymentPosts }))]) {
+    assert.throws(() => toPanelDraft(report, { paymentPolicy: bad }), { code: "hardwire_policy_invalid" });
+  }
+});

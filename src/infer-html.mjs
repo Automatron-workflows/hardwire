@@ -230,6 +230,7 @@ export function inferFromHtml(html, { origin }) {
     return id;
   };
 
+  const hasBase = /<base\b/i.test(formsSource);
   for (const match of formsSource.matchAll(/<form\b([^>]*)>([\s\S]*?)<\/form>/gi)) {
     if (candidates.length >= PANEL_LIMITS.maxPorts) throw new HardwireError("hardwire_infer_failed", "html", "too many candidates");
     const attrs = attributes(match[1]);
@@ -241,11 +242,22 @@ export function inferFromHtml(html, { origin }) {
     const id = unique(slug(idBase, "submit"));
     const { schema: fields, unsupported, reviewNotes } = collectFields(match[2]);
     const kind = method === "get" ? "read" : "write";
+    // Financial cues can raise the review floor. They cannot declare an effect.
+    const ownerReview = kind === "write" && (
+      /\/(pay|charge|checkout|purchase)\/?$/i.test(endpoint?.split("?")[0] ?? "") ||
+      (Object.hasOwn(fields.properties, "amount") && Object.hasOwn(fields.properties, "currency"))
+    );
+    if (ownerReview) reviewNotes.unshift("Possible financial action. Verify the effect and require owner approval.");
+    // Only literal destinations can match a separately supplied application rule.
+    const directPost = method === "post" && endpoint && (action === endpoint || action === origin + endpoint)
+      && !hasBase && !/\bform(?:action|method)\b/i.test(match[2]);
     for (const name of unsupported) unsupportedNames.add(name);
 
     candidates.push({
       id,
       kind,
+      ...(ownerReview ? { confirmation: "owner" } : {}),
+      ...(directPost ? { directPost: true } : {}),
       summary: `Submit the ${label} form.`,
       confidence: endpoint ? "low" : "very-low",
       evidence: [
@@ -304,22 +316,42 @@ export function inferFromHtml(html, { origin }) {
   };
 }
 
-/**
- * Render candidates as a panel a reviewer can edit. Writes keep user
- * confirmation and are never marked reversible, so the draft is safe to
- * validate but not safe to trust.
- */
-export function toPanelDraft(inference) {
+// A caller may explicitly declare exact payment routes. This binding can only
+// strengthen a write. It supplies no inputs, handler, approval or reversibility.
+export function normalizePaymentPolicy(policy) {
+  const invalid = () => { throw new HardwireError("hardwire_policy_invalid", "policy", "expected an origin and unique literal POST paths"); };
+  if (!policy || typeof policy !== "object" || Array.isArray(policy) ||
+      !Object.hasOwn(policy, "origin") || !Object.hasOwn(policy, "paymentPosts") ||
+      Object.keys(policy).length !== 2) invalid();
+  const origin = normalizeOrigin(policy.origin);
+  const paths = policy.paymentPosts;
+  if (!Array.isArray(paths) || !paths.length || paths.length > PANEL_LIMITS.maxPorts) invalid();
+  for (const path of paths) {
+    if (typeof path !== "string" || path.length > 2048 || !/^\/[a-z0-9_.~-]+(?:\/[a-z0-9_.~-]+)*\/?$/i.test(path)
+        || new URL(path, origin).pathname !== path) invalid();
+  }
+  if (new Set(paths).size !== paths.length) invalid();
+  return { origin, paymentPosts: [...paths] };
+}
+
+/** Build a review draft. Static guesses remain separate from caller declarations. */
+export function toPanelDraft(inference, { paymentPolicy } = {}) {
+  const policy = paymentPolicy === undefined ? null : normalizePaymentPolicy(paymentPolicy);
   const ports = inference.candidates
-    .filter((candidate) => candidate.kind === "read" || candidate.kind === "write")
-    .map((candidate) => ({
-      id: candidate.id,
-      kind: candidate.kind,
-      summary: candidate.summary.slice(0, 280),
-      ...(candidate.kind === "write" ? { confirmation: "user" } : {}),
-      parameters: candidate.parameters,
-      ...(candidate.endpoint ? { endpoint: candidate.endpoint } : {}),
-    }));
+    .filter(candidate => candidate.kind === "read" || candidate.kind === "write")
+    .map(candidate => {
+      const declared = candidate.kind === "write" && candidate.directPost === true &&
+        policy?.origin === inference.origin && policy?.paymentPosts.includes(candidate.endpoint);
+      const owner = declared || candidate.confirmation === "owner";
+      return {
+        id: candidate.id,
+        kind: declared ? "payment" : candidate.kind,
+        summary: candidate.summary.slice(0, 280),
+        ...(candidate.kind === "write" ? { confirmation: owner ? "owner" : "user" } : {}),
+        parameters: candidate.parameters,
+        ...(candidate.endpoint ? { endpoint: candidate.endpoint } : {}),
+      };
+    });
 
   if (ports.length === 0) {
     throw new HardwireError("hardwire_infer_failed", "candidates", "nothing to draft; no forms or structured actions found");
@@ -329,7 +361,7 @@ export function toPanelDraft(inference) {
     panel: PANEL_VERSION,
     origin: inference.origin,
     title: "Draft inferred from HTML. Review every port before use.",
-    revision: "inferred/1",
+    revision: ports.some(port => port.kind === "payment") ? "inferred/1+payment-policy" : "inferred/1",
     ports,
   });
 }

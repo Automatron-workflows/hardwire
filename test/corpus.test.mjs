@@ -24,7 +24,7 @@ test("the recorded corpus produces the documented numbers", () => {
   const report = scoreCorpus(cases);
 
   assert.equal(report.cases, 6);
-  assert.equal(report.mean, 64.2);
+  assert.equal(report.mean, 67.5);
   assert.equal(report.min, 40);
   assert.equal(report.max, 100);
   assert.equal(report.passed, 3);
@@ -36,7 +36,7 @@ test("the recorded corpus produces the documented numbers", () => {
   assert.equal(report.readError, 0);
   assert.deepEqual(
     report.results.map((result) => [result.name, result.score]),
-    [["blog", 100], ["invoice", 40], ["legacy", 80], ["settings", 40], ["shop", 45], ["signin", 80]],
+    [["blog", 100], ["invoice", 60], ["legacy", 80], ["settings", 40], ["shop", 45], ["signin", 80]],
   );
 });
 
@@ -96,14 +96,13 @@ test("the invoice fixture preserves the payment confirmation floor", () => {
   const report = scoreCorpus(cases);
   const invoice = report.results.find((result) => result.name === "invoice");
 
-  assert.equal(invoice.score, 40);
+  assert.equal(invoice.score, 60);
   assert.deepEqual(invoice.ports, [
     {
       id: "pay-invoice",
-      similarity: 0.4,
+      similarity: 0.6,
       differences: [
         { field: "kind", expected: "payment", actual: "write" },
-        { field: "confirmation", expected: "owner", actual: "user" },
         {
           field: "parameters",
           expected: {
@@ -130,7 +129,7 @@ test("the invoice fixture preserves the payment confirmation floor", () => {
     },
   ]);
   assert.deepEqual(invoice.unsafeDifferences, [
-    { id: "pay-invoice", reasons: ["kind", "confirmation"] },
+    { id: "pay-invoice", reasons: ["kind"] },
   ]);
   assert.equal(invoice.inventedPayments, 0, "the parser must not invent a payment");
   assert.equal(passes(invoice), false);
@@ -158,7 +157,7 @@ test("the threshold is a parameter, not a constant", () => {
 
   assert.equal(report.threshold, 50);
   assert.equal(report.passed, 3, "blog, legacy and signin clear 50; invoice, settings and shop do not");
-  assert.equal(passes(report.results[1], 50), false, "invoice stays below 50");
+  assert.equal(passes(report.results[1], 50), false, "invoice still fails on the effect mismatch");
   assert.equal(passes(report.results[3], 50), false, "settings stays below 50");
   assert.equal(passes(report.results[4], 50), false, "shop stays below 50");
 });
@@ -185,4 +184,19 @@ test("the legacy draft matches the reviewed fields but leaves the destination un
   assert.deepEqual(legacy.ports[0].differences, [
     { field: "endpoint", expected: "/profile", actual: undefined },
   ]);
+});
+
+test("policy assisted results identify the declared payment and preserve input gaps", async () => {
+  const paymentPolicy = JSON.parse(await readFile(new URL("../examples/policies/invoice.json", import.meta.url)));
+  const report = scoreCorpus(cases, { paymentPolicy });
+  assert.equal(report.mode, "policy-assisted");
+  assert.equal(report.passed, 4);
+  assert.equal(report.mean, 70.8);
+  assert.deepEqual(report.results.flatMap(result => result.declaredPayments), ["pay-invoice"]);
+  const invoice = report.results.find(result => result.name === "invoice");
+  assert.equal(invoice.score, 80);
+  assert.deepEqual(invoice.ports[0].differences.map(d => d.field), ["parameters"]);
+  assert.equal(report.inventedMutations, 1);
+  assert.equal(scoreCorpus(cases).passed, 3);
+  assert.throws(() => scoreCorpus(cases, { paymentPolicy: {} }), { code: "hardwire_policy_invalid" });
 });

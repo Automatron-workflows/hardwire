@@ -126,13 +126,13 @@ identity, execution or approval. [Read the format](docs/SPEC.md).
 
 Inference cannot establish actual endpoint behavior, reversibility or permission.
 In this review build, three of six synthetic fixtures pass at 80. The mean is
-64.2. The [profile example](docs/DEMO.md#profile-review) reaches 80 by using a
+67.5. The [profile example](docs/DEMO.md#profile-review) reaches 80 by using a
 label to suggest a flat field name. Its destination remains unknown.
 The settings case shows why a checkbox alone cannot
 establish a required boolean, the absence of confirmation, or reversibility. The
-sign-in case leaves session reversibility to a reviewer. The invoice case
-records why static inference cannot establish a payment effect or owner
-approval. None establishes accuracy on real websites. No general executor or
+sign-in case leaves session reversibility to a reviewer. The invoice draft now requires owner confirmation. HTML cannot establish
+that money moves. Supplying an [explicit example rule](docs/GETTING-STARTED.md#declare-a-payment-route)
+raises the result to four of six in a separate assisted run. None establishes accuracy on real websites. No general executor or
 WebMCP adapter is included. [Evidence and next gates](docs/ROADMAP.md).
 
 ## Bring one form

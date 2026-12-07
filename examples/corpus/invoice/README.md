@@ -25,21 +25,20 @@ The page is deliberately small, but it still hides several contract decisions:
 
 ## Why the expected panel differs from the draft
 
-Inference produces a `write` with `confirmation: "user"` and generic form
-parameters. The reviewed panel declares the required payment semantics. The
-`payment` kind carries an absolute owner-confirmation floor, so a draft cannot
-quietly lower it.
+The draft proposes a write and raises confirmation to owner because the
+destination and fields suggest financial risk. The endpoint, confirmation
+and default lack of reversibility match. Two differences remain.
 
-| Field | Expected (reviewed contract) | Inferred | Why |
-| --- | --- | --- | --- |
-| `kind` | `payment` | `write` | A form labeled "Pay" is still a form. Static inference never proposes payment. |
-| `confirmation` | `owner` | `user` | Payment requires owner approval. The draft's conservative user default is still below the payment floor. |
-| `parameters` | `invoiceId`, integer `amount` in minor units and `currency` enum | visible fields only, `amount` as a number and `currency` as a plain string | Hidden inputs, unit conversion and option restrictions are not established by static markup. |
+| Field | Reviewed contract | Automatic draft |
+| --- | --- | --- |
+| Effect | Payment | Write |
+| Inputs | Invoice identifier, integer amount in minor units and currency enum | Numeric amount and unrestricted currency string |
 
-The endpoint and the default non-reversibility match. The expected panel
-therefore scores **40/100**: two of five compared fields match, and the three
-payment-specific fields differ. The case fails safely: it records an unsafe
-effect and approval downgrade rather than inventing a payment.
+The automatic result is **60/100**. The effect mismatch blocks acceptance.
+The [example policy](../../policies/invoice.json) explicitly declares this
+route a payment. With that extra information the draft scores **80/100**.
+The missing input details still require review. The policy was written for
+this synthetic example and supplies no independent evidence.
 
 ## Reproduce
 
@@ -47,10 +46,10 @@ effect and approval downgrade rather than inventing a payment.
 node --test test/corpus.test.mjs
 node src/cli.mjs score --expected examples/corpus/invoice/expected.json --infer examples/corpus/invoice/page.html
 npm run corpus
+npm run corpus -- --payment-policy examples/policies/invoice.json
 ```
 
-`npm run corpus` exits 1 by design because the six-case mean stays below the
-80-point threshold. Do not lower the threshold or teach the parser to guess
+Both corpus runs exit 1 because individual cases still fail. Do not lower the threshold or teach the parser to guess
 payment semantics to make it pass.
 
 ## Evidence boundary

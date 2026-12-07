@@ -79,7 +79,7 @@ Lower-level exports: `traceDigest(document)` hashes everything except its own
 | --- | --- |
 | `inferFromHtml(html, { origin })` | Static HTML → candidate report with evidence and limitations. Optional `candidate.reviewNotes` lists detected control limitations as plain strings. No network. |
 | `inferFromUrl(origin, options)` **async** | Fetch origin root once → inference report. |
-| `toPanelDraft(inference)` | Candidate report → normalized draft panel; rejects empty or invalid drafts. |
+| `toPanelDraft(inference, { paymentPolicy } = {})` | Builds a normalized draft. An optional [owner declaration](GETTING-STARTED.md#declare-a-payment-route) upgrades matching direct writes to payments. Unmatched drafts retain their inferred effects. Empty or invalid drafts are rejected. |
 | `comparePanels(expected, actual)` | Two panels → structural score, missing/invented ports and unsafe differences. |
 | `passes(result, threshold = 80)` | True only if score meets threshold, origins match, and no error, invented mutation or unsafe difference exists. |
 | `scoreCorpus(cases, { threshold = 80 })` | Non-empty array of `{ name, expected, html }` → aggregate and per-case results. |

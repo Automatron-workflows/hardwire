@@ -100,6 +100,14 @@ Only `SearchAction` JSON-LD is proposed as a read. Forms produce low-confidence
 movement or deletion at an endpoint. GET may mutate state. Inferred drafts
 must not feed an unattended executor. The library has no executor.
 
+Financial cues can raise the required confirmation to owner even when the
+effect remains unknown. This can produce false alarms and miss other payments.
+An optional [payment policy](GETTING-STARTED.md#declare-a-payment-route)
+declares a payment only for a matching origin and literal POST destination.
+The parser skips binding when it detects a base element or a submit override
+inside the form. A match describes a draft, never an authenticated owner,
+verified browser submission or completed approval.
+
 ## Out of scope
 
 Authentication, authorization, approval binding, execution, retries, idempotency,

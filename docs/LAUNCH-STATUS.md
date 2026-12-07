@@ -19,12 +19,14 @@ Verify the public form, policy page, choice simulation and starter downloads aft
 The review build infers radio groups as strings and multiple selections as
 lists of strings. It drops directly disabled controls and preserves password
 redaction on repeated names. Regression tests cover these cases, including a
-redacted trace. The same six synthetic cases now score 64.2 on average,
-up from 60.8. Three pass at 80. The profile case gained 20 points because
+redacted trace. The same six synthetic cases now score 67.5 on average,
+up from 64.2. Three pass at 80. The profile case gained 20 points because
 its wrapping label supports a proposed flat field name. The missing form
 action stays unresolved. Invoice, shop and settings still fail. The shop
-case invents a write and the invoice draft understates the effect and
-approval requirement. None of the six measures the new choice behavior. Collect permitted
+case invents a write. The invoice draft requires owner confirmation but
+still misses the payment effect. Supplying a synthetic payment rule for
+that route raises the invoice score to 80 and the assisted total to four
+passes. Keep this separate from the automatic result. None of the six measures the new choice behavior. Collect permitted
 forms and reviewed results before making accuracy claims.
 
 The browser check runs the built demo under the same `/hardwire/` path as
@@ -90,7 +92,7 @@ the first confusing moment.
 | --- | --- | --- |
 | Three coherent examples | Sign in, invoice and settings share the film's artwork and one action journey | Observe five independent first attempts |
 | One command | Versioned GitHub package includes `hardwire-experiment` and `hardwire-form`; fresh installation checked by CI. On 16 November, a clean `npm install github:Automatron-workflows/hardwire#v0.9.0` ran the three-action experiment and inferred a saved HTML form through `hardwire-form`; the no-checkout `npx` MCP configuration was checked with the official SDK client at release | npm shortcut after scope verification |
-| Positive and negative input | All three local handlers reject invalid input; saved settings form checks boolean versus string; the six-case synthetic corpus pins the settings checkbox contract at 40/100, the sign-in reversibility gap at 80/100 and the invoice payment floor at 40/100 | Outside captures and bug reports |
+| Positive and negative input | All three local handlers reject invalid input; saved settings form checks boolean versus string; the six-case synthetic corpus pins the settings checkbox contract at 40/100, the sign-in reversibility gap at 80/100 and the invoice draft at 60/100 | Outside captures and bug reports |
 | Keyboard path | Chrome 157 on macOS completed all three scenes by keyboard: selection, invalid input, approval, next example, reset, and the inspector's trap, Escape and focus return. Reduced-motion styles applied, 640 and 390 CSS pixel widths had no horizontal overflow, and Lighthouse 13.4.1 scored accessibility 100 | Named screen reader and outside report (issue 16) |
 | Three MCP clients | Official SDK 2.4.0, Inspector 2.0.0 and Codex CLI 0.145.0 exercise the protocol; Codex discovered and called all five tools with synthetic data | Independent outside Codex report and two desktop host workflows remain unverified |
 | README first experience | Actual GIF, exact release command, live experiment and adoption guide near the top | Observe comprehension with new visitors |

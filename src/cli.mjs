@@ -10,12 +10,12 @@
 //   hardwire trace    <panel.json> <port-id> [--params <json>] [--status <state>] [--json]
 //   hardwire score    --expected <panel.json> (--actual <panel.json> | --infer <page.html>)
 //                     [--fail-under <n>] [--json]
-//   hardwire corpus   <directory> [--fail-under <n>] [--json]
+//   hardwire corpus   <directory> [--payment-policy <file>] [--fail-under <n>] [--json]
 //   hardwire --help | --version
 //
 // Exit codes: 0 ok, 1 a measured failure (probe, score or corpus gate), 2 usage
 // or I/O.
-import { readFile, readdir } from "node:fs/promises";
+import { open, readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 
 import { scoreCorpus } from "./corpus.mjs";
@@ -32,12 +32,12 @@ const USAGE = `usage:
   hardwire audit    <panel.json> [--json]
   hardwire probe    <origin> [--json] [--allow-private] [--timeout <ms>]
                     [--fail-under <n>]
-  hardwire infer    <origin> [--html <page.html>] [--draft] [--json] [--allow-private] [--timeout <ms>]
+  hardwire infer    <origin> [--html <page.html>] [--draft [--payment-policy <file>]] [--json] [--allow-private] [--timeout <ms>]
   hardwire trace    <panel.json> <port-id> [--params <json> | --params-file <file>] [--status <state>] [--json]
   hardwire verify   <trace.json> [--panel <panel.json>] [--json]
   hardwire score    --expected <panel.json> (--actual <panel.json> | --infer <page.html>)
                     [--fail-under <n>] [--json]
-  hardwire corpus   <directory> [--fail-under <n>] [--json]
+  hardwire corpus   <directory> [--payment-policy <file>] [--fail-under <n>] [--json]
   hardwire --help | --version
 
 The panel format and the reasoning behind it are in docs/SPEC.md.
@@ -47,15 +47,15 @@ const PROBE_THRESHOLD = 40;
 const VERSION_URL = new URL("../package.json", import.meta.url);
 
 const STATUSES = new Set(["succeeded", "failed", "unknown", "refused"]);
-const VALUE_FLAGS = new Set(["--timeout", "--params", "--params-file", "--panel", "--html", "--status", "--expected", "--actual", "--infer", "--fail-under"]);
+const VALUE_FLAGS = new Set(["--payment-policy", "--timeout", "--params", "--params-file", "--panel", "--html", "--status", "--expected", "--actual", "--infer", "--fail-under"]);
 const COMMAND_FLAGS = {
   validate: [], compile: [], audit: [],
   probe: ["--allow-private", "--timeout", "--fail-under"],
-  infer: ["--allow-private", "--timeout", "--draft", "--html"],
+  infer: ["--payment-policy", "--allow-private", "--timeout", "--draft", "--html"],
   trace: ["--params", "--params-file", "--status"],
   verify: ["--panel"],
   score: ["--expected", "--actual", "--infer", "--fail-under"],
-  corpus: ["--fail-under"],
+  corpus: ["--fail-under", "--payment-policy"],
 };
 
 class UsageError extends Error {}
@@ -122,6 +122,24 @@ async function loadJson(path, label) {
   } catch (error) {
     throw new UsageError(`${path} is not JSON: ${error.message}`);
   }
+}
+
+async function readPolicy(path) {
+  const limit = 512 * 1024;
+  const file = await open(path, "r").catch(() => { throw new UsageError("cannot open payment policy"); });
+  try {
+    if (!(await file.stat()).isFile()) throw new UsageError("payment policy must be a file");
+    const bytes = Buffer.alloc(limit + 1);
+    let total = 0;
+    while (total <= limit) {
+      const { bytesRead } = await file.read(bytes, total, bytes.length - total, null);
+      if (!bytesRead) break;
+      total += bytesRead;
+    }
+    if (total > limit) throw new UsageError("policy exceeds 512 KiB");
+    try { return JSON.parse(bytes.toString("utf8", 0, total)); }
+    catch { throw new UsageError("invalid payment policy JSON"); }
+  } finally { await file.close(); }
 }
 
 async function packageVersion() {
@@ -205,11 +223,13 @@ async function loadCorpus(directory) {
 async function corpus(flags, target, out) {
   const cases = await loadCorpus(target);
   const options = flags.failUnder === undefined ? {} : { threshold: flags.failUnder };
+  options.paymentPolicy = flags.paymentPolicy;
   const report = scoreCorpus(cases, options);
 
   if (flags.json) {
     out(JSON.stringify(report, null, 2));
   } else {
+    if (report.mode) out("Policy assisted. Payment routes supplied separately.");
     for (const result of report.results) {
       const mark = passes(result, report.threshold) ? "pass" : "fail";
       out(`  ${result.name.padEnd(16)} ${String(result.score).padStart(3)}/100  ${mark}${result.error ? `  ${result.error}` : ""}`);
@@ -246,6 +266,10 @@ async function run(argv) {
   if (positional.length !== arity) throw new UsageError(`${command} expects ${arity - 1} positional argument(s)`);
   if (flags.params !== undefined && flags["params-file"] !== undefined) throw new UsageError("use --params or --params-file, not both");
   if (flags.html && (flags.allowPrivate || flags.timeoutMs)) throw new UsageError("--html is offline; omit network flags");
+  if (supplied.has("--payment-policy")) {
+    if (command === "infer" && !flags.draft) throw new UsageError("--payment-policy requires --draft");
+    flags.paymentPolicy = await readPolicy(flags["payment-policy"]);
+  }
   const network = {
     allowPrivate: flags.allowPrivate,
     ...(flags.timeoutMs ? { timeoutMs: flags.timeoutMs } : {}),
@@ -289,7 +313,11 @@ async function run(argv) {
       ? inferFromHtml(await readText(flags.html, "--html"), { origin: target })
       : await inferFromUrl(target, network);
     if (flags.draft) {
-      out(JSON.stringify(normalizePanel(toPanelDraft(inference)), null, 2));
+      const draft = toPanelDraft(inference, { paymentPolicy: flags.paymentPolicy });
+      if (flags.paymentPolicy && !draft.ports.some(port => port.kind === "payment")) {
+        throw new UsageError("no direct POST matched the supplied payment policy");
+      }
+      out(JSON.stringify(draft, null, 2));
       return 0;
     }
     if (flags.json) {

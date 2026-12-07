@@ -19,8 +19,8 @@ measured 80/100; inference matches the reviewed effect, approval requirement,
 endpoint and fields, but cannot establish that the session can be ended. The
 [invoice fixture from issue 13](https://github.com/Automatron-workflows/hardwire/issues/13)
 is implemented in [`examples/corpus/invoice/`](../examples/corpus/invoice/) with
-a measured 40/100; inference cannot establish the payment effect, owner
-confirmation floor, hidden invoice id, minor-unit conversion or currency enum.
+a measured 60/100. Financial cues raise confirmation to owner. The payment
+effect, hidden invoice id, amount units and currency enum still need review.
 
 | Order | Work | Done when |
 | --- | --- | --- |
@@ -66,8 +66,8 @@ scope. None of these packaging steps satisfies the evidence gates below.
 **Question:** does static inference save useful work on sites that did not
 publish a panel?
 
-The review build measures **six synthetic fixtures**. Blog scores 100, invoice 40,
-legacy 80, settings 40, shop 45 and signin 80. The mean is **64.2/100** and
+The review build measures **six synthetic fixtures**. Blog scores 100, invoice 60,
+legacy 80, settings 40, shop 45 and signin 80. The mean is **67.5/100** and
 **3/6** pass at 80. The legacy form now uses the wrapping label to suggest
 `fullName`. Its destination is still unknown. The scorer, threshold, fixtures
 and reviewed answers are unchanged. Read
@@ -76,8 +76,12 @@ and no invented payment/destructive label. Those latter labels are excluded by
 construction and are not evidence that endpoints cannot pay or delete. The
 earlier three-case baseline was 68.3/100 with 1/3 passing; the settings case adds
 three reviewed differences, the sign-in case one conservative reversibility
-difference and the invoice case three payment-specific differences, including an
-unsafe effect and approval downgrade, rather than regressions.
+difference and the invoice case two differences in effect and parameters.
+
+A separate [assisted run](GETTING-STARTED.md#declare-a-payment-route) supplies
+the exact invoice payment route. It scores 70.8 with four passes. The rule
+was written for this fixture and supplies the missing effect. Exclude this
+result from automatic inference claims.
 
 A passing case needs the numeric threshold, matching origins, no inference
 error, no invented mutation, and no effect mismatch, weakened confirmation or

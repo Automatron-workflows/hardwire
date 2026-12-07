@@ -28,7 +28,7 @@ test("corpus reports the aggregate and exits 1 when cases fail", async () => {
 
   assert.equal(code, 1);
   assert.equal(report.cases, 6);
-  assert.equal(report.mean, 64.2);
+  assert.equal(report.mean, 67.5);
   assert.equal(report.passed, 3);
   assert.equal(report.inventedMutations, 1);
   assert.equal(report.unsafeDifferences, 1);
@@ -120,4 +120,20 @@ test('offline inference and trace verification work through the documented CLI',
     await writeFile(traceFile, trace.stdout.replace('lamp', 'changed'));
     assert.equal((await hardwire(['verify', traceFile])).code, 1);
   } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
+test("payment policy is explicit in drafts and separately identified in corpus reports", async () => {
+  const policy = ["--payment-policy", "examples/policies/invoice.json"];
+  const args = ["infer", "https://invoice.example.com", "--html", "examples/corpus/invoice/page.html"];
+  assert.equal((await hardwire([...args, ...policy])).code, 2);
+  const wrongSite = [...args];
+  wrongSite[1] = "https://different.example";
+  assert.equal((await hardwire([...wrongSite, "--draft", ...policy])).code, 2);
+  const draft = JSON.parse((await hardwire([...args, "--draft", ...policy])).stdout);
+  assert.equal(draft.ports[0].kind, "payment");
+  assert.equal(draft.ports[0].confirmation, "owner");
+  const result = await hardwire(["corpus", "examples/corpus", ...policy, "--json"]);
+  assert.equal(result.code, 1);
+  assert.equal(JSON.parse(result.stdout).mode, "policy-assisted");
+  assert.equal(JSON.parse(result.stdout).passed, 4);
 });
