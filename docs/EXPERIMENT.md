@@ -65,8 +65,11 @@ Open `http://127.0.0.1:8787/playground/experiment.html`.
    of a boolean. The setting stays on. Run the normal request to turn it off.
 
 Open **Inputs & code** to edit the request, then choose **Use these inputs**.
-The same inspector contains the actual result, call record, compiled tool and
-contract. Escape closes it and returns focus to the control that opened it.
+**Code** shows one item at a time. Select the request, MCP tool or full
+contract. Expand **Run locally** for terminal instructions. After success,
+the inspector opens on **Result**. Expand the state and call record for
+details. Escape closes the inspector and restores focus.
+[Watch the local invoice simulation](../.github/assets/inspector.mp4).
 While reviewing sign in or an invoice, choose **Cancel** or press Escape
 outside the inspector to discard the request. The account stays signed out
 or the invoice stays unpaid. Run the action again to start a fresh review.

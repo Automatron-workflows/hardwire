@@ -60,7 +60,18 @@ input { font: inherit; }
 input:not([type="checkbox"]) { width: 100%; background: #10140d; color: #eef2e9; border: 1px solid #5b684b; padding: 12px; border-radius: 7px; }
 .checkbox { display: flex; align-items: center; gap: 20px; justify-content: space-between; min-height: 44px; }
 input[type="checkbox"] { width: 24px; height: 24px; accent-color: #bdda9f; }
-.apply { color: #d2e4bc; border: 1px solid #60724c; border-radius: 7px; padding: 12px 18px; min-height: 44px; margin-top: 16px; }
+#developer { width: min(496px,calc(100vw - 32px)); background: #151714; }
+#developer #scope { margin: 2px 0 18px; }
+#developer .views { display: flex; gap: 4px; margin-bottom: 22px; border-bottom: 1px solid #343931; }
+#developer .views button { min-height: 46px; flex: 1; font-size: 14px; color: #afb6aa; border-bottom: 2px solid transparent; }
+#developer .views [aria-pressed="true"] { color: #d5eac3; border-color: #c6dbaf; }
+#developer .primary { width: 100%; margin-top: 18px; }
+#developer #edit-note:empty { display: none; }
+#developer #state { font-size: 26px; font-weight: 400; letter-spacing: -.04em; margin: 0; }
+#developer pre { max-height: 30dvh; overflow: auto; color: #dbe7d0; background: #101210; }
+#developer #error { color: #efb18c; }
+#developer select { display: block; width: 100%; background: #10140d; color: #eef2e9; border: 1px solid #5b684b; border-radius: 7px; padding: 10px; font: inherit; min-height: 44px; }
+#developer :is(select,pre):focus-visible { outline: 2px solid #c9e4b0; outline-offset: 3px; }
 pre { background: #1c2216; padding: 16px; border-radius: 7px; font: 12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 input:focus-visible,summary:focus-visible { outline: 2px solid #c9e4b0; outline-offset: 4px; }
 @media (max-width:700px) { .experiment main { padding: 16px 24px 0; } .experiment h1 { font-size: clamp(36px,9.3vw,56px); margin-bottom: 28px; } .scenarios button { padding: 12px 18px; } .action-stage { margin-top: 18px; } #scene { width: calc(100% + 12px); margin-left: -6px; } .object-caption { margin-top: 14px; } .object-caption h2 { font-size: 21px; } .feedback { margin-top: 24px; } .boundary { margin-top: 22px; } dialog { padding: 20px; } }

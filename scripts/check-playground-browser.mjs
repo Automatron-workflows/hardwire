@@ -211,6 +211,8 @@ async function checkForm(page, url) {
   await page.click('#review');
   await page.click('#check');
   assert.equal(await page.textContent('#name'), 'pay-invoice');
+  assert.match(await page.textContent('#policy'), /Owner confirmation/);
+  assert.match(await page.textContent('#omissions'), /financial/);
   assert.match(await page.textContent('#omissions'), /hidden inputs/);
   assert.match(await page.textContent('#omissions'), /limits/);
   assert.match(await page.textContent('#omissions'), /choices/);
@@ -444,7 +446,14 @@ async function main() {
     await page.keyboard.press('Enter');
     await waitPhase(page, 'complete');
     assert.equal(await feedback(page), 'Paid locally');
-    await page.keyboard.press('Enter');
+    await page.press('#inspect', 'Enter');
+    assert.ok(await page.isVisible('#result'));
+    assert.equal(await page.textContent('#state'), 'Paid locally');
+    assert.equal(await page.isVisible('#record'), false);
+    await page.press('#result summary', 'Enter');
+    assert.equal(JSON.parse(await page.textContent('#record')).params.amount, 2400);
+    await page.keyboard.press('Escape');
+    await page.press('#run', 'Enter');
     await waitPhase(page, 'idle');
     assert.equal(await page.textContent('#object-title'), 'Marketing emails');
     assert.equal(await page.getAttribute('[data-scenario="settings"]', 'aria-pressed'), 'true');
@@ -469,6 +478,10 @@ async function main() {
     await page.keyboard.press('Enter');
     assert.equal(await page.evaluate(() => document.querySelector('#developer').open), true);
     assert.equal((await focus(page)).insideDialog, true);
+    await page.keyboard.press('Shift+Tab');
+    assert.equal((await focus(page)).id, 'use-inputs');
+    await page.keyboard.press('Tab');
+    assert.equal((await focus(page)).id, 'close');
     for (let index = 0; index < 6; index++) {
       await page.keyboard.press('Tab');
       assert.equal((await focus(page)).insideDialog, true);
@@ -521,6 +534,16 @@ async function main() {
       assert.equal(layout.runHeight, 48);
       assert.ok(layout.utilities.every(height => height >= 44));
       await page.locator('#inspect').click();
+      assert.equal(await page.isVisible('#request'), false);
+      assert.ok(await page.isVisible('#fields'));
+      await page.press('[aria-controls="code"]', 'Enter');
+      for (const id of ['request', 'tool', 'panel']) {
+        await page.selectOption('#format', id);
+        assert.ok(await page.isVisible('#' + id));
+        assert.equal(await page.locator('#code pre:visible').count(), 1);
+      }
+      await page.press('[aria-controls="result"]', 'Enter');
+      assert.equal(await page.textContent('#execution'), 'No action executed.');
       const dialog = await page.evaluate(() => {
         const rect = document.querySelector('#developer').getBoundingClientRect();
         return { left: rect.left, right: rect.right, viewport: innerWidth };

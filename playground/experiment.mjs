@@ -44,6 +44,16 @@ function showFeedback(message, error = false, force = false) {
 }
 function inspect() {
   const json = value => JSON.stringify(value, null, 2);
+  const config = configs[selected];
+  $('#developer-title').textContent = { signin: 'Sign in', payment: 'Invoice', settings: 'Email settings' }[selected];
+  $('#scope').textContent = selected === 'payment'
+    ? `${config.detail} · €24.00 · Owner approval required. No money moves.`
+    : selected === 'signin' ? 'Demo account · Sign in requires your consent.' : 'Marketing emails · Reversible local change.';
+  $('#edit-note').textContent = complete ? 'Reset the example to edit these inputs.'
+    : awaiting ? 'Editing cancels the pending request.' : '';
+  $('#state').textContent = currentState();
+  $('#execution').hidden = complete;
+  $('#execution').textContent = complete ? '' : awaiting ? 'Awaiting approval.' : 'No action executed.';
   $('#request').textContent = json(lastRequest);
   $('#readback').textContent = json(experiment.snapshot());
   $('#record').textContent = experiment.log().length ? json(experiment.log()[0]) : 'No action executed.';
@@ -67,6 +77,7 @@ function update() {
   $('#invalid').hidden = awaiting || !$('#replay-scenes').hidden;
   $('#invalid').disabled = busy || complete;
   $('#use-inputs').disabled = busy || complete;
+  $('#use-inputs').hidden = complete;
   for (const input of $('#fields').querySelectorAll('input')) input.disabled = busy || complete;
   inspect();
 }
@@ -134,7 +145,43 @@ $('#fields').addEventListener('input', () => {
   experiment.cancel(); awaiting = false; lastError = null;
   lastRequest = configs[selected].params(); showFeedback(currentState()); update();
 });
-$('#inspect').addEventListener('click', () => dialog.showModal());
+// Chrome can send focus to browser controls at the end of a short dialog.
+// Recompute the boundaries when switching views or expanding a disclosure.
+dialog.addEventListener('keydown', event => {
+  if (event.key !== 'Tab' || event.altKey || event.ctrlKey || event.metaKey) return;
+  const controls = [...dialog.querySelectorAll('button, input, select, summary, a[href], [tabindex="0"]')]
+    .filter(control => !control.disabled && control.getClientRects().length);
+  const first = controls[0], last = controls.at(-1);
+  if (event.target === (event.shiftKey ? first : last)) {
+    event.preventDefault();
+    (event.shiftKey ? last : first).focus();
+  }
+});
+const views = dialog.querySelectorAll('[aria-controls]');
+function showView(id) {
+  for (const button of views) {
+    const target = button.getAttribute('aria-controls');
+    button.setAttribute('aria-pressed', String(target === id));
+    document.getElementById(target).hidden = target !== id;
+  }
+  dialog.scrollTop = 0;
+}
+for (const button of views) button.onclick = () => showView(button.getAttribute('aria-controls'));
+function showCode() {
+  for (const output of dialog.querySelectorAll('#code pre[id]')) {
+    output.hidden = output.id !== $('#format').value;
+    output.scrollTop = 0;
+  }
+}
+$('#format').onchange = showCode;
+$('#inspect').addEventListener('click', () => {
+  for (const details of dialog.querySelectorAll('details')) details.open = false;
+  $('#format').value = 'request';
+  showCode();
+  showView(complete ? 'result' : 'inputs');
+  dialog.showModal();
+  dialog.scrollTop = 0;
+});
 $('#close').addEventListener('click', () => dialog.close());
 $('#use-inputs').addEventListener('click', () => { dialog.close(); $('#run').focus(); });
 $('#invalid').addEventListener('click', () => run(invalidArguments[selected], true));
