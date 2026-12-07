@@ -18,7 +18,7 @@
     <section aria-label="Choice simulation">
       <div id="scene-result" role="status" aria-atomic="true">
         <div class="flow">
-          <div>Requested topics<div class="topics"><span>Design</span><span id="extra" hidden>Code</span></div></div>
+          <div>Requested topics<div class="topics"><span id="first"></span><span id="extra" hidden></span></div></div>
           <div class="wire" aria-hidden="true"></div>
           <div id="control"></div>
         </div>
@@ -29,9 +29,14 @@
     </section>
     <details id="evidence" hidden>
       <summary>Inspect the form and draft</summary>
-      <p>Sample HTML</p><pre id="markup" tabindex="0"></pre>
-      <p>Requested input</p><pre id="request" tabindex="0"></pre>
-      <p>Inferred parameters</p><pre id="schema" tabindex="0"></pre>
+      <div class="switch" role="group" aria-label="Choose what to inspect">
+        <button aria-controls="request" aria-pressed="true">Input</button>
+        <button aria-controls="markup" aria-pressed="false">HTML</button>
+        <button aria-controls="schema" aria-pressed="false">Draft</button>
+      </div>
+      <pre id="request" tabindex="0" aria-label="Requested input"></pre>
+      <pre id="markup" tabindex="0" aria-label="Sample HTML" hidden></pre>
+      <pre id="schema" tabindex="0" aria-label="Inferred parameters" hidden></pre>
       <p>Confirm allowed values and selection limits with the app owner. The draft checks types only.</p>
     </details>
   </main>

@@ -25,7 +25,10 @@ ${step === 2 ? multiple : radio}
     accepted = false;
   }
   const list = port.parameters.properties.topic.type === 'array';
-  el('extra').hidden = step === 0;
+  const topics = Array.isArray(params.topic) ? params.topic : [params.topic];
+  el('first').textContent = topics[0];
+  el('extra').textContent = topics[1] ?? '';
+  el('extra').hidden = topics.length === 1;
   el('control').textContent = list ? 'Multiple choices' : 'Single choice';
   const shape = document.createElement('strong');
   shape.textContent = list ? 'List of strings' : 'One string';
@@ -51,9 +54,23 @@ function showStep() {
     el('explanation').textContent = 'Reload the page or return to Review a form.';
   }
 }
+const views = document.querySelectorAll('#evidence [aria-controls]');
+function showView(current) {
+  for (const button of views) {
+    const id = button.getAttribute('aria-controls');
+    button.setAttribute('aria-pressed', String(id === current));
+    el(id).hidden = id !== current;
+    el(id).scrollTop = 0;
+  }
+}
+for (const button of views) button.onclick = () => showView(button.getAttribute('aria-controls'));
+
 el('advance').onclick = () => {
   step = (step + 1) % steps.length;
-  if (step === 0) el('evidence').open = false;
+  if (step === 0) {
+    el('evidence').open = false;
+    showView('request');
+  }
   showStep();
 };
 showStep();

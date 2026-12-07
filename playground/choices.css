@@ -10,6 +10,7 @@
 [data-state="error"] .wire::after { background: #efb18c; }
 .review #verdict { font-size: 34px; }
 .review #explanation { min-height: 42px; margin-bottom: 0; }
+#evidence pre { margin: 0; max-height: 220px; background: #151714; color: #dbe7d0; }
 @media (prefers-reduced-motion: no-preference) {
   #extra:not([hidden]) { animation: reveal-result .3s ease-out; }
   .wire::after { transition: background .3s, right .45s ease; }

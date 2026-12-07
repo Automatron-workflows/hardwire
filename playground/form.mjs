@@ -3,7 +3,12 @@ import { checkArguments } from './model.mjs';
 import { samples } from './samples.mjs';
 
 const el = id => document.getElementById(id);
-const sample = samples.preferences;
+const profile = new URLSearchParams(location.search).get('sample') === 'profile';
+const sample = profile ? samples.profile : samples.preferences;
+if (profile) {
+  el('other-sample').href = './form.html';
+  el('other-sample').textContent = 'Review an email preference →';
+}
 let worker, timer, draft, port;
 
 function message(id, text = '', state = '') {
@@ -22,6 +27,7 @@ function clearAction() {
   message('candidate', 'Candidate action');
   message('intro', 'Check the suggested inputs locally. Nothing is submitted.');
   el('result').hidden = true;
+  el('field-list').open = false;
   el('output').close();
   for (const id of ['name', 'output-name', 'policy', 'fields', 'omissions', 'limits', 'panel', 'tool', 'copied']) message(id);
   el('positive').value = el('negative').value = '';
@@ -53,10 +59,14 @@ function selectAction(id, moveFocus) {
   const isSample = el('source').value === sample.source && el('origin').value === sample.origin;
   el('try-policy').textContent = isSample ? 'Try a team rule →' : 'Try a team rule on a separate sample →';
   if (isSample) {
-    message('candidate', 'Email preference');
-    message('intro', 'Compare a checkbox value with the same word in quotes. Nothing is submitted.');
+    message('candidate', profile ? sample.label : 'Email preference');
+    message('intro', profile
+      ? 'Check the suggested field name. Nothing is submitted.'
+      : 'Compare a checkbox value with the same word in quotes. Nothing is submitted.');
   }
-  el('name').hidden = el('fields').hidden = isSample;
+  el('name').hidden = isSample;
+  el('field-list').hidden = isSample && !profile;
+  message('field-count', fields.length ? `${fields.length} inferred field${fields.length === 1 ? '' : 's'} · ${required.length} required` : 'No supported fields found');
   message('name', port.id);
   message('policy', `Inferred ${port.kind} · ${port.confirmation === 'none' ? 'No confirmation declared' : 'User confirmation required'}`);
   const valid = {};
@@ -66,21 +76,18 @@ function selectAction(id, moveFocus) {
     el('fields').append(li);
     valid[key] = ({ boolean: false, number: 1, integer: 1, string: 'example', array: ['example'] })[field.type];
   }
-  if (!fields.length) {
-    const li = document.createElement('li');
-    li.textContent = 'No supported fields found.';
-    el('fields').append(li);
-  }
+  if (!fields.length) el('field-list').hidden = true;
   // Use the parser's evidence for this candidate. Never repeat the submitted URL.
   const candidate = draft.candidates.find(item => item.id === id);
   const omitted = candidate.unsupported ?? [];
   const warnings = [...(candidate.reviewNotes ?? [])];
+  if (!fields.length) warnings.push('No supported fields found. Check the form before using the draft.');
   if (omitted.length) {
     const names = omitted.slice(0, 3).map(name => name.length > 48 ? name.slice(0, 47) + '…' : name);
     const more = omitted.length > names.length ? ` and ${omitted.length - names.length} more` : '';
     warnings.push(`The draft skips ${names.join(', ')}${more}. Review these field names before using it.`);
   }
-  if (!port.endpoint) warnings.push('No destination in the draft. Check the site origin and form action.');
+  if (!port.endpoint) warnings.push('No destination. Verify the origin and form action.');
   if (warnings.length) {
     const list = document.createElement('ul');
     for (const warning of warnings) {
@@ -90,16 +97,18 @@ function selectAction(id, moveFocus) {
     }
     el('omissions').append(list);
   }
-  message('limits', isSample
-    ? 'HTML alone cannot prove this change can be undone.'
-    : 'Verify the effect and approval with the app owner. HTML alone cannot establish either.');
+  if (!isSample) message('limits', 'Verify the effect and approval with the app owner.');
+  else if (!profile) message('limits', 'HTML alone cannot prove this change can be undone.');
   // Suggest schema examples only. Never reuse a value from the pasted form.
-  const first = fields[0]?.[0];
+  const first = isSample && profile ? 'fullName' : fields[0]?.[0];
   const invalid = first ? { ...valid, [first]: typeof valid[first] === 'string' ? false : String(valid[first]) } : { extra: true };
-  el('positive').value = JSON.stringify(valid);
-  el('negative').value = JSON.stringify(invalid);
+  // Keep both fields legible on narrow screens without splitting a value.
+  const example = input => isSample && profile ? JSON.stringify(input).replace(',', ',\n ') : JSON.stringify(input);
+  el('positive').value = example(valid);
+  el('negative').value = example(invalid);
   message('panel', JSON.stringify(draft.panel, null, 2));
   message('tool', JSON.stringify(draft.tools.find(tool => tool.name === toolName(port.id)), null, 2));
+  for (const id of ['positive', 'negative']) el(id).rows = fields.length > 1 ? 2 : 1;
   el('result').hidden = false;
   if (moveFocus) el(isSample ? 'candidate' : 'name').focus();
 }
@@ -132,6 +141,7 @@ function review(moveFocus = true) {
         ? 'Enter a site origin such as https://example.com without a path or credentials.'
         : 'Could not draft this form. Simplify the markup or reset the sample.');
       if (!data.result.panel) return fail('No action found. Paste a static form with named inputs.');
+      if (moveFocus) el('editor').open = false;
       draft = data.result;
       const ports = draft.panel.ports;
       message('status');
@@ -163,11 +173,14 @@ function check(id) {
 el('check').onclick = () => {
   const positive = check('positive'), negative = check('negative');
   if (!positive || !negative) return message('outcome', 'Check the samples above and try again.', 'error');
+  el('check').hidden = true;
   if (el('omissions').textContent) {
-    return message('outcome', 'The samples match the draft only. Review the omissions above. Nothing was submitted.', 'error');
+    message('outcome', 'These checks cover the draft only. Review the warnings above.', 'error');
+    el('outcome').focus({ preventScroll: true });
+    el('inspect').scrollIntoView({ block: 'nearest' });
+    return;
   }
   el('try-policy').hidden = false;
-  el('check').hidden = true;
   message('outcome', 'One accepted, one rejected. Nothing was submitted.', 'good');
   el('outcome').focus({ preventScroll: true });
   el('try-policy').scrollIntoView({ block: 'nearest' });

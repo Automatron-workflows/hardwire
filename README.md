@@ -125,8 +125,10 @@ identity, execution or approval. [Read the format](docs/SPEC.md).
 ## Experimental, with explicit limits
 
 Inference cannot establish actual endpoint behavior, reversibility or permission.
-The benchmark has six synthetic fixtures, with scores of 100, 80, 60, 45, 40
-and 40; two pass at 80. The settings case shows why a checkbox alone cannot
+In this review build, three of six synthetic fixtures pass at 80. The mean is
+64.2. The [profile example](docs/DEMO.md#profile-review) reaches 80 by using a
+label to suggest a flat field name. Its destination remains unknown.
+The settings case shows why a checkbox alone cannot
 establish a required boolean, the absence of confirmation, or reversibility. The
 sign-in case leaves session reversibility to a reviewer. The invoice case
 records why static inference cannot establish a payment effect or owner

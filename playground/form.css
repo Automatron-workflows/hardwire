@@ -25,6 +25,8 @@
 .review #name { color: #c6dbaf; font: 20px/1.4 ui-monospace,monospace; margin-top: 12px; }
 .review ul { margin: 8px 0; padding: 0; list-style: none; }
 .review li { color: #e0e6db; font: 13px/1.6 ui-monospace,monospace; }
+.review #field-list { margin: 0; padding: 0; border: 0; }
+#field-list summary { padding: 10px 0; color: #c9cec4; min-height: 44px; }
 .review #omissions ul { list-style: disc; padding-left: 18px; }
 .review #omissions li { color: #efb18c; font: 14px/1.45 Arial, sans-serif; margin: 6px 0; }
 .review label { margin-top: 18px; }
@@ -56,16 +58,16 @@
 #output { background: #151714; max-height: 90dvh; }
 #output-name { min-width: 0; overflow-wrap: anywhere; }
 #output #close { flex: none; font-size: 24px; line-height: 20px; color: #c5cbbb; }
-#output .switch { display: flex; margin: 14px 0; gap: 4px; }
-#output .switch button { padding: 10px 15px; min-height: 44px; border-radius: 24px; font-size: 14px; color: #b5bcb1; }
-#output .switch [aria-pressed="true"] { background: #2a3422; color: #d4edbf; }
+.review .switch { display: flex; margin: 14px 0; gap: 4px; }
+.review .switch button { padding: 10px 15px; min-height: 44px; border-radius: 24px; font-size: 14px; color: #b5bcb1; }
+.review .switch [aria-pressed="true"] { background: #2a3422; color: #d4edbf; }
 #output pre { margin: 0 0 16px; max-height: min(42dvh, 400px); background: #0f110e; color: #dbe7d0; }
 #output p { margin: 0; }
 #output .copy-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 18px; }
 #output .primary { margin: 0; min-width: 150px; }
 #output #copied:empty { display: none; }
 @media (max-width: 380px) {
-  #output .switch button { padding-inline: 10px; font-size: 13px; }
+  .review .switch button { padding-inline: 10px; font-size: 13px; }
 }
 
 .review #editor { margin: 0; min-width: 0; }

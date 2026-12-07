@@ -16,6 +16,17 @@ in this branch and open [the local form](http://127.0.0.1:8787/playground/form.h
 4. Edit the suggested JSON samples and check them again. A malformed JSON
    sample needs correction before it can demonstrate a schema rejection.
 
+A successful review collapses the editor. Reopen **Saved form** to change
+the markup. Expand the inferred field count to see field types and required
+status. Review warnings remain visible.
+
+A simple bracket name such as `address[city]` can suggest `billingCity` when
+a plain wrapping label says “Billing city”. The last word must match the
+inner key. Only text, email, search, telephone and URL inputs qualify.
+Ambiguous labels, duplicate names, collisions and reserved keys are skipped.
+The proposed mapping is a review note. Hardwire does not translate the draft
+back to a submission or derive a missing destination from the form ID.
+
 If a field name such as `order-id` cannot be represented, the page flags it
 for the selected action. A missing destination also prompts you to check the
 origin and form action. Passing samples cover only the fields in the draft.

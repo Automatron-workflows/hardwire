@@ -205,6 +205,8 @@ async function checkForm(page, url) {
 
   // The invoice samples fit the guessed schema, even though the actual
   // controls require a fixed amount, a currency choice and a hidden ID.
+  assert.equal(await page.isVisible('#source'), false);
+  await page.press('#editor summary', 'Enter');
   await page.fill('#source', await readFile(new URL('../examples/corpus/invoice/page.html', import.meta.url), 'utf8'));
   await page.click('#review');
   await page.click('#check');
@@ -216,6 +218,7 @@ async function checkForm(page, url) {
   assert.equal(await page.isVisible('#try-policy'), false);
   assert.equal(await page.textContent('#positive-result'), 'Accepted');
 
+  await page.press('#editor summary', 'Enter');
   await page.fill('#source', '<form action="/topics"><select name="topics" multiple required></select></form>');
   await page.click('#review');
   await page.click('#check');
@@ -223,6 +226,7 @@ async function checkForm(page, url) {
   assert.match(await page.textContent('#negative-result'), /Rejected.*array/);
   assert.match(await page.textContent('#omissions'), /choices/);
 
+  await page.press('#editor summary', 'Enter');
   // A synchronously edited capture must never be replaced by the previous task.
   await page.evaluate(() => {
     const source = document.querySelector('#source');
@@ -584,6 +588,24 @@ async function main() {
 
     await page.goto(new URL('form.html', url).href);
     await page.press('.next summary', 'Enter');
+    await page.press('#other-sample', 'Enter');
+    await page.waitForURL(new URL('form.html?sample=profile', url).href);
+    await page.waitForSelector('#check');
+    assert.match(await page.textContent('#omissions'), /user\[name\].*fullName/);
+    assert.match(await page.textContent('#omissions'), /destination/);
+    assert.equal(await page.isVisible('#fields'), false);
+    await page.press('#field-count', 'Enter');
+    assert.ok(await page.isVisible('#fields'));
+    assert.equal(await page.locator('#fields li').count(), 2);
+    await page.press('#field-count', 'Enter');
+    await page.press('#check', 'Enter');
+    assert.equal(await page.textContent('#positive-result'), 'Accepted');
+    assert.match(await page.textContent('#negative-result'), /Rejected.*fullName/);
+    assert.equal(await page.isVisible('#try-policy'), false);
+    await page.press('#inspect', 'Enter');
+    assert.deepEqual(JSON.parse(await page.textContent('#tool')).inputSchema.required, ['email', 'fullName']);
+    await page.keyboard.press('Escape');
+    await page.press('.next summary', 'Enter');
     await page.press('a[href="./choices.html"]', 'Enter');
     await page.waitForURL(new URL('choices.html', url).href);
     await page.waitForSelector('#advance');
@@ -597,6 +619,12 @@ async function main() {
       await page.press('#evidence summary', 'Enter');
       if (width === 320) assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
       const request = await page.textContent('#request');
+      assert.deepEqual(await page.locator('.topics span').allTextContents(), JSON.parse(request).topic);
+      for (const id of ['request', 'markup', 'schema']) {
+        await page.press(`#evidence [aria-controls="${id}"]`, 'Enter');
+        assert.equal(await page.locator('#evidence pre:visible').count(), 1);
+        assert.ok(await page.isVisible('#' + id));
+      }
       assert.equal(JSON.parse(await page.textContent('#schema')).properties.topic.type, 'string');
       await page.press('#advance', 'Enter');
       assert.equal(await page.textContent('#request'), request);

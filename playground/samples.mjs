@@ -9,6 +9,14 @@ export const samples = {
   <button type="submit">Save</button>
 </form>`,
   },
+  profile: {
+    label: 'Profile update', mode: 'html', origin: 'https://legacy.example.com',
+    source: `<form id="profile" method="post">
+  <label>Full name <input name="user[name]" type="text" required></label>
+  <label>Email <input name="email" type="email" required></label>
+  <button type="submit">Save</button>
+</form>`,
+  },
   search: {
     label: 'Search a catalogue', mode: 'html', origin: 'https://shop.example.com',
     source: `<form id="search" action="/search" method="get">

@@ -56,15 +56,25 @@ GitHub package release and desktop bundle.
 On phones, the film cycles through one scene at a time. Choose a scene to
 stay on it. With reduced motion, use the scene buttons to compare results.
 
+## Profile review
+
+Open the [local profile example](http://127.0.0.1:8787/playground/form.html?sample=profile)
+or choose **Review a profile form** under **Developer resources**.
+Expand **Saved form** to see how the label “Full name” encloses `user[name]`.
+The proposed `fullName` must be checked against the app. The form has no
+destination. Choose **Check inputs** and compare the string with the boolean.
+The draft can validate both field types without knowing where the form submits.
+Open the field count for details or inspect the MCP description.
+
 ## Choice simulation
 
-Watch the [15 second example](../.github/assets/choice-simulation.mp4).
+Watch the [17 second example](../.github/assets/choice-simulation.mp4).
 Open [the local simulation](http://127.0.0.1:8787/playground/choices.html)
 or expand **Developer resources** on the form page. Choose **Simulate a choice
 field**. The radio group accepts Design as one topic. Choose **Add a second topic** to see the
 draft reject a list. Choose **Allow multiple topics** to change the form to a
 multiple selection. The same list now passes. Expand **Inspect the form and
-draft** to compare the source, input and inferred schema. This checks the
+draft** and switch between **Input**, **HTML** and **Draft** to compare them. This checks the
 input type only. It cannot establish which topics the application allows.
 
 ## Optional invoice comparison

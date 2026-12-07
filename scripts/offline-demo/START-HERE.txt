@@ -29,6 +29,10 @@ open external sites and need an internet connection.
 8. Under Developer resources, choose Simulate a choice field. Add a second
    topic. Allow multiple topics and compare the same request in the new draft.
 
+9. On Review a form, open Developer resources and choose Review a profile form.
+   Compare the suggested field name with the label in Saved form.
+   No destination was supplied. The draft needs review even after input checks.
+
 The three actions change only local demo state. No accounts are connected
 and no money moves. Use synthetic or sanitized HTML. The form review checks
 a draft and never submits the form. Review real behavior and permissions

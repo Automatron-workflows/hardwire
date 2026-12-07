@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+* Suggest flat names from unambiguous wrapping labels on simple bracket fields. The legacy fixture rises from 60 to 80. Three of the same six cases now pass, with a mean of 64.2. The destination is still unknown.
+* Added a profile example, folded field details and a choice inspector that shows one view at a time. Topic labels now reflect the validated request.
+
 * Infer radio groups as strings and multiple selections as lists of strings. Omit explicitly disabled controls, flag ambiguous repeated names and preserve password redaction. Review regenerated drafts before adoption.
 * Added a local choice simulation and a private observer view that opens one trial at a time.
 
