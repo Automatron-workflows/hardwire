@@ -66,8 +66,11 @@ scope. None of these packaging steps satisfies the evidence gates below.
 **Question:** does static inference save useful work on sites that did not
 publish a panel?
 
-Current baseline: **six synthetic fixtures**, blog 100, invoice 40, legacy 60,
-settings 40, shop 45 and signin 80; mean **60.8/100**, **2/6** pass at 80. Read
+The review build measures **six synthetic fixtures**. Blog scores 100, invoice 40,
+legacy 80, settings 40, shop 45 and signin 80. The mean is **64.2/100** and
+**3/6** pass at 80. The legacy form now uses the wrapping label to suggest
+`fullName`. Its destination is still unknown. The scorer, threshold, fixtures
+and reviewed answers are unchanged. Read
 structural error is **0% over two read ports**. There is one invented mutation
 and no invented payment/destructive label. Those latter labels are excluded by
 construction and are not evidence that endpoints cannot pay or delete. The

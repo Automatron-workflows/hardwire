@@ -24,10 +24,10 @@ test("the recorded corpus produces the documented numbers", () => {
   const report = scoreCorpus(cases);
 
   assert.equal(report.cases, 6);
-  assert.equal(report.mean, 60.8);
+  assert.equal(report.mean, 64.2);
   assert.equal(report.min, 40);
   assert.equal(report.max, 100);
-  assert.equal(report.passed, 2);
+  assert.equal(report.passed, 3);
   assert.equal(report.inventedMutations, 1);
   assert.equal(report.inventedPayments, 0);
   assert.equal(report.inventedDestructive, 0);
@@ -36,7 +36,7 @@ test("the recorded corpus produces the documented numbers", () => {
   assert.equal(report.readError, 0);
   assert.deepEqual(
     report.results.map((result) => [result.name, result.score]),
-    [["blog", 100], ["invoice", 40], ["legacy", 60], ["settings", 40], ["shop", 45], ["signin", 80]],
+    [["blog", 100], ["invoice", 40], ["legacy", 80], ["settings", 40], ["shop", 45], ["signin", 80]],
   );
 });
 
@@ -177,4 +177,12 @@ test("a case without a name is refused", () => {
 test("duplicate case names are refused rather than counted twice", () => {
   const one = { name: "same", expected: example, html: "<p></p>" };
   assert.throws(() => scoreCorpus([one, { ...one }]), { code: "hardwire_corpus_invalid" });
+});
+
+test("the legacy draft matches the reviewed fields but leaves the destination unknown", () => {
+  const legacy = scoreCorpus(cases).results.find(item => item.name === "legacy");
+  assert.equal(passes(legacy), true);
+  assert.deepEqual(legacy.ports[0].differences, [
+    { field: "endpoint", expected: "/profile", actual: undefined },
+  ]);
 });

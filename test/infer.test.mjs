@@ -219,3 +219,51 @@ test("unknown control types cannot inherit a schema from Object.prototype", () =
   const report = infer('<form><input type="constructor" name="query"></form>');
   assert.deepEqual(toPanelDraft(report).ports[0].parameters.properties.query, { type: "string" });
 });
+
+test("wrapping labels suggest reviewable flat names without importing form values", () => {
+  const report = infer(`<form method="post">
+    <label>Billing city <input name="address[city]" required value="privateMarker"></label>
+    <label>Work email <input type="email" name="contact[email]"></label>
+  </form>`);
+  const [candidate] = report.candidates;
+  const [port] = toPanelDraft(report).ports;
+  assert.deepEqual(port.parameters.properties, { billingCity: { type: "string" }, workEmail: { type: "string" } });
+  assert.deepEqual(port.parameters.required, ["billingCity"]);
+  assert.equal(port.confirmation, "user");
+  assert.equal(port.endpoint, undefined);
+  assert.match(candidate.reviewNotes.join(" "), /address\[city\].*billingCity/);
+  assert.doesNotMatch(JSON.stringify(report), /privateMarker/);
+  assert.throws(() => validateParams(port, { "address[city]": "example" }), { code: "hardwire_params_invalid" });
+});
+
+test("alias conflicts never hide a real field and never depend on control order", () => {
+  const wrapped = '<label>Home city <input name="address[city]" required></label>';
+  const password = '<input name="homeCity" type="password">';
+  for (const body of [wrapped + password, password + wrapped]) {
+    const report = infer(`<form>${body}</form>`);
+    assert.deepEqual(report.candidates[0].unsupported, ["address[city]"]);
+    assert.deepEqual(toPanelDraft(report).ports[0].parameters.properties, { homeCity: { type: "string", writeOnly: true } });
+  }
+  for (const other of [wrapped.replace("address", "account"), wrapped.replace("Home", "Work")]) {
+    const [candidate] = infer(`<form>${wrapped}${other}</form>`).candidates;
+    assert.deepEqual(candidate.parameters.properties, {});
+    assert.equal(candidate.unsupported.length, 2);
+  }
+});
+
+test("missing or conflicting evidence and reserved paths never create aliases", () => {
+  for (const control of [
+    '<label>Other field <input name="a[name]"></label>',
+    '<label>Full name <input name="a[name]" type="password"></label>',
+    '<label>Full name <input name="a[name]"><input name="b[name]"></label>',
+    '<label>Full name <input name="constructor[name]"></label>',
+    '<label>Prototype <input name="a[prototype]"></label>',
+    '<label>Full name <input name="a[b][name]"></label>',
+    '<label>Full name <input name="a[name]">',
+    '<label>Full name <input name="a[name]" disabled></label>',
+    '<label>Full name <input name="a[name]" type="hidden"></label>',
+  ]) {
+    const [candidate] = infer(`<form>${control}</form>`).candidates;
+    assert.deepEqual(candidate.parameters.properties, {}, control);
+  }
+});

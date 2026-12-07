@@ -56,6 +56,25 @@ function fieldSchema(type) {
   return { type: Object.hasOwn(FIELD_TYPES, type) ? FIELD_TYPES[type] : "string" };
 }
 
+const RESERVED = new Set(["__proto__", "constructor", "prototype"]);
+
+// A label can suggest a flat draft key, never a path to assign into an object.
+// Accept only one simple bracket pair and a matching, plain wrapping label.
+function labelAlias(body, match, name, type) {
+  if (!["text", "email", "tel", "url", "search"].includes(type)) return;
+  const parts = /^([a-z][a-z0-9_]{0,39})\[([a-z][a-z0-9_]{0,39})\]$/i.exec(name);
+  if (!parts || RESERVED.has(parts[1]) || RESERVED.has(parts[2])) return;
+  const before = body.slice(Math.max(0, match.index - 96), match.index);
+  const after = body.slice(match.index + match[0].length, match.index + match[0].length + 32);
+  const label = /<label\s*>([^<>]{1,64})$/i.exec(before)?.[1].trim();
+  if (!label || !/^\s*<\/label\s*>/i.test(after)) return;
+  const words = label.toLowerCase().split(/\s+/);
+  if (words.length > 5 || !words.every(word => /^[a-z]+$/.test(word))) return;
+  if (words.at(-1) !== parts[2].toLowerCase()) return;
+  const key = words.map((word, i) => i ? word[0].toUpperCase() + word.slice(1) : word).join("");
+  if (!RESERVED.has(key)) return key;
+}
+
 function collectFields(body) {
   const properties = {};
   const required = new Set();
@@ -63,12 +82,24 @@ function collectFields(body) {
   const unsupported = [];
   // Report gaps once per form without returning hidden names or input values.
   const reviewNotes = new Set();
+  const controls = [];
+  const names = new Map();
+  const aliases = new Map();
+  // Reserve names across the whole form first, including later controls.
+  const count = (map, key) => map.set(key, (map.get(key) ?? 0) + 1);
   for (const match of body.matchAll(/<(input|select|textarea)\b([^>]*)>/gi)) {
     const tag = match[1].toLowerCase();
     const attrs = attributes(match[2]);
     const name = attrs.name;
     if (!name) continue;
     const type = tag === "input" ? (attrs.type ?? "text").toLowerCase() : tag;
+    count(names, name);
+    const alias = tag === "input" ? labelAlias(body, match, name, type) : undefined;
+    if (alias) count(aliases, alias);
+    controls.push({ tag, attrs, type, alias });
+  }
+  for (const { tag, attrs, type, alias } of controls) {
+    let name = attrs.name;
     if (Object.hasOwn(attrs, "disabled")) {
       reviewNotes.add("Disabled controls were omitted. Check when the app enables them.");
       continue;
@@ -76,10 +107,11 @@ function collectFields(body) {
     if (type === "hidden") reviewNotes.add("Check omitted hidden inputs with the app owner.");
     if (type === "file") reviewNotes.add("File inputs are omitted. Review upload requirements.");
     if (IGNORED_INPUTS.has(type)) continue;
-    // Bracket and dashed names (`user[name]`, `search-term`) are valid HTML and
-    // common. They are rejected here because accepting arbitrary keys invites
-    // prototype pollution, so the omission is reported instead of hidden.
-    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name) || ["__proto__", "constructor", "prototype"].includes(name)) {
+    if (alias && names.get(name) === 1 && !names.has(alias) && aliases.get(alias) === 1) {
+      reviewNotes.add(`Confirm the field mapping ${name} → ${alias}.`);
+      name = alias;
+    }
+    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name) || RESERVED.has(name)) {
       unsupported.push(name);
       continue;
     }

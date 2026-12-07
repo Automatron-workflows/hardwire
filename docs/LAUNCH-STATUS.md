@@ -19,8 +19,12 @@ Verify the public form, policy page, choice simulation and starter downloads aft
 The review build infers radio groups as strings and multiple selections as
 lists of strings. It drops directly disabled controls and preserves password
 redaction on repeated names. Regression tests cover these cases, including a
-redacted trace. The existing six synthetic cases still score 60.8 on average
-with two passing. None measures the new choice behavior. Collect permitted
+redacted trace. The same six synthetic cases now score 64.2 on average,
+up from 60.8. Three pass at 80. The profile case gained 20 points because
+its wrapping label supports a proposed flat field name. The missing form
+action stays unresolved. Invoice, shop and settings still fail. The shop
+case invents a write and the invoice draft understates the effect and
+approval requirement. None of the six measures the new choice behavior. Collect permitted
 forms and reviewed results before making accuracy claims.
 
 The browser check runs the built demo under the same `/hardwire/` path as

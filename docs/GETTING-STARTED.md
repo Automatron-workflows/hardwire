@@ -118,8 +118,8 @@ node src/cli.mjs corpus examples/corpus --json > output/corpus.json
 ```
 
 Both currently exit 1 by design. The fixture baseline is blog 100, invoice 40,
-legacy 60, settings 40, shop 45 and signin 80: mean 60.8, with two of six passing
-at 80. The settings case deliberately measures the checkbox-to-boolean,
+legacy 80, settings 40, shop 45 and signin 80 in this checkout. The mean is
+64.2, with three of six passing at 80. The profile draft still lacks a destination. The settings case deliberately measures the checkbox-to-boolean,
 confirmation and reversibility gaps; the sign-in case leaves session
 reversibility unreviewed; the invoice case leaves the payment effect, owner
 approval and minor-unit conversion to review. See [the roadmap](ROADMAP.md) for
