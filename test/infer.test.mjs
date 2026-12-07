@@ -53,7 +53,7 @@ test("a GET form is a read and a POST form is a write", () => {
   assert.equal(byId.order.kind, "write");
 });
 
-test("inference never proposes payment or destructive ports", () => {
+test("ordinary forms and search metadata do not imply payment or deletion", () => {
   const { candidates } = infer();
   for (const candidate of candidates) {
     assert.ok(["read", "write"].includes(candidate.kind), `${candidate.id} is ${candidate.kind}`);
@@ -312,5 +312,34 @@ test("a separate declaration only binds literal same origin POST paths", () => {
     [], ["/a", "/a"], ["//evil.example"], ["/a/../b"], ["/orders/*"], ["/a?q=1"], ["/a%2Fb"],
   ].map(paymentPosts => ({ ...paymentPolicy, paymentPosts }))]) {
     assert.throws(() => toPanelDraft(report, { paymentPolicy: bad }), { code: "hardwire_policy_invalid" });
+  }
+});
+
+test("a matching fixed price and direct payment instruction require owner review without a declaration", () => {
+  const form = `<form method="POST" action="/subscriptions/charge">
+    <input name="amount" type="number" min="9.5" max="9.50" value="9.50" required>
+    <select name="currency" required><option value="GBP">GBP</option></select>
+    <button type="submit">Charge £9.50</button></form>`;
+  for (const html of [form, form.replace("£", "GBP ")]) {
+    const report = infer(html);
+    assert.equal(report.candidates[0].kind, "payment");
+    assert.equal(report.candidates[0].confidence, "low");
+    assert.doesNotMatch(JSON.stringify(report), /9\.50/);
+    const draft = toPanelDraft(report);
+    assert.equal(draft.revision, "inferred/1");
+    assert.equal(draft.ports[0].confirmation, "owner");
+    assert.equal(draft.ports[0].reversible, false);
+  }
+  for (const html of [
+    form.replace("£9.50", "£9.51"), form.replace("£", "€"), form.replace("Charge £", "Preview £"),
+    form.replace('max="9.50"', 'max="10"'), form.replace("required", "disabled"),
+    form.replace("<button", '<input type="submit"><button'), form.replace("<button", "<button disabled"),
+    form.replace("<button", '<button formaction="/other"'), form.replace("POST", "GET"),
+    form.replace("/subscriptions", "https://other.example"), form.replace("/charge", "/estimate"),
+    form.replace("<option", '<option value="EUR">EUR</option><option'), form.replace("<select", "<select multiple"),
+    form.replace("<select", '<input name="amount"><select'), '<base href="/">' + form,
+    form.replace("<button", "<template><button").replace("</button>", "</button></template>"),
+  ]) {
+    assert.notEqual(toPanelDraft(infer(html)).ports[0].kind, "payment", html);
   }
 });

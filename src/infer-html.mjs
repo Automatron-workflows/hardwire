@@ -2,10 +2,8 @@
 //
 // This is the part that works without cooperation: a site that published
 // nothing still has forms and structured data, and those describe operations.
-// Inference is deliberately conservative. It may only propose `read` and
-// `write`, never `payment` or `destructive`. These guesses do NOT establish the
-// endpoint's actual effect; even GET may mutate state. Every candidate is labelled low confidence and
-// must be confirmed by the publisher before anyone treats it as truth.
+// A direct POST can express payment intent. Candidates never establish the
+// endpoint's effect or grant approval. Publishers must verify every draft.
 import { HardwireError, normalizeOrigin, normalizePanel, PANEL_LIMITS, PANEL_VERSION } from "./panel-schema.mjs";
 
 export const INFERENCE_VERSION = "hardwire.inference/1";
@@ -75,6 +73,35 @@ function labelAlias(body, match, name, type) {
   if (!RESERVED.has(key)) return key;
 }
 
+// Recognize a displayed instruction to pay, never the server's behavior.
+// Compare decimal strings without rounding. Do not return prices or hidden values.
+function paymentIntent(body, controls, endpoint) {
+  if (!/^(?:\/[a-z0-9_~-]+)*\/(?:pay|charge)\/?$/i.test(endpoint) ||
+      /<(?:fieldset|form)\b|\s(?:hidden|inert|form|disabled|aria-hidden)\b/i.test(body) ||
+      [...body.matchAll(/<input\b([^>]*)>/gi)].some(match => /^(submit|image)$/i.test(attributes(match[1]).type))) return false;
+
+  const buttons = [...body.matchAll(/<button\b([^>]*)>/gi)];
+  if (buttons.length !== 1 || attributes(buttons[0][1]).type?.toLowerCase() !== "submit") return false;
+  const caption = body.slice(buttons[0].index + buttons[0][0].length, buttons[0].index + buttons[0][0].length + 96);
+  const price = /^\s*(?:Pay|Charge)\s+(€|£|[A-Z]{3})\s*(\d{1,12}(?:\.\d{1,2})?)\s*<\/button\s*>/i.exec(caption);
+  if (!price || !/[1-9]/.test(price[2])) return false;
+  const currency = ({ "€": "EUR", "£": "GBP" })[price[1]] ?? price[1].toUpperCase();
+  const amounts = controls.filter(item => item.attrs.name === "amount");
+  const currencies = controls.filter(item => item.attrs.name === "currency");
+  if (amounts.length !== 1 || currencies.length !== 1) return false;
+  const { attrs, type } = amounts[0];
+  const choice = currencies[0];
+  if (type !== "number" || !("required" in attrs) || choice.tag !== "select" ||
+      !("required" in choice.attrs) || "multiple" in choice.attrs) return false;
+  const decimal = value => value?.replace(/\.00?$/, "").replace(/(\.\d)0$/, "$1");
+  if (![attrs.value, attrs.min, attrs.max].every(value => decimal(value) === decimal(price[2]))) return false;
+  if (body.match(/<select\b/gi)?.length !== 1) return false;
+  const select = /<select\b[^>]*>([\s\S]*?)<\/select\s*>/i.exec(body);
+  if (!select) return false;
+  const option = /^\s*<option\b([^>]*)>\s*([A-Z]{3})\s*<\/option\s*>\s*$/i.exec(select[1]);
+  return !!option && attributes(option[1]).value === currency && option[2] === currency;
+}
+
 function collectFields(body) {
   const properties = {};
   const required = new Set();
@@ -134,7 +161,7 @@ function collectFields(body) {
     }
     if ("required" in attrs) required.add(name);
   }
-  return { schema: { type: "object", properties, required: [...required].sort() }, unsupported, reviewNotes: [...reviewNotes] };
+  return { controls, schema: { type: "object", properties, required: [...required].sort() }, unsupported, reviewNotes: [...reviewNotes] };
 }
 
 function walk(node, visit, depth = 0) {
@@ -240,22 +267,25 @@ export function inferFromHtml(html, { origin }) {
     const label = attrs["aria-label"] || attrs.name || attrs.id || lastSegment(action) || "form";
     const idBase = attrs.id || attrs.name || lastSegment(action) || "form";
     const id = unique(slug(idBase, "submit"));
-    const { schema: fields, unsupported, reviewNotes } = collectFields(match[2]);
+    const { controls, schema: fields, unsupported, reviewNotes } = collectFields(match[2]);
     const kind = method === "get" ? "read" : "write";
     // Financial cues can raise the review floor. They cannot declare an effect.
     const ownerReview = kind === "write" && (
       /\/(pay|charge|checkout|purchase)\/?$/i.test(endpoint?.split("?")[0] ?? "") ||
       (Object.hasOwn(fields.properties, "amount") && Object.hasOwn(fields.properties, "currency"))
     );
-    if (ownerReview) reviewNotes.unshift("Possible financial action. Verify the effect and require owner approval.");
+
     // Only literal destinations can match a separately supplied application rule.
     const directPost = method === "post" && endpoint && (action === endpoint || action === origin + endpoint)
       && !hasBase && !/\bform(?:action|method)\b/i.test(match[2]);
+    const payment = directPost && !["hidden", "inert", "aria-hidden"].some(key => key in attrs) && paymentIntent(match[2], controls, endpoint);
+    if (payment) reviewNotes.unshift("The submit price matches the fixed amount and currency. Verify the financial effect and require owner approval.");
+    else if (ownerReview) reviewNotes.unshift("Possible financial action. Verify the effect and require owner approval.");
     for (const name of unsupported) unsupportedNames.add(name);
 
     candidates.push({
       id,
-      kind,
+      kind: payment ? "payment" : kind,
       ...(ownerReview ? { confirmation: "owner" } : {}),
       ...(directPost ? { directPost: true } : {}),
       summary: `Submit the ${label} form.`,
@@ -305,7 +335,7 @@ export function inferFromHtml(html, { origin }) {
     candidates,
     notes: [
       "Candidates are low-confidence guesses from markup, not a published contract.",
-      "Inference never proposes payment or destructive operations.",
+      "Payment intent always requires owner review. Destructive effects are never inferred.",
       "Effect labels are guesses, not safety guarantees; a GET form can still mutate data.",
       "This static parser does not execute JavaScript or reproduce browser form submission. Hidden fields, CSRF tokens, radio groups and custom widgets require review.",
       "Every candidate must be confirmed by the publisher before it is trusted.",
@@ -334,20 +364,28 @@ export function normalizePaymentPolicy(policy) {
   return { origin, paymentPosts: [...paths] };
 }
 
+export function declaredPaymentIds(inference, paymentPolicy) {
+  if (paymentPolicy === undefined) return new Set();
+  const policy = normalizePaymentPolicy(paymentPolicy);
+  if (policy.origin !== inference.origin) return new Set();
+  return new Set(inference.candidates.filter(candidate =>
+    ["write", "payment"].includes(candidate.kind) && candidate.directPost === true &&
+    policy.paymentPosts.includes(candidate.endpoint)).map(candidate => candidate.id));
+}
+
 /** Build a review draft. Static guesses remain separate from caller declarations. */
 export function toPanelDraft(inference, { paymentPolicy } = {}) {
-  const policy = paymentPolicy === undefined ? null : normalizePaymentPolicy(paymentPolicy);
+  const declarations = declaredPaymentIds(inference, paymentPolicy);
   const ports = inference.candidates
-    .filter(candidate => candidate.kind === "read" || candidate.kind === "write")
+    .filter(candidate => ["read", "write", "payment"].includes(candidate.kind))
     .map(candidate => {
-      const declared = candidate.kind === "write" && candidate.directPost === true &&
-        policy?.origin === inference.origin && policy?.paymentPosts.includes(candidate.endpoint);
-      const owner = declared || candidate.confirmation === "owner";
+      const declared = declarations.has(candidate.id);
+      const owner = declared || candidate.kind === "payment" || candidate.confirmation === "owner";
       return {
         id: candidate.id,
         kind: declared ? "payment" : candidate.kind,
         summary: candidate.summary.slice(0, 280),
-        ...(candidate.kind === "write" ? { confirmation: owner ? "owner" : "user" } : {}),
+        ...(candidate.kind !== "read" ? { confirmation: owner ? "owner" : "user" } : {}),
         parameters: candidate.parameters,
         ...(candidate.endpoint ? { endpoint: candidate.endpoint } : {}),
       };
@@ -361,7 +399,7 @@ export function toPanelDraft(inference, { paymentPolicy } = {}) {
     panel: PANEL_VERSION,
     origin: inference.origin,
     title: "Draft inferred from HTML. Review every port before use.",
-    revision: ports.some(port => port.kind === "payment") ? "inferred/1+payment-policy" : "inferred/1",
+    revision: declarations.size ? "inferred/1+payment-policy" : "inferred/1",
     ports,
   });
 }

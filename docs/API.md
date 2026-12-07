@@ -82,10 +82,13 @@ Lower-level exports: `traceDigest(document)` hashes everything except its own
 | `toPanelDraft(inference, { paymentPolicy } = {})` | Builds a normalized draft. An optional [owner declaration](GETTING-STARTED.md#declare-a-payment-route) upgrades matching direct writes to payments. Unmatched drafts retain their inferred effects. Empty or invalid drafts are rejected. |
 | `comparePanels(expected, actual)` | Two panels → structural score, missing/invented ports and unsafe differences. |
 | `passes(result, threshold = 80)` | True only if score meets threshold, origins match, and no error, invented mutation or unsafe difference exists. |
-| `scoreCorpus(cases, { threshold = 80 })` | Non-empty array of `{ name, expected, html }` → aggregate and per-case results. |
+| `scoreCorpus(cases, { threshold = 80, paymentPolicy } = {})` | Non-empty array of `{ name, expected, html }` → aggregate and per-case results. |
 | `probeOrigin(origin, options)` **async** | Fixed-path discovery report, score and network findings. |
 | `assertPublicOrigin(origin, { allowPrivate = false })` | Bare origin → screened origin. Rejects private IPv4 and mapped, translated, NAT64, site-local or reserved IPv6 literals. Hostname/literal screening only, not DNS resolution or rebinding protection. |
 | `fetchPage(url, options)` **async** | Low-level bounded GET → status, body, content type and optional error. **Does not screen the target**; validate it and apply network policy before use. |
+
+A candidate can now have `kind: "payment"` without a policy. Consumers must
+handle that value and preserve owner confirmation. See the [evidence required](SAFETY.md#static-inference).
 
 Static inference ignores commented markup, inert `<template>` content and
 `<textarea>` text. It still uses a bounded regular-expression parser rather than

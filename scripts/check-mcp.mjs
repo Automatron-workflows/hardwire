@@ -28,7 +28,7 @@ try {
   assert.ok((await call('hardwire_infer_html', { origin: 'https://blog.example.com', html })).draft.ports.length);
   const invoice = await call('hardwire_infer_html', { origin: 'https://invoice.example.com',
     html: readFileSync(new URL('../examples/corpus/invoice/page.html', import.meta.url), 'utf8') });
-  assert.equal(invoice.draft.ports[0].kind, 'write');
+  assert.equal(invoice.draft.ports[0].kind, 'payment');
   assert.equal(invoice.draft.ports[0].confirmation, 'owner');
   assert.match(invoice.inference.candidates[0].reviewNotes.join(' '), /owner approval/);
   assert.equal(Object.hasOwn(invoice.draft.ports[0], 'reviewNotes'), false);

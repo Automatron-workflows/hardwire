@@ -25,20 +25,17 @@ The page is deliberately small, but it still hides several contract decisions:
 
 ## Why the expected panel differs from the draft
 
-The draft proposes a write and raises confirmation to owner because the
-destination and fields suggest financial risk. The endpoint, confirmation
-and default lack of reversibility match. Two differences remain.
+The submit button explicitly says Pay and shows the same price as the
+fixed amount and single currency choice. The direct POST ends in `/pay`.
+This supports a low confidence payment candidate with owner confirmation.
+No policy is needed. Changing only the button price to €25.00 produces a
+write that still requires owner confirmation.
 
-| Field | Reviewed contract | Automatic draft |
-| --- | --- | --- |
-| Effect | Payment | Write |
-| Inputs | Invoice identifier, integer amount in minor units and currency enum | Numeric amount and unrestricted currency string |
-
-The automatic result is **60/100**. The effect mismatch blocks acceptance.
-The [example policy](../../policies/invoice.json) explicitly declares this
-route a payment. With that extra information the draft scores **80/100**.
-The missing input details still require review. The policy was written for
-this synthetic example and supplies no independent evidence.
+The automatic result is **80/100**. Kind, confirmation, endpoint and default
+lack of reversibility match. The inputs differ. A numeric amount and text
+currency leave the invoice identifier, amount conversion and currency
+constraint unresolved. The [example policy](../../policies/invoice.json)
+adds no points and supplies no independent evidence.
 
 ## Reproduce
 

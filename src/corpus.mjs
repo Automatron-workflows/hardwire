@@ -4,7 +4,7 @@
 // rate, which means many pages, each with the panel a human would have
 // published next to it, scored the same way every time.
 import { HardwireError, normalizePanel } from "./panel.mjs";
-import { inferFromHtml, normalizePaymentPolicy, toPanelDraft } from "./infer.mjs";
+import { declaredPaymentIds, inferFromHtml, normalizePaymentPolicy, toPanelDraft } from "./infer.mjs";
 import { comparePanels, DEFAULT_THRESHOLD, passes } from "./score.mjs";
 
 const round1 = (value) => Math.round(value * 10) / 10;
@@ -45,9 +45,11 @@ export function scoreCorpus(cases, { threshold = DEFAULT_THRESHOLD, paymentPolic
     const expected = normalizePanel(entry.expected);
     const expectedIds = expected.ports.map((port) => port.id);
 
-    let actual;
+    let actual, declared;
     try {
-      actual = toPanelDraft(inferFromHtml(entry.html, { origin: expected.origin }), { paymentPolicy });
+      const inference = inferFromHtml(entry.html, { origin: expected.origin });
+      actual = toPanelDraft(inference, { paymentPolicy });
+      declared = [...declaredPaymentIds(inference, paymentPolicy)];
     } catch (error) {
       if (!(error instanceof HardwireError)) throw error;
       return {
@@ -73,7 +75,6 @@ export function scoreCorpus(cases, { threshold = DEFAULT_THRESHOLD, paymentPolic
       };
     }
 
-    const declared = actual.ports.filter(port => port.kind === "payment").map(port => port.id);
     return { name, ...(paymentPolicy ? { declaredPayments: declared } : {}), ...comparePanels(entry.expected, actual) };
   });
 

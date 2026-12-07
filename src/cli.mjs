@@ -18,6 +18,7 @@
 import { open, readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 
+import { declaredPaymentIds } from "./infer-html.mjs";
 import { scoreCorpus } from "./corpus.mjs";
 import { inferFromHtml, inferFromUrl, toPanelDraft } from "./infer.mjs";
 import { compilePanel } from "./mcp.mjs";
@@ -314,7 +315,7 @@ async function run(argv) {
       : await inferFromUrl(target, network);
     if (flags.draft) {
       const draft = toPanelDraft(inference, { paymentPolicy: flags.paymentPolicy });
-      if (flags.paymentPolicy && !draft.ports.some(port => port.kind === "payment")) {
+      if (flags.paymentPolicy && !declaredPaymentIds(inference, flags.paymentPolicy).size) {
         throw new UsageError("no direct POST matched the supplied payment policy");
       }
       out(JSON.stringify(draft, null, 2));

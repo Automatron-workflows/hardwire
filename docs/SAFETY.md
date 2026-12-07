@@ -95,13 +95,20 @@ It does not run JavaScript or reproduce all form rules. Hidden fields, CSRF,
 radio groups, disabled controls, entity encoding, custom widgets and business
 semantics require human review.
 
-Only `SearchAction` JSON-LD is proposed as a read. Forms produce low-confidence
-`read` or `write` guesses; restricting these labels does **not** prevent money
-movement or deletion at an endpoint. GET may mutate state. Inferred drafts
-must not feed an unattended executor. The library has no executor.
+Structured data contributes only `SearchAction` reads. Forms usually produce
+`read` or `write` drafts. GET may mutate state. Never feed guesses to an
+unattended executor.
 
-Financial cues can raise the required confirmation to owner even when the
-effect remains unknown. This can produce false alarms and miss other payments.
+A direct POST to the same origin ending in `/pay` or `/charge` can propose
+`payment` when a single explicit submit button says Pay or Charge with a
+positive price. Its price must agree with a required numeric `amount`
+whose value and bounds match, plus one required `currency` choice.
+The narrow parser recognizes plain decimal captions with a three letter
+code, € or £. It does not convert units, validate currency codes or
+authenticate the page. Localized formats and custom controls may be missed.
+Even matching markup can be spoofed. Treat the result as intent for review.
+When the prices conflict, the financial write still requires owner approval.
+
 An optional [payment policy](GETTING-STARTED.md#declare-a-payment-route)
 declares a payment only for a matching origin and literal POST destination.
 The parser skips binding when it detects a base element or a submit override

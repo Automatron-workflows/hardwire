@@ -117,9 +117,9 @@ npm run corpus
 node src/cli.mjs corpus examples/corpus --json > output/corpus.json
 ```
 
-Both currently exit 1 by design. The fixture baseline is blog 100, invoice 60,
+Both currently exit 1 by design. The fixture baseline is blog 100, invoice 80,
 legacy 80, settings 40, shop 45 and signin 80 in this checkout. The mean is
-67.5, with three of six passing at 80. The profile draft still lacks a destination. The settings case deliberately measures the checkbox-to-boolean,
+70.8, with four of six passing at 80. The profile draft still lacks a destination. The settings case deliberately measures the checkbox-to-boolean,
 confirmation and reversibility gaps; the sign-in case leaves session
 reversibility unreviewed. The invoice draft requires owner confirmation but
 leaves the effect and amount units to review. See [the roadmap](ROADMAP.md) for
@@ -146,7 +146,7 @@ before using the draft.
 
 The second command leaves unmatched cases alone. Add `--json` to see
 `mode` and each successful comparison’s `declaredPayments`. The example rule
-supplies the missing effect, so the assisted run scores 70.8 with four passes.
+now gives the same score as automatic inference. Both runs score 70.8 with four passes.
 Shop and settings still fail and the command exits 1. Keep the automatic
 baseline separate. The published v0.9.0 CLI predates this option.
 
