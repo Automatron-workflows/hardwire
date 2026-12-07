@@ -56,6 +56,12 @@ npm run build:bundle
 npm run test:bundle
 ```
 
+The build uses fflate with sorted paths and a fixed timestamp. Ajv and
+ajv-formats check the [official MCPB 0.3 schema](../scripts/vendor/mcpb/README.md)
+before packaging and after extraction. Hardwire also checks the complete
+manifest against its own expected metadata. These tools run only during
+development. No packaging CLI is required in the desktop bundle.
+
 The check extracts the archive into a temporary directory, validates its manifest,
 checks the dependency allowlist and licenses, and calls all five tools through
 stdio. It also checks settings inference, boolean acceptance and string rejection.

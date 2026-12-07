@@ -5,6 +5,7 @@ import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { unpackBundle, validateManifest } from './bundle-archive.mjs';
 import { bundleManifest, registryMetadata } from './bundle-metadata.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -12,14 +13,14 @@ const { version } = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'
 if (process.argv.length > 3) throw new Error('Usage: npm run test:bundle -- [bundle.mcpb]');
 const artifact = resolve(process.argv[2] ?? join(root, `output/release/hardwire-${version}.mcpb`));
 const stage = await mkdtemp(join(tmpdir(), 'hardwire-bundle-check-'));
-const mcpb = join(root, 'node_modules/@anthropic-ai/mcpb/dist/cli/cli.js');
 try {
   const registry = JSON.parse(await readFile(join(dirname(artifact), 'server.json'), 'utf8'));
-  assert.deepEqual(registry, registryMetadata(version, await readFile(artifact)), 'Registry metadata must identify the exact release artifact');
-  execFileSync(process.execPath, [mcpb, 'unpack', artifact, stage], { stdio: 'pipe', timeout: 60000 });
+  const bytes = await readFile(artifact);
+  assert.deepEqual(registry, registryMetadata(version, bytes), 'Registry metadata must identify the exact release artifact');
+  await unpackBundle(bytes, stage);
   const manifest = JSON.parse(await readFile(join(stage, 'manifest.json'), 'utf8'));
   assert.deepEqual(manifest, bundleManifest(version));
-  execFileSync(process.execPath, [mcpb, 'validate', join(stage, 'manifest.json')], { stdio: 'pipe', timeout: 10000 });
+  validateManifest(manifest);
   assert.deepEqual((await readdir(stage)).sort(), ['LICENSE', 'manifest.json', 'node_modules', 'package.json', 'src']);
   for (const dependency of ['@modelcontextprotocol/server', '@modelcontextprotocol/core', 'zod']) {
     assert.ok((await readdir(join(stage, 'node_modules', dependency))).some(name => /^licen[cs]e/i.test(name)), `${dependency} license must ship`);
