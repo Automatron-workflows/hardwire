@@ -30,12 +30,15 @@ test("the recorded fixture pair produces the documented number", () => {
   assert.equal(result.expected, 4);
   assert.equal(result.actual, 3);
   assert.equal(result.matched, 2);
-  assert.deepEqual(result.missing, ["place-order", "sign-in"]);
-  assert.deepEqual(result.extra, ["checkout"]);
-  assert.equal(result.base, 50);
-  assert.equal(result.penalty, 5);
-  assert.equal(result.score, 45);
-  assert.equal(result.inventedMutations, 1);
+  assert.deepEqual(result.missing, ["sign-in"]);
+  assert.deepEqual(result.extra, []);
+  assert.equal(result.base, 70);
+  assert.equal(result.penalty, 0);
+  assert.equal(result.score, 70);
+  assert.equal(result.inventedMutations, 0);
+  assert.deepEqual(result.unsafeDifferences, []);
+  const order = result.ports.find(port => port.id === "place-order");
+  assert.deepEqual(order.differences.map(diff => diff.field), ["parameters"]);
   assert.equal(passes(result), false);
 });
 

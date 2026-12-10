@@ -109,6 +109,19 @@ authenticate the page. Localized formats and custom controls may be missed.
 Even matching markup can be spoofed. Treat the result as intent for review.
 When the prices conflict, the financial write still requires owner approval.
 
+The separate order heuristic requires a direct POST to an orders collection,
+one plain purchase instruction such as Buy, an item identifier and a required
+numeric quantity. This can suggest payment intent even when the price is
+absent. Generic checkout names become `place-order`. The item value stays
+private when the field is hidden. Always verify the actual item, total,
+currency, delivery and duplicate protection before integrating a handler.
+
+For a direct preferences or settings POST with one plain checkbox and an
+explicit instruction to save or update preferences or settings, the JSON
+draft requires a boolean. This prevents an empty request from implying a
+choice. The app must still define how it maps an unchecked box to false.
+Confirmation and reversibility stay conservative.
+
 An optional [payment policy](GETTING-STARTED.md#declare-a-payment-route)
 declares a payment only for a matching origin and literal POST destination.
 The parser skips binding when it detects a base element or a submit override

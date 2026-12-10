@@ -73,17 +73,31 @@ function labelAlias(body, match, name, type) {
   if (!RESERVED.has(key)) return key;
 }
 
+// Use one explicit, plain submit instruction. Ignore ambiguous or inactive controls.
+function submitCaption(body) {
+  if (/<(?:fieldset|form)\b|\s(?:hidden|inert|form|disabled|aria-hidden)\b/i.test(body) ||
+      [...body.matchAll(/<input\b([^>]*)>/gi)].some(match => /^(submit|image)$/i.test(attributes(match[1]).type))) return "";
+  const buttons = [...body.matchAll(/<button\b([^>]*)>/gi)];
+  if (buttons.length !== 1 || attributes(buttons[0][1]).type?.toLowerCase() !== "submit") return "";
+  const start = buttons[0].index + buttons[0][0].length;
+  return /^([^<>]{1,80})<\/button\s*>/i.exec(body.slice(start, start + 96))?.[1].trim() ?? "";
+}
+
+// A purchase instruction and an order route must agree with the item and quantity.
+// Hidden values are never copied into the report or used to build arguments.
+function orderIntent(endpoint, controls) {
+  if (!/^(?:\/[a-z0-9_~-]+)*\/orders\/?$/i.test(endpoint)) return false;
+  const items = controls.filter(({ attrs }) => /^(?:sku|product_?id|item_?id)(?:\[\])?$/i.test(attrs.name));
+  const counts = controls.filter(({ attrs }) => /^(qty|quantity)$/i.test(attrs.name));
+  return controls.length === 2 && items.length === 1 && ["hidden", "text"].includes(items[0].type) &&
+    counts.length === 1 && counts[0].type === "number" && "required" in counts[0].attrs;
+}
+
 // Recognize a displayed instruction to pay, never the server's behavior.
 // Compare decimal strings without rounding. Do not return prices or hidden values.
-function paymentIntent(body, controls, endpoint) {
-  if (!/^(?:\/[a-z0-9_~-]+)*\/(?:pay|charge)\/?$/i.test(endpoint) ||
-      /<(?:fieldset|form)\b|\s(?:hidden|inert|form|disabled|aria-hidden)\b/i.test(body) ||
-      [...body.matchAll(/<input\b([^>]*)>/gi)].some(match => /^(submit|image)$/i.test(attributes(match[1]).type))) return false;
-
-  const buttons = [...body.matchAll(/<button\b([^>]*)>/gi)];
-  if (buttons.length !== 1 || attributes(buttons[0][1]).type?.toLowerCase() !== "submit") return false;
-  const caption = body.slice(buttons[0].index + buttons[0][0].length, buttons[0].index + buttons[0][0].length + 96);
-  const price = /^\s*(?:Pay|Charge)\s+(€|£|[A-Z]{3})\s*(\d{1,12}(?:\.\d{1,2})?)\s*<\/button\s*>/i.exec(caption);
+function paymentIntent(body, controls, endpoint, caption) {
+  if (!/^(?:\/[a-z0-9_~-]+)*\/(?:pay|charge)\/?$/i.test(endpoint)) return false;
+  const price = /^(?:Pay|Charge)\s+(€|£|[A-Z]{3})\s*(\d{1,12}(?:\.\d{1,2})?)$/i.exec(caption);
   if (!price || !/[1-9]/.test(price[2])) return false;
   const currency = ({ "€": "EUR", "£": "GBP" })[price[1]] ?? price[1].toUpperCase();
   const amounts = controls.filter(item => item.attrs.name === "amount");
@@ -217,8 +231,7 @@ function structuredActions(html) {
 }
 
 /**
- * Turn a page into candidate ports. Never returns `payment` or `destructive`,
- * and never asserts reversibility.
+ * Turn a page into review candidates. Never infer reversibility or approval.
  */
 export function inferFromHtml(html, { origin }) {
   if (typeof html !== "string") throw new HardwireError("hardwire_infer_failed", "html", "expected a string");
@@ -266,29 +279,45 @@ export function inferFromHtml(html, { origin }) {
     const endpoint = endpointFor(action);
     const label = attrs["aria-label"] || attrs.name || attrs.id || lastSegment(action) || "form";
     const idBase = attrs.id || attrs.name || lastSegment(action) || "form";
-    const id = unique(slug(idBase, "submit"));
     const { controls, schema: fields, unsupported, reviewNotes } = collectFields(match[2]);
     const kind = method === "get" ? "read" : "write";
-    // Financial cues can raise the review floor. They cannot declare an effect.
-    const ownerReview = kind === "write" && (
+    // Require literal destinations for stronger intent signals and policy matches.
+    const directPost = method === "post" && endpoint && (action === endpoint || action === origin + endpoint)
+      && !hasBase && !/\bform(?:action|method)\b/i.test(match[2]);
+    const caption = directPost && !["hidden", "inert", "aria-hidden"].some(key => key in attrs)
+      ? submitCaption(match[2]) : "";
+    const purchase = /^(?:buy(?: now)?|purchase|place order)$/i.test(caption);
+    const order = purchase && orderIntent(endpoint, controls);
+    // Weak financial cues still require review even when the intent is unclear.
+    const ownerReview = kind === "write" && (purchase ||
       /\/(pay|charge|checkout|purchase)\/?$/i.test(endpoint?.split("?")[0] ?? "") ||
       (Object.hasOwn(fields.properties, "amount") && Object.hasOwn(fields.properties, "currency"))
     );
+    const payment = order || (!!caption && paymentIntent(match[2], controls, endpoint, caption));
+    const baseId = slug(idBase, "submit");
+    // Preserve application specific names. Replace only generic checkout labels.
+    const id = unique(order && /^(?:checkout|orders|buy|purchase)$/.test(baseId) ? "place-order" : baseId);
 
-    // Only literal destinations can match a separately supplied application rule.
-    const directPost = method === "post" && endpoint && (action === endpoint || action === origin + endpoint)
-      && !hasBase && !/\bform(?:action|method)\b/i.test(match[2]);
-    const payment = directPost && !["hidden", "inert", "aria-hidden"].some(key => key in attrs) && paymentIntent(match[2], controls, endpoint);
-    if (payment) reviewNotes.unshift("The submit price matches the fixed amount and currency. Verify the financial effect and require owner approval.");
+    // A standalone preference update needs an explicit target state in JSON.
+    // The application still has to specify how it encodes an unchecked box.
+    if (!ownerReview && /^(?:save|update) (?:preferences?|settings?)$/i.test(caption) &&
+        /^(?:\/[a-z0-9_~-]+)*\/(?:preferences|settings)\/?$/i.test(endpoint) &&
+        controls.length === 1 && controls[0].type === "checkbox" && !("value" in controls[0].attrs) &&
+        !fields.required.length && Object.keys(fields.properties).length === 1) {
+      fields.required.push(controls[0].attrs.name);
+      reviewNotes.push("Supply true or false explicitly. Verify how the app handles an unchecked box.");
+    }
+    if (order) reviewNotes.unshift("The purchase button, order destination, item and quantity suggest a payment. Verify the total, currency and required inputs before owner approval.");
+    else if (payment) reviewNotes.unshift("The submit price matches the fixed amount and currency. Verify the financial effect and require owner approval.");
     else if (ownerReview) reviewNotes.unshift("Possible financial action. Verify the effect and require owner approval.");
     for (const name of unsupported) unsupportedNames.add(name);
 
     candidates.push({
       id,
       kind: payment ? "payment" : kind,
-      ...(ownerReview ? { confirmation: "owner" } : {}),
+      ...(payment || ownerReview ? { confirmation: "owner" } : {}),
       ...(directPost ? { directPost: true } : {}),
-      summary: `Submit the ${label} form.`,
+      summary: order ? "Place an order. Verify the total and currency before approval." : `Submit the ${label} form.`,
       confidence: endpoint ? "low" : "very-low",
       evidence: [
         `form method=${method}${action ? ` action=${action}` : ""}`,
