@@ -77,6 +77,19 @@ multiple selection. The same list now passes. Expand **Inspect the form and
 draft** and switch between **Input**, **HTML** and **Draft** to compare them. This checks the
 input type only. It cannot establish which topics the application allows.
 
+## Checkout review
+
+[Watch the checkout comparison](../.github/assets/shop-intent.mp4) or open
+[the local checkout](http://127.0.0.1:8787/playground/invoice.html?sample=shop)
+after starting the demo. From **Review a form**, expand **Developer resources**
+and choose **Review a checkout**.
+
+Change the button label from Review cart to Buy. The order destination,
+item and quantity stay the same. The new draft proposes one payment action
+and requires owner confirmation. The price remains unknown. Open **Inspect
+the evidence** to compare the saved form and draft contract. Replay restores
+the original label. Neither state submits a form.
+
 ## Optional invoice comparison
 
 [Open the local invoice simulation](http://127.0.0.1:8787/playground/invoice.html)

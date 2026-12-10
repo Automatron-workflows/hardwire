@@ -655,6 +655,33 @@ async function main() {
     }
     await page.goto(new URL('form.html', url).href);
     await page.press('.next summary', 'Enter');
+    await page.press('a[href="./invoice.html?sample=shop"]', 'Enter');
+    await page.waitForURL(new URL('invoice.html?sample=shop', url).href);
+    await page.waitForSelector('#advance');
+    for (const width of [1280, 390, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.emulateMedia({ reducedMotion: width === 320 ? 'reduce' : 'no-preference' });
+      await page.press('#evidence summary', 'Enter');
+      const original = await page.textContent('#markup');
+      assert.equal(await page.textContent('#approval'), 'User confirmation required');
+      await page.press('#advance', 'Enter');
+      assert.equal(await page.textContent('#markup'), original.replace('Review cart', 'Buy'));
+      assert.equal(await page.textContent('#approval'), 'Owner confirmation required');
+      assert.match(await page.textContent('#explanation'), /price is unknown/);
+      await page.press('[aria-controls="schema"]', 'Enter');
+      const { ports } = JSON.parse(await page.textContent('#schema'));
+      assert.deepEqual(ports.map(port => [port.id, port.kind, port.confirmation]), [['place-order', 'payment', 'owner']]);
+      assert.deepEqual(Object.keys(ports[0].parameters.properties), ['qty']);
+      assert.equal(await page.locator('#evidence pre:visible').count(), 1);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      if (width === 320) assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
+      await page.press('#advance', 'Enter');
+      assert.equal(await page.isVisible('#schema'), false);
+      assert.equal(await page.textContent('#markup'), original);
+      assert.equal((await focus(page)).id, 'advance');
+    }
+    await page.goto(new URL('form.html', url).href);
+    await page.press('.next summary', 'Enter');
     await page.press('a[href="./choices.html"]', 'Enter');
     await page.waitForURL(new URL('choices.html', url).href);
     await page.waitForSelector('#advance');

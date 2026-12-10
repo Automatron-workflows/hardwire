@@ -6,7 +6,7 @@ description. Nothing is executed and no account is required.
 
 ## In your browser
 
-Use the [offline pilot](DEMO.md#independent-pilot) or run `npm run dev`
+Open the [public sample](https://automatron-workflows.github.io/hardwire/form.html), use the [offline pilot](DEMO.md#independent-pilot) or run `npm run dev`
 in this branch and open [the local form](http://127.0.0.1:8787/playground/form.html).
 
 1. Choose **Check inputs**. Compare the boolean with the quoted string.

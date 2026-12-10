@@ -11,3 +11,7 @@
   .flow { grid-template-columns: 1fr .25fr 1fr; }
   .review #explanation { min-height: 42px; }
 }
+
+.review h1 #subject { color: inherit; }
+#scene-result[data-state="neutral"] .wire::after { background: #abb0a8; right: 50%; }
+#scene-result[data-state="neutral"] #verdict { color: #e2e7de; }

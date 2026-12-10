@@ -1,5 +1,22 @@
 # Launch status
 
+## Release audit, 10 December 2026
+
+[PR 47](https://github.com/Automatron-workflows/hardwire/pull/47) merged on
+9 December. The film, experiment, [form](https://automatron-workflows.github.io/hardwire/form.html),
+policy, choices and invoice pages all returned HTTP 200. Chrome verified the
+live consent failure and recovery. Both downloaded starter files matched the
+repository byte for byte. This resolves the earlier public route failures.
+
+The three published v0.9.0 checksums passed. The MCP Registry matched the
+version, bundle URL, digest and transport. Full and production dependency
+audits reported zero findings. No release asset was replaced.
+
+The follow up review build scores **78.3** across the original six cases.
+Four pass without policies. Shop improves from 45 to 70 and settings from 40
+to 60. The [checkout comparison](DEMO.md#checkout-review) and new parser are
+in this branch. The live checks above cover the earlier deployment.
+
 ## Pilot readiness, 7 December 2026
 
 The production and full npm audits both returned zero findings after replacing
@@ -14,7 +31,7 @@ and a separate offline observer sheet. These are prepared materials. No
 outside completions are recorded. Keep public promotion pending independent
 first attempts and follow up on the first repeated blocker. A named screen
 reader test, independent Windows setup and native client reports remain open.
-Verify the public form, policy page, choice and invoice simulations and starter downloads after deployment.
+The 10 December audit above covers the public routes and starter downloads.
 
 The review build infers radio groups as strings and multiple selections as
 lists of strings. It drops directly disabled controls and preserves password
@@ -30,8 +47,7 @@ forms and reviewed results before making accuracy claims.
 The browser check runs the built demo under the same `/hardwire/` path as
 GitHub Pages. It checks both starter downloads against the originals and
 rejects a sample that already lacks consent. The Pages workflow now runs
-this check before it uploads the site. This is a local rehearsal. After
-deployment, repeat the consent change and verify both public downloads.
+this check before it uploads the site. The live check is recorded above.
 
 ## Release audit, 5 December 2026
 

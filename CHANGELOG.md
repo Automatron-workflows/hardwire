@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+* Infer one purchase action for matching order forms and require explicit boolean targets for standalone preference changes. Four of six original cases pass with a mean of 78.3 and zero extra mutations. Review regenerated names, approval requirements and inputs before adopting a draft.
+* Added a local checkout comparison and verified the public pilot pages and starter downloads.
+
 * Recognize payment intent from a direct POST with a matching fixed amount, currency and explicit submit price. The invoice scores 80 without a policy. Four of six synthetic cases pass with a mean of 70.8. Financial writes still require owner confirmation when prices conflict.
 * Added an invoice simulation that reruns inference when the button price changes.
 * Split the local inspector into Inputs, Result and Code. Keep review details visible and keyboard focus inside the dialog.
