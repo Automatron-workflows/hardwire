@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+* Flag alternate form submissions, including controls linked from elsewhere on the page. A possible write with an overridden destination or method requires owner review.
+* Attach the tested participant ZIP to the browser workflow for developer trials.
+
 * Infer one purchase action for matching order forms and require explicit boolean targets for standalone preference changes. Four of six original cases pass with a mean of 78.3 and zero extra mutations. Review regenerated names, approval requirements and inputs before adopting a draft.
 * Added a local checkout comparison and verified the public pilot pages and starter downloads.
 

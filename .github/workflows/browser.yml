@@ -24,3 +24,15 @@ jobs:
         run: google-chrome --version
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run test:browser
+      - name: Build and verify the offline archives
+        run: node --test test/integration/offline-demo.test.mjs
+      - name: Complete the participant task from the extracted ZIP
+        run: |
+          unzip -q output/Hardwire-developer-pilot.zip -d "$RUNNER_TEMP/Hardwire pilot"
+          node scripts/check-pilot-browser.mjs "$RUNNER_TEMP/Hardwire pilot/Hardwire"
+      - name: Attach the tested participant ZIP
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: output/Hardwire-developer-pilot.zip
+          archive: false
+          if-no-files-found: error

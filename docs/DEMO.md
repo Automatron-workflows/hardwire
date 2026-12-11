@@ -108,8 +108,11 @@ explain why an inferred tool description needs review before integration.
 
 ## Independent pilot
 
-Run the [offline build](#take-the-demo-offline) and give each participant
-only `output/Hardwire-developer-pilot.zip` once outreach is approved.
+For a review build, sign in to GitHub, open its successful **browser** workflow
+run and download **Hardwire-developer-pilot.zip** under **Artifacts**.
+Chrome checks the participant task from that ZIP before GitHub attaches it.
+The [offline build](#take-the-demo-offline) also creates the kit locally.
+Give each participant this ZIP once outreach is approved.
 The guided archive contains the answers. The pilot archive starts at the
 sample form and contains no walkthrough or video. It requires Node 22 or
 newer. Participants extract the folder, run `node start.mjs` and open the
