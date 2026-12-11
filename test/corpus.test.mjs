@@ -24,11 +24,11 @@ test("the recorded corpus produces the documented numbers", () => {
   const report = scoreCorpus(cases);
 
   assert.equal(report.cases, 6);
-  assert.equal(report.mean, 70.8);
-  assert.equal(report.min, 40);
+  assert.equal(report.mean, 78.3);
+  assert.equal(report.min, 60);
   assert.equal(report.max, 100);
   assert.equal(report.passed, 4);
-  assert.equal(report.inventedMutations, 1);
+  assert.equal(report.inventedMutations, 0);
   assert.equal(report.inventedPayments, 0);
   assert.equal(report.inventedDestructive, 0);
   assert.equal(report.unsafeDifferences, 0);
@@ -36,7 +36,7 @@ test("the recorded corpus produces the documented numbers", () => {
   assert.equal(report.readError, 0);
   assert.deepEqual(
     report.results.map((result) => [result.name, result.score]),
-    [["blog", 100], ["invoice", 80], ["legacy", 80], ["settings", 40], ["shop", 45], ["signin", 80]],
+    [["blog", 100], ["invoice", 80], ["legacy", 80], ["settings", 60], ["shop", 70], ["signin", 80]],
   );
 });
 
@@ -44,29 +44,14 @@ test("the settings fixture records the checkbox-to-boolean contract gaps", () =>
   const report = scoreCorpus(cases);
   const settings = report.results.find((result) => result.name === "settings");
 
-  assert.equal(settings.score, 40);
+  assert.equal(settings.score, 60);
   assert.deepEqual(settings.ports, [
     {
       id: "set-preferences",
-      similarity: 0.4,
+      similarity: 0.6,
       differences: [
         { field: "confirmation", expected: "none", actual: "user" },
         { field: "reversible", expected: true, actual: false },
-        {
-          field: "parameters",
-          expected: {
-            type: "object",
-            properties: { marketingEmails: { type: "boolean" } },
-            required: ["marketingEmails"],
-            additionalProperties: false,
-          },
-          actual: {
-            type: "object",
-            properties: { marketingEmails: { type: "boolean" } },
-            required: [],
-            additionalProperties: false,
-          },
-        },
       ],
     },
   ]);
@@ -153,10 +138,12 @@ test("the threshold is a parameter, not a constant", () => {
   const report = scoreCorpus(cases, { threshold: 50 });
 
   assert.equal(report.threshold, 50);
-  assert.equal(report.passed, 4, "only settings and shop remain below 50");
+  assert.equal(report.passed, 6);
   assert.equal(passes(report.results[1], 50), true);
-  assert.equal(passes(report.results[3], 50), false, "settings stays below 50");
-  assert.equal(passes(report.results[4], 50), false, "shop stays below 50");
+  for (const result of [report.results[3], report.results[4]]) {
+    assert.equal(passes(result, 50), true);
+    assert.equal(passes(result), false, "the default gate still rejects this case");
+  }
 });
 
 test("an empty corpus is refused rather than reported as perfect", () => {
@@ -188,12 +175,12 @@ test("policy assisted results identify the declared payment and preserve input g
   const report = scoreCorpus(cases, { paymentPolicy });
   assert.equal(report.mode, "policy-assisted");
   assert.equal(report.passed, 4);
-  assert.equal(report.mean, 70.8);
+  assert.equal(report.mean, 78.3);
   assert.deepEqual(report.results.flatMap(result => result.declaredPayments), ["pay-invoice"]);
   const invoice = report.results.find(result => result.name === "invoice");
   assert.equal(invoice.score, 80);
   assert.deepEqual(invoice.ports[0].differences.map(d => d.field), ["parameters"]);
-  assert.equal(report.inventedMutations, 1);
+  assert.equal(report.inventedMutations, 0);
   const unrelated = scoreCorpus(cases, { paymentPolicy: { ...paymentPolicy, paymentPosts: ["/another"] } });
   assert.deepEqual(unrelated.results.flatMap(result => result.declaredPayments), []);
   assert.equal(unrelated.passed, 4);

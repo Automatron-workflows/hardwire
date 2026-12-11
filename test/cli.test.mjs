@@ -28,9 +28,9 @@ test("corpus reports the aggregate and exits 1 when cases fail", async () => {
 
   assert.equal(code, 1);
   assert.equal(report.cases, 6);
-  assert.equal(report.mean, 70.8);
+  assert.equal(report.mean, 78.3);
   assert.equal(report.passed, 4);
-  assert.equal(report.inventedMutations, 1);
+  assert.equal(report.inventedMutations, 0);
   assert.equal(report.unsafeDifferences, 0);
   assert.equal(report.readError, 0);
   assert.equal(report.readPorts, 2);

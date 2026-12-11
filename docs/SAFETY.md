@@ -109,17 +109,33 @@ authenticate the page. Localized formats and custom controls may be missed.
 Even matching markup can be spoofed. Treat the result as intent for review.
 When the prices conflict, the financial write still requires owner approval.
 
+The separate order heuristic requires a direct POST to an orders collection,
+one plain purchase instruction such as Buy, an item identifier and a required
+numeric quantity. This can suggest payment intent even when the price is
+absent. Generic checkout names become `place-order`. The item value stays
+private when the field is hidden. Always verify the actual item, total,
+currency, delivery and duplicate protection before integrating a handler.
+
+For a direct preferences or settings POST with one plain checkbox and an
+explicit instruction to save or update preferences or settings, the JSON
+draft requires a boolean. This prevents an empty request from implying a
+choice. The app must still define how it maps an unchecked box to false.
+Confirmation and reversibility stay conservative.
+
 An optional [payment policy](GETTING-STARTED.md#declare-a-payment-route)
 declares a payment only for a matching origin and literal POST destination.
-The parser skips binding when it detects a base element or a submit override
-inside the form. A match describes a draft, never an authenticated owner,
-verified browser submission or completed approval.
+When a submit button or image changes the destination or method, the draft
+omits the endpoint and explains which submission needs review. This includes
+controls associated by a literal form ID elsewhere on the page. A possible
+POST in that form requires owner confirmation. A base element also prevents
+binding a payment policy. Verify the draft with the owner and enforce its
+confirmation requirement in the application.
 
 ## Out of scope
 
-Authentication, authorization, approval binding, execution, retries, idempotency,
-rate limits, response validation, credential storage and signing are not
-implemented. `expects`, endpoint and auth metadata do not implement those features.
+The catalogue starter checks a handler's result against `expects` before
+returning it. Each application owns authentication, authorization, approval
+binding, execution, retries, idempotency, rate limits, credentials and signing.
 See the [roadmap](ROADMAP.md) before adding a consumer.
 
 ## Reporting

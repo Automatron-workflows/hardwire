@@ -343,3 +343,90 @@ test("a matching fixed price and direct payment instruction require owner review
     assert.notEqual(toPanelDraft(infer(html)).ports[0].kind, "payment", html);
   }
 });
+
+test("purchase intent needs matching controls, a direct order route and a single buy instruction", () => {
+  const form = `<form action="/store/orders" method="post">
+    <input type="hidden" name="productId" value="never-copy-this">
+    <input type="number" name="quantity" required>
+    <button type="submit">Buy now</button></form>`;
+  const report = infer(form);
+  const [port] = toPanelDraft(report).ports;
+  assert.equal(port.id, "place-order");
+  assert.equal(port.kind, "payment");
+  assert.equal(port.confirmation, "owner");
+  assert.equal(port.reversible, false);
+  assert.deepEqual(port.parameters.required, ["quantity"]);
+  assert.doesNotMatch(JSON.stringify(report), /never-copy-this|productId/);
+  assert.match(report.candidates[0].reviewNotes.join(" "), /total, currency/);
+  const incomplete = toPanelDraft(infer(form.replace("productId", "csrf"))).ports[0];
+  assert.equal(incomplete.kind, "write");
+  assert.equal(incomplete.confirmation, "owner");
+  const custom = form.replace("<form", '<form id="reserve-stock"');
+  assert.equal(infer(custom).candidates[0].id, "reserve-stock");
+  for (const html of [
+    form.replace("Buy now", "Review cart"), form.replace("Buy now", "Buy now or cancel"),
+    form.replace("productId", "csrf"), form.replace("required", ""), form.replace("number", "hidden"),
+    form.replace("<button", "<button disabled"), form.replace("<button", "<button>Other</button><button"),
+    form.replace("<button", '<button formaction="/pay"'), form.replace("post", "get"),
+    form.replace("/store", "https://other.example"), form.replace("/orders", "/orders/preview"),
+    form.replace("<button", '<input name="currency"><button'), form.replace("<form", "<form hidden"),
+    '<base href="/">' + form,
+  ]) {
+    const [candidate] = infer(html).candidates;
+    assert.notEqual(candidate.kind, "payment", html);
+    assert.notEqual(candidate.id, "place-order", html);
+  }
+});
+
+test("a standalone saved preference requires a boolean without implying reversibility or approval", () => {
+  const form = `<form method="post" action="/account/settings">
+    <input type="checkbox" name="alerts"><button type="submit">Update settings</button></form>`;
+  const [port] = toPanelDraft(infer(form)).ports;
+  assert.deepEqual(port.parameters.required, ["alerts"]);
+  assert.equal(port.confirmation, "user");
+  assert.equal(port.reversible, false);
+  for (const alerts of [true, false]) assert.deepEqual(validateParams(port, { alerts }), { alerts });
+  for (const input of [{}, { alerts: "false" }]) assert.throws(() => validateParams(port, input), { code: "hardwire_params_invalid" });
+  for (const html of [form.replace("post", "get"), form.replace("Update settings", "Subscribe"),
+    form.replace("checkbox", "text"), form.replace("settings", "register"),
+    form.replace("<input", '<input value="yes"'), form.replace("<button", '<input name="extra"><button'),
+    form.replace("<button", '<button formmethod="get"'), form.replace("alerts", "__proto__")]) {
+    assert.deepEqual(toPanelDraft(infer(html)).ports[0].parameters.required, [], html);
+  }
+});
+
+test("alternate submit destinations stay with their owning form and require review", () => {
+  const cart = '<form id="cart" method="post" action="/orders"><input name="sku" type="hidden"><input name="qty" type="number" required><button type="submit">Buy</button></form>';
+  const search = '<form id="find" action="/search"><input name="q"></form>';
+  const quote = '<button title="Order total > estimate" form="cart" formaction="/private-quote">Get a quote</button>';
+  const paymentPolicy = { origin: "https://shop.example.com", paymentPosts: ["/orders"] };
+  for (const html of [quote + cart + search, cart + search + quote,
+    cart + search.replace("</form>", quote + "</form>"),
+    cart.replace("</form>", '<input type="image" formaction="/private-quote"></form>') + search]) {
+    const report = infer(html);
+    const [order, lookup] = toPanelDraft(report, { paymentPolicy }).ports;
+    assert.equal(order.kind, "write");
+    assert.equal(order.confirmation, "owner");
+    assert.equal(order.endpoint, undefined);
+    assert.match(report.candidates[0].reviewNotes.join(" "), /submit control overrides/i);
+    assert.doesNotMatch(JSON.stringify(report), /private-quote/);
+    assert.equal(lookup.kind, "read");
+    assert.equal(lookup.endpoint, "/search");
+  }
+  for (const unused of [quote.replace('form="cart"', 'form="another"'),
+    quote.replace("<button", "<button disabled"), quote.replace("<button", '<button type="reset"'),
+    "<template>" + quote + "</template>"]) {
+    assert.equal(toPanelDraft(infer(cart + unused)).ports[0].kind, "payment");
+  }
+  const post = '<input form="find" type="submit" formmethod="POST">';
+  const alternate = '<button form="find" formaction="/other">Try another search</button>';
+  for (const controls of [post + alternate, alternate + post]) {
+    const [port] = toPanelDraft(infer(search + controls)).ports;
+    assert.equal(port.kind, "write");
+    assert.equal(port.confirmation, "owner");
+    assert.equal(port.endpoint, undefined);
+  }
+  const [lookup] = toPanelDraft(infer(search + alternate)).ports;
+  assert.equal(lookup.kind, "read");
+  assert.equal(lookup.endpoint, undefined);
+});

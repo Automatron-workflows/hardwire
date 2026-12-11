@@ -12,14 +12,14 @@
 <body class="review">
   <header><a href="./" aria-label="Hardwire home">hardwire</a><a class="try-link" href="./form.html">Review a form ↗</a></header>
   <main>
-    <h1>One invoice.<br><span>Two prices?</span></h1>
+    <h1><span id="subject">One invoice.</span><br><span id="question">Two prices?</span></h1>
     <p class="intro">Hardwire reads a saved form. No money moves.</p>
-    <section aria-label="Invoice simulation">
+    <section aria-label="Payment intent simulation">
       <div id="scene-result" role="status" aria-atomic="true">
         <div class="flow">
-          <div>Fixed amount<strong id="amount"></strong></div>
+          <div><span id="left">Fixed amount</span><strong id="amount"></strong></div>
           <div class="wire" aria-hidden="true"></div>
-          <div>Submit button<strong id="label"></strong></div>
+          <div><span id="right">Submit button</span><strong id="label"></strong></div>
         </div>
         <h2 id="verdict"></h2>
         <p id="explanation">Enable JavaScript to compare the prices.</p>
@@ -29,7 +29,7 @@
     </section>
     <details id="evidence" hidden>
       <summary>Inspect the evidence</summary>
-      <p>Check the invoice ID, amount units and allowed currency with the owner. HTML cannot verify what the server does.</p>
+      <p id="caution">Check the invoice ID, amount units and allowed currency with the owner. HTML cannot verify what the server does.</p>
       <div class="switch" role="group" aria-label="Choose evidence">
         <button aria-controls="markup" aria-pressed="true">Saved form</button>
         <button aria-controls="schema" aria-pressed="false">Draft contract</button>

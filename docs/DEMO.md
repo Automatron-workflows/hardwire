@@ -77,6 +77,19 @@ multiple selection. The same list now passes. Expand **Inspect the form and
 draft** and switch between **Input**, **HTML** and **Draft** to compare them. This checks the
 input type only. It cannot establish which topics the application allows.
 
+## Checkout review
+
+[Watch the checkout comparison](../.github/assets/shop-intent.mp4) or open
+[the local checkout](http://127.0.0.1:8787/playground/invoice.html?sample=shop)
+after starting the demo. From **Review a form**, expand **Developer resources**
+and choose **Review a checkout**.
+
+Change the button label from Review cart to Buy. The order destination,
+item and quantity stay the same. The new draft proposes one payment action
+and requires owner confirmation. The price remains unknown. Open **Inspect
+the evidence** to compare the saved form and draft contract. Replay restores
+the original label. Neither state submits a form.
+
 ## Optional invoice comparison
 
 [Open the local invoice simulation](http://127.0.0.1:8787/playground/invoice.html)
@@ -95,8 +108,11 @@ explain why an inferred tool description needs review before integration.
 
 ## Independent pilot
 
-Run the [offline build](#take-the-demo-offline) and give each participant
-only `output/Hardwire-developer-pilot.zip` once outreach is approved.
+For a review build, sign in to GitHub, open its successful **browser** workflow
+run and download **Hardwire-developer-pilot.zip** under **Artifacts**.
+Chrome checks the participant task from that ZIP before GitHub attaches it.
+The [offline build](#take-the-demo-offline) also creates the kit locally.
+Give each participant this ZIP once outreach is approved.
 The guided archive contains the answers. The pilot archive starts at the
 sample form and contains no walkthrough or video. It requires Node 22 or
 newer. Participants extract the folder, run `node start.mjs` and open the

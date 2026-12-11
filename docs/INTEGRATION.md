@@ -7,6 +7,115 @@ Hardwire's useful boundary is the application's real operations. Start with one
 read operation on a site you control. Do not tag every button or infer that an
 inferred draft is permission to call a third party.
 
+## Give an agent a catalogue read
+
+With Node 22 or newer, run `npm ci --ignore-scripts` in the review checkout.
+Then run `npm run demo:catalogue -- "lamp"`. The client asks the application
+server for matching products and prints
+`{"items":[{"id":"lamp-1","name":"Desk lamp"}]}`.
+
+### Start a project with your own data
+
+Download `Hardwire-catalogue-starter.zip` from the artifacts on a passing
+**test** workflow, or build it in this checkout with `npm run build:catalogue`.
+The local ZIP is written to `output/`. Extract it and open a terminal in the
+`Hardwire-catalogue` directory. The project includes its own Hardwire tarball
+and a lockfile. The published v0.9.0 release predates these examples.
+
+```sh
+npm ci --ignore-scripts
+npm run demo -- "Reading chair"
+```
+
+Replace `catalogue.json` with public records from your project. For example,
+save `[{"id":"book-7","name":"World Atlas"}]` and run `npm run demo -- "atlas"`.
+Expect `{"items":[{"id":"book-7","name":"World Atlas"}]}`. A search with no
+matches returns `{"items":[]}`. For machine readable stdout, use
+`npm run --silent demo -- "atlas"`.
+
+To keep your own column names and types, edit `catalogue.config.json`.
+Set `recordSchema` to the public object schema and `searchField` to the
+required string field used for matching. A book project can search by
+`title` and return a string SKU and boolean availability. MCP discovery
+advertises the same schema the app checks before returning rows. Restart
+the server after editing the config. [Copy the book example](../scripts/catalogue-starter.md#use-your-own-record-fields).
+
+### Connect an agent
+
+From the extracted project, run `npm run --silent mcp:config`. Copy the
+printed entry into a client that supports local stdio servers. It includes
+absolute paths so the configuration works from any working directory.
+
+```json
+{
+  "mcpServers": {
+    "catalogue": {
+      "command": "node",
+      "args": [
+        "/absolute/path/to/Hardwire-catalogue/catalogue-server.mjs",
+        "/absolute/path/to/Hardwire-catalogue/catalogue.json"
+      ]
+    }
+  }
+}
+```
+
+Ask the client to search the catalogue for an atlas. Your app chooses the
+file at launch. The tool accepts only a query. Each request reads the current
+UTF8 JSON array, up to 64 KiB, and checks every row against the contract
+before searching. The default schema declares two string fields, `id` and `name`.
+A malformed source or extra column produces an error without returning any
+rows. Use an atomic replacement when updating a file served by a running app.
+You can also query a file directly from the source checkout with
+`npm run demo:catalogue -- --data /path/to/public.json "atlas"`.
+
+### Read a live SQLite view
+
+Run `npm run demo:sqlite` with Node 24 in the checkout or the extracted starter.
+The MCP client searches a temporary bookstore database for an atlas and returns
+the published book. The view omits the draft book and the editorial notes.
+
+For your own application, define the `hardwire_catalogue` view with one public
+record per row as JSON text in `record_json`. Declare those fields in
+`catalogue.config.json`. From the extracted starter, run
+`node catalogue-client.mjs --sqlite "/path/to/books.sqlite" "atlas"`. Generate
+the agent connection with `npm run --silent mcp:config -- --sqlite "/path/to/books.sqlite"`.
+The server reads a fresh committed snapshot for each call and checks the entire
+public view before returning matches. The view must fit in a 64 KiB JSON array.
+[View definition and working example](../scripts/catalogue-starter.md#read-from-sqlite).
+
+If your agent already runs in the same Node application, you can import the
+starter's consumer directly. It returns the checked records and a trace bound
+to the reviewed contract.
+
+```js
+import { callReadTool } from './consumer.mjs';
+
+const { result, trace } = await callReadTool(
+  'search_catalogue',
+  { query: 'atlas' },
+  { sqliteFile: '/path/to/books.sqlite' },
+);
+```
+
+### Integrate an existing service
+
+Copy the included Hardwire tarball into your project's `vendor` directory.
+Keep it alongside the lockfile in version control. Declare the SDK directly
+if you use the example MCP server.
+
+```sh
+npm install --ignore-scripts --save-exact ./vendor/hardwire-0.9.0.tgz @modelcontextprotocol/server@2.4.0
+```
+
+Copy the application modules from the starter. For another database or API, adapt
+the registered handler in `consumer.mjs` to call the read your app owns,
+and check the caller's access before querying private records. The JSON
+example is for records visible to every connected caller. Review the origin,
+input schema and `expects` with the handler. `validateParams` checks the
+request and `validateResult` checks the data before any rows reach the client.
+The separate Hardwire inspection server exposes its five existing tools.
+
 ## Publisher setup
 
 1. Copy `examples/example-panel.json` and keep only your real operations.
@@ -21,12 +130,12 @@ For a React app, this can be a static asset in the app's public directory,
 e.g. `public/.well-known/hardwire.json` in builds that copy public assets to the
 site root. Confirm your host actually serves dot-prefixed paths and does not
 replace the response with an SPA HTML fallback. No component wrapper is needed.
-The library itself uses Node.js APIs and is not a browser bundle.
+Browser code can import the portable validators from `hardwire/browser`.
 
 The format has no transport contract yet. An endpoint does not specify HTTP
 method, headers, CSRF handling, body serialization or session requirements.
 `auth.loginPort` is a reference to a declared port, not a login implementation.
-`expects` describes a response shape but is not enforced by this release.
+`expects` describes the response shape checked by `validateResult` in the starter.
 
 ## Consumer setup
 

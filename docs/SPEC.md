@@ -71,7 +71,7 @@ see CHANGELOG.md for compatibility changes.
 | `reversible` | no | Boolean. Required to allow `write` with `confirmation: none`. |
 | `preconditions` | no | Array of `^[a-z][a-z0-9-]*$` labels. Advisory; the caller must check them. |
 | `parameters` | no | Object schema; absent means no arguments. |
-| `expects` | no | Supported schema describing the result shape; not enforced at runtime. |
+| `expects` | no | Supported result schema. A consumer can check handler data with `validateResult` before returning it. |
 | `endpoint` | no | Single-slash site-relative (`/…`) or absolute `https://`. No credentials, fragments, whitespace, control characters, backslashes or protocol-relative URLs. |
 
 Ports are sorted by `id` on normalization. Endpoint metadata does not specify
@@ -188,6 +188,8 @@ normalization, digest, tool naming, approval and argument rules.
 | `hardwire_confirmation_weakened` | Declared confirmation below the floor. |
 | `hardwire_schema_invalid` | Unsupported or inconsistent schema. |
 | `hardwire_params_invalid` | Arguments do not match the schema. |
+| `hardwire_result_undeclared` | The consumer requested result validation on a port without `expects`. |
+| `hardwire_result_invalid` | The result exceeds JSON limits, violates `expects`, or includes a declared write only value. |
 | `hardwire_trace_invalid` | Bad outcome status or timestamp. |
 | `hardwire_origin_private` | Private host without explicit permission. |
 | `hardwire_infer_failed` | Page could not be fetched, exceeded limits or produced nothing. |

@@ -11,7 +11,7 @@ prerequisite for trying the published toolkit.
 
 The settings fixture from [issue 14](https://github.com/Automatron-workflows/hardwire/issues/14)
 is implemented in [`examples/corpus/settings/`](../examples/corpus/settings/). It
-has a reviewed panel and a deterministic 40/100 score; the provenance note
+has a reviewed panel and a deterministic 60/100 score. The provenance note
 records which contract fields the checkbox cannot establish. The
 [sign-in fixture from issue 12](https://github.com/Automatron-workflows/hardwire/issues/12)
 is implemented in [`examples/corpus/signin/`](../examples/corpus/signin/) with a
@@ -67,11 +67,19 @@ scope. None of these packaging steps satisfies the evidence gates below.
 publish a panel?
 
 The review build measures **six synthetic fixtures**. Blog scores 100, invoice 80,
-legacy 80, settings 40, shop 45 and signin 80. The mean is **70.8/100** and
+legacy 80, settings 60, shop 70 and signin 80. The mean is **78.3/100** and
 **4/6** pass at 80 without a manual policy. The scorer, threshold, captures
 and reviewed answers are unchanged. Read structural error is **0% over two
-read ports**. Shop has one invented write. No extra payment or destructive
-ports were observed. The sample is too small to estimate false positives.
+read ports**. There are no extra actions and no unsafe differences on matched
+ports. The sample is too small to estimate false positives.
+
+Shop now proposes one payment requiring owner confirmation. It
+still lacks the reviewed order inputs and the sign in form is absent.
+Even three perfect matches out of four would score only 75. Settings now
+requires a boolean target but still needs evidence of reversibility and the
+confirmation rule. Do not waive consent based on page text. Collect a
+permitted companion capture from the same application and measure coverage
+separately before claiming a fifth pass.
 
 The invoice gained 20 points for payment intent. Its fields still differ.
 The [simulation](DEMO.md#optional-invoice-comparison) shows what happens when
@@ -102,9 +110,11 @@ read-back without UI navigation. Every action must have a known handler,
 authorization, explicit approval policy, idempotency behavior, a checked result
 and a trace bound to the reviewed panel. Inject failures and retry scenarios.
 
-The offline consumer proves one fixed read-handler mapping, result check and
-trace. It has no authentication or mutation support and does not satisfy this
-gate. The local HTTP demo proves discovery, inference and a read response.
+The [catalogue starter](INTEGRATION.md#give-an-agent-a-catalogue-read) connects
+an MCP client to one fixed public read handler. It checks the returned rows
+against the reviewed schema and records their digest in a trace. The partner
+trial still needs authentication, an approved write and read back. The local
+HTTP demo proves discovery, inference and a read response.
 It deliberately refuses POST. It does not satisfy the traversal gate.
 Before adding a generic executor, define method/serialization/credential rules
 and bind approval to exact arguments and panel revision. Prefer an explicit

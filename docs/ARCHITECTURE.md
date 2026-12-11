@@ -18,7 +18,7 @@ flowchart TD
 
 | Module | Responsibility | Allowed effects |
 | --- | --- | --- |
-| `panel-schema.mjs` | Normalize contracts, enforce confirmation floors, validate arguments, summarize declarations | None |
+| `panel-schema.mjs` | Normalize contracts, enforce confirmation floors, validate arguments and declared results, summarize declarations | None |
 | `infer-html.mjs` | Extract candidate actions from static HTML and create reviewable drafts | None |
 | `mcp.mjs`, `score.mjs`, `canonical.mjs` | Compile descriptions, compare contracts and encode bounded JSON | None |
 | `browser.mjs` | Export portable functions and async panel hashing through Web Crypto | Platform hashing only |
@@ -33,6 +33,7 @@ flowchart TD
 | `examples/experiment.mjs` | Exercise all three handlers and assert rejection, result and duplicate behavior | Local fixtures and stdout |
 | `examples/form.mjs` | Infer a saved form, check positive and negative samples, compile a description | Bounded local file read and stdout; no endpoint calls |
 | `examples/calendar.mjs` | Plan and apply an approved batch with conflict checks and undo | In memory calendar example |
+| `examples/consumer.mjs`, `catalogue-sqlite.mjs` | Check an application owned public catalogue against its reviewed schema | Bounded JSON file or SQLite view reads and result hashing |
 | `playground/app.mjs` | Render a silent SVG film with pause, replay and visibility controls | Local DOM only |
 
 The Node entry points remain compatible. `hardwire/browser` has no Node imports,
@@ -140,6 +141,6 @@ caller mutations. Calendar tests retain conflict planning, atomic writes and und
 This is a complete foundation for describing and experimenting with actions. A
 general execution system remains outside the implementation: it would need
 application owned handlers, authentication, authorization, real approval checks,
-result validation and retry policies. An inferred effect is a guess. A matching
+application specific result checks and retry policies. An inferred effect is a guess. A matching
 digest establishes consistency, not authenticity or execution. See
 [the roadmap](ROADMAP.md) for the evidence required before expanding that scope.
