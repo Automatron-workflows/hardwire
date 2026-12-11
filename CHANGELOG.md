@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* The catalogue starter reads its public record schema and searchable field from `catalogue.config.json`. Run `npm run --silent mcp:config` in the starter for the local client entry. The default example is revision `demo/2` and describes its search field in the contract. Retain the original panel when checking older traces.
+
 * The catalogue starter reads a configured public JSON file and accepts your own search terms. The test workflow attaches the installable project with its lockfile and checked Hardwire package.
 
 * Added `validateResult` for Node and browsers. The catalogue starter exposes one application owned read over MCP and checks handler data before returning it. Run `npm run demo:catalogue` to try it.

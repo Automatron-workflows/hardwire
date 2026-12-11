@@ -18,15 +18,49 @@ Run `npm run demo -- "atlas"`. The search matches part of the name regardless
 of case. Each request reads the file again. If another process updates it,
 write a complete replacement and rename it into place.
 
-The file must be a UTF8 JSON array of at most 64 KiB. Each row has exactly
-two string fields, `id` and `name`. Empty arrays are valid. A missing file,
-malformed row or extra column makes the search fail before any data is
-returned. Only put records visible to every connected caller in this file.
+## Use your own record fields
 
-For an MCP client with local stdio support, configure the command `node` with
-two arguments, the absolute path to `catalogue-server.mjs` and the absolute
-path to `catalogue.json`. Ask the client to search the catalogue for an atlas.
-The tool accepts a search string. Your server selects the data file.
+Edit `catalogue.config.json` to describe the fields your application makes
+public and the field the agent can search. For example, a book inventory
+can publish its SKU, title and availability with this configuration.
+
+```json
+{
+  "origin": "https://books.example.com",
+  "revision": "books/1",
+  "summary": "Find public books by title.",
+  "searchField": "title",
+  "recordSchema": {
+    "type": "object",
+    "properties": {
+      "sku": { "type": "string" },
+      "title": { "type": "string" },
+      "available": { "type": "boolean" }
+    },
+    "required": ["sku", "title", "available"]
+  }
+}
+```
+
+Save `[{"sku":"book-7","title":"World Atlas","available":true}]` in
+`catalogue.json` and run `npm run demo -- "atlas"`. The agent receives all
+three typed fields. `searchField` names a required top level string.
+Nested objects must declare their fields, and arrays must declare their
+item type. Use readable fields from the supported Hardwire schema subset.
+Restart a connected server and refresh its tool list after changing the
+configuration. Each CLI demo starts a fresh server.
+
+The data file must be a UTF8 JSON array of at most 64 KiB. Empty arrays are
+valid. A missing file, malformed row or undeclared column makes the search
+fail before any data is returned. Only publish records visible to every
+connected caller.
+
+## Connect your agent
+
+Run `npm run --silent mcp:config` from the extracted project to print a
+local stdio entry with the absolute Node, server and data paths. Use it
+in your MCP client's configuration, then ask it to search the catalogue
+for an atlas. Run the command again if you move the project.
 
 The folder includes the reviewed Hardwire tarball and a dependency lockfile.
 Keep both when copying it into another project. Installation downloads the

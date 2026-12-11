@@ -37,6 +37,7 @@
   "files": [
     "src",
     "scripts/client-config.mjs",
+    "scripts/catalogue-starter.md",
     "scripts/check-catalogue.mjs",
     "examples",
     "docs",

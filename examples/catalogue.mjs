@@ -4,8 +4,8 @@ export const catalogue = Object.freeze([
   Object.freeze({ id: 'chair-1', name: 'Reading chair' }),
 ]);
 
-export function searchCatalogue({ query }, rows = catalogue) {
+export function searchCatalogue({ query }, rows = catalogue, searchField = 'name') {
   const term = query.toLowerCase();
-  return rows.filter(item => item.name.toLowerCase().includes(term))
+  return rows.filter(item => item[searchField].toLowerCase().includes(term))
     .map(item => ({ ...item }));
 }

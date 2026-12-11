@@ -9,16 +9,44 @@ import {
   panelDigest, validateParams, validateResult, verifyTrace,
 } from 'hardwire';
 
-export const cataloguePanel = {
-  panel: 'hardwire.panel/1', origin: 'https://catalogue.example.com', revision: 'demo/1',
-  ports: [{
-    id: 'search-catalogue', kind: 'read', summary: 'Search the demo catalogue.',
-    parameters: { properties: { query: { type: 'string' } }, required: ['query'] },
-    expects: { type: 'array', items: { type: 'object', properties: {
-      id: { type: 'string' }, name: { type: 'string' },
-    }, required: ['id', 'name'] } },
-  }],
-};
+// A public file must enumerate every field it can return, including nested fields.
+function publicSchema(schema) {
+  if (schema.type === 'object') return !schema.additionalProperties && Object.values(schema.properties).every(publicSchema);
+  if (schema.type === 'array') return Boolean(schema.items) && publicSchema(schema.items);
+  return !schema.writeOnly;
+}
+
+export function createCataloguePanel(config) {
+  const keys = ['origin', 'revision', 'summary', 'searchField', 'recordSchema'];
+  if (!config || typeof config !== 'object' || Array.isArray(config) || Object.keys(config).some(key => !keys.includes(key))) {
+    throw new Error('Unrecognized catalogue configuration.');
+  }
+  const { origin, revision, summary, searchField, recordSchema } = config;
+  if (typeof searchField !== 'string' || !searchField) throw new Error('Configure a searchField.');
+  const panel = normalizePanel({
+    panel: 'hardwire.panel/1', origin, revision,
+    ports: [{
+      id: 'search-catalogue', kind: 'read', summary,
+      parameters: { properties: { query: { type: 'string', description: `Case insensitive substring of ${searchField}.` } }, required: ['query'] },
+      expects: { type: 'array', items: recordSchema },
+    }],
+  });
+  const record = panel.ports[0].expects.items;
+  if (record?.type !== 'object' || !publicSchema(record)) {
+    throw new Error('Declare a closed public record schema with typed array items and readable fields.');
+  }
+  if (!record.required.includes(searchField) || record.properties[searchField].type !== 'string') {
+    throw new Error('searchField must name a required string in recordSchema.');
+  }
+  return panel;
+}
+
+// Load the project contract once. Only the data file changes during a connection.
+const config = await readJsonFile(new URL('./catalogue.config.json', import.meta.url)).catch(() => {
+  throw new Error('Supply catalogue.config.json as a UTF8 JSON file of at most 64 KiB.');
+});
+export const cataloguePanel = createCataloguePanel(config);
+const searchField = config.searchField;
 const reviewedDigest = panelDigest(cataloguePanel);
 
 // Replace this application function with an existing, authorized read service.
@@ -26,7 +54,7 @@ const reviewedDigest = panelDigest(cataloguePanel);
 const handlers = new Map([['search-catalogue', searchCatalogue]]);
 
 // The application selects this path at startup. Bound the read even if the file grows.
-async function readCatalogueFile(path) {
+async function readJsonFile(path) {
   const limit = 64 * 1024;
   const file = await open(path, 'r');
   try {
@@ -56,8 +84,8 @@ export async function callReadTool(name, args, { panel: input = cataloguePanel, 
   const handler = handlers.get(port.id);
   if (!handler) throw new Error('handler_not_registered');
   const params = validateParams(port, args);
-  const rows = catalogueFile === undefined ? undefined : validateResult(port, await readCatalogueFile(catalogueFile));
-  const result = validateResult(port, await handler(params, rows));
+  const rows = catalogueFile === undefined ? undefined : validateResult(port, await readJsonFile(catalogueFile));
+  const result = validateResult(port, await handler(params, rows, searchField));
   const resultDigest = `sha256:${createHash('sha256').update(canonicalJson(result)).digest('hex')}`;
   const trace = buildTrace({ panel, port, params, actor: 'demo-consumer',
     outcome: { status: 'succeeded', resultDigest } });

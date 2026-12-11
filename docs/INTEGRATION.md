@@ -33,9 +33,18 @@ Expect `{"items":[{"id":"book-7","name":"World Atlas"}]}`. A search with no
 matches returns `{"items":[]}`. For machine readable stdout, use
 `npm run --silent demo -- "atlas"`.
 
+To keep your own column names and types, edit `catalogue.config.json`.
+Set `recordSchema` to the public object schema and `searchField` to the
+required string field used for matching. A book project can search by
+`title` and return a string SKU and boolean availability. MCP discovery
+advertises the same schema the app checks before returning rows. Restart
+the server after editing the config. [Copy the book example](../scripts/catalogue-starter.md#use-your-own-record-fields).
+
 ### Connect an agent
 
-Use absolute paths so the same configuration works from any working directory.
+From the extracted project, run `npm run --silent mcp:config`. Copy the
+printed entry into a client that supports local stdio servers. It includes
+absolute paths so the configuration works from any working directory.
 
 ```json
 {
@@ -54,7 +63,7 @@ Use absolute paths so the same configuration works from any working directory.
 Ask the client to search the catalogue for an atlas. Your app chooses the
 file at launch. The tool accepts only a query. Each request reads the current
 UTF8 JSON array, up to 64 KiB, and checks every row against the contract
-before searching. Each row has exactly two string fields, `id` and `name`.
+before searching. The default schema declares two string fields, `id` and `name`.
 A malformed source or extra column produces an error without returning any
 rows. Use an atomic replacement when updating a file served by a running app.
 You can also query a file directly from the source checkout with

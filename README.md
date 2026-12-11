@@ -103,8 +103,10 @@ configuration to connect without cloning the repository.
 
 To let an agent read your own data, build the standalone catalogue project with
 `npm run build:catalogue` in this review checkout. Extract the ZIP, install its
-locked dependencies, then edit `catalogue.json` and run `npm run demo -- "atlas"`.
-The same read is available to an MCP client. [Use the catalogue starter](docs/INTEGRATION.md#give-an-agent-a-catalogue-read).
+locked dependencies and describe your public fields in `catalogue.config.json`.
+Put your records in `catalogue.json` and run `npm run demo -- "atlas"`. The
+starter prints a client entry with `npm run --silent mcp:config`.
+[Use the catalogue starter](docs/INTEGRATION.md#give-an-agent-a-catalogue-read).
 
 ### Catch a policy change in CI
 

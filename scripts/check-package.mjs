@@ -46,7 +46,7 @@ try {
   const version = runNpm(['exec', '--offline', '--', 'hardwire', '--version'], consumer);
   assert.equal(version.trim(), metadata.version);
   // Copy the application starter into the consuming project so its imports must use the installed API.
-  for (const file of ['consumer.mjs', 'catalogue.mjs', 'catalogue-server.mjs']) {
+  for (const file of ['catalogue.config.json', 'consumer.mjs', 'catalogue.mjs', 'catalogue-server.mjs']) {
     await cp(join(installed, 'examples', file), join(consumer, file));
   }
   execFileSync(process.execPath, [join(consumer, 'consumer.mjs')], { cwd: consumer, stdio: 'pipe', timeout: 10000 });

@@ -17,7 +17,11 @@ try {
   const [{ filename }] = JSON.parse(npm(['pack', '--json', '--ignore-scripts', '--pack-destination', temp], root));
   const manifest = {
     name: 'hardwire-catalogue-starter', version: '1.0.0', private: true, type: 'module', engines: metadata.engines,
-    scripts: { demo: 'node catalogue-client.mjs --data catalogue.json', start: 'node catalogue-server.mjs catalogue.json' },
+    scripts: {
+      demo: 'node catalogue-client.mjs --data catalogue.json',
+      start: 'node catalogue-server.mjs catalogue.json',
+      'mcp:config': 'node node_modules/hardwire/scripts/client-config.mjs --catalogue .',
+    },
     dependencies: { hardwire: 'file:' + filename, '@modelcontextprotocol/server': metadata.dependencies['@modelcontextprotocol/server'] },
     devDependencies: { '@modelcontextprotocol/client': metadata.devDependencies['@modelcontextprotocol/client'] },
   };
@@ -32,7 +36,7 @@ try {
     'LICENSE': await readFile(join(root, 'LICENSE')),
     'README.md': await readFile(join(root, 'scripts/catalogue-starter.md')),
   };
-  for (const name of ['catalogue.mjs', 'consumer.mjs', 'catalogue-server.mjs', 'catalogue-client.mjs']) {
+  for (const name of ['catalogue.config.json', 'catalogue.mjs', 'consumer.mjs', 'catalogue-server.mjs', 'catalogue-client.mjs']) {
     files[name] = await readFile(join(root, 'examples', name));
   }
   const archive = Object.fromEntries(Object.entries(files).map(([name, bytes]) => ['Hardwire-catalogue/' + name, bytes]));
