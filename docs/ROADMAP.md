@@ -110,9 +110,11 @@ read-back without UI navigation. Every action must have a known handler,
 authorization, explicit approval policy, idempotency behavior, a checked result
 and a trace bound to the reviewed panel. Inject failures and retry scenarios.
 
-The offline consumer proves one fixed read-handler mapping, result check and
-trace. It has no authentication or mutation support and does not satisfy this
-gate. The local HTTP demo proves discovery, inference and a read response.
+The [catalogue starter](INTEGRATION.md#give-an-agent-a-catalogue-read) connects
+an MCP client to one fixed public read handler. It checks the returned rows
+against the reviewed schema and records their digest in a trace. The partner
+trial still needs authentication, an approved write and read back. The local
+HTTP demo proves discovery, inference and a read response.
 It deliberately refuses POST. It does not satisfy the traversal gate.
 Before adding a generic executor, define method/serialization/credential rules
 and bind approval to exact arguments and panel revision. Prefer an explicit

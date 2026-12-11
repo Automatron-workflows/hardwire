@@ -133,9 +133,9 @@ confirmation requirement in the application.
 
 ## Out of scope
 
-Authentication, authorization, approval binding, execution, retries, idempotency,
-rate limits, response validation, credential storage and signing are not
-implemented. `expects`, endpoint and auth metadata do not implement those features.
+The catalogue starter checks a handler's result against `expects` before
+returning it. Each application owns authentication, authorization, approval
+binding, execution, retries, idempotency, rate limits, credentials and signing.
 See the [roadmap](ROADMAP.md) before adding a consumer.
 
 ## Reporting

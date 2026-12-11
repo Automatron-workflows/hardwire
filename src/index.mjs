@@ -12,6 +12,7 @@ export {
   PANEL_VERSION,
   panelDigest,
   validateParams,
+  validateResult,
 } from "./panel.mjs";
 
 export { compilePanel, findPort, toolName, toolsListResponse } from "./mcp.mjs";

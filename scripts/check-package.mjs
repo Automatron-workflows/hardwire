@@ -45,7 +45,19 @@ try {
   assert.match(await readFile(join(installed, 'LICENSE'), 'utf8'), /Permission is hereby granted, free of charge/);
   const version = runNpm(['exec', '--offline', '--', 'hardwire', '--version'], consumer);
   assert.equal(version.trim(), metadata.version);
-  execFileSync(process.execPath, [join(installed, 'examples/consumer.mjs')], { cwd: consumer, stdio: 'pipe', timeout: 10000 });
+  // Copy the application starter into the consuming project so its imports must use the installed API.
+  for (const file of ['consumer.mjs', 'catalogue.mjs', 'catalogue-server.mjs']) {
+    await cp(join(installed, 'examples', file), join(consumer, file));
+  }
+  execFileSync(process.execPath, [join(consumer, 'consumer.mjs')], { cwd: consumer, stdio: 'pipe', timeout: 10000 });
+  const checkCatalogue = (...args) => execFileSync(process.execPath,
+    [join(root, 'scripts/check-catalogue.mjs'), join(consumer, 'catalogue-server.mjs'), ...args],
+    { cwd: consumer, stdio: 'pipe', timeout: 30000 });
+  checkCatalogue();
+  // A service adding a private column must not put that column on the agent's wire.
+  await writeFile(join(consumer, 'catalogue.mjs'),
+    "export const searchCatalogue = () => [{ id: 'lamp-1', name: 'Desk lamp', privateNote: 'fixture only' }];");
+  checkCatalogue('--expect-invalid-result');
   // Exercise the starter as application code importing the installed package.
   const starter = join(consumer, 'contracts');
   await cp(join(root, 'examples/ci'), starter, { recursive: true });
@@ -73,7 +85,7 @@ try {
   assert.equal(runNpm(['exec', '--offline', '--', 'hardwire-mcp', '--version'], consumer).trim(), metadata.version);
   execFileSync(process.execPath, [join(root, 'scripts/check-mcp.mjs'), join(installed, 'src/mcp-server.mjs')],
     { cwd: consumer, stdio: 'pipe', timeout: 40000 });
-  console.log(`Package smoke check passed: ${metadata.name}@${metadata.version}; installed ESM, CLI, consumer, three action experiment and MCP server.`);
+  console.log(`Package smoke check passed: ${metadata.name}@${metadata.version}, installed ESM, CLI, catalogue data and rejection over MCP, three action experiment and inspection server.`);
 } finally {
   await rm(temp, { recursive: true, force: true });
 }

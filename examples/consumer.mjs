@@ -5,8 +5,8 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import {
   buildTrace, canonicalJson, compilePanel, findPort, normalizePanel,
-  panelDigest, validateParams, verifyTrace,
-} from '../src/index.mjs';
+  panelDigest, validateParams, validateResult, verifyTrace,
+} from 'hardwire';
 
 export const cataloguePanel = {
   panel: 'hardwire.panel/1', origin: 'https://catalogue.example.com', revision: 'demo/1',
@@ -36,12 +36,7 @@ export async function callReadTool(name, args, { panel: input = cataloguePanel }
   const handler = handlers.get(port.id);
   if (!handler) throw new Error('handler_not_registered');
   const params = validateParams(port, args);
-  const result = await handler(params);
-  // Application-specific result check. `expects` alone does not check results.
-  if (!Array.isArray(result) || result.some(item =>
-    typeof item.id !== 'string' || typeof item.name !== 'string' || Object.keys(item).length !== 2)) {
-    throw new Error('catalogue_result_invalid');
-  }
+  const result = validateResult(port, await handler(params));
   const resultDigest = `sha256:${createHash('sha256').update(canonicalJson(result)).digest('hex')}`;
   const trace = buildTrace({ panel, port, params, actor: 'demo-consumer',
     outcome: { status: 'succeeded', resultDigest } });

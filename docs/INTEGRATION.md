@@ -7,6 +7,61 @@ Hardwire's useful boundary is the application's real operations. Start with one
 read operation on a site you control. Do not tag every button or infer that an
 inferred draft is permission to call a third party.
 
+## Give an agent a catalogue read
+
+With Node 22 or newer, run `npm ci --ignore-scripts` and `npm run demo:catalogue`
+in this review checkout. An MCP client starts the catalogue server, discovers
+`search_catalogue` and calls it with `{"query":"lamp"}`. The app returns
+`{"items":[{"id":"lamp-1","name":"Desk lamp"}]}`. A search with no matches
+returns an empty list. An extra request field produces a tool error.
+
+### Use it in another project
+
+The starter and `validateResult` are available in this review build. From this
+checkout, run `npm pack --ignore-scripts`. In your project's directory, install
+that file and the SDK used by the application server. Substitute the absolute
+path to the file that `npm pack` produced.
+
+```sh
+npm install --ignore-scripts --save-exact /path/to/hardwire-0.9.0.tgz @modelcontextprotocol/server@2.4.0
+node node_modules/hardwire/examples/consumer.mjs
+```
+
+For a shared project, install Hardwire from GitHub using the full commit SHA
+you reviewed and commit your lockfile. The published v0.9.0 tag predates this
+starter. Copy `catalogue-server.mjs`, `consumer.mjs` and `catalogue.mjs` from
+`node_modules/hardwire/examples/` into the same directory in your application.
+For a client that accepts local stdio servers, use the absolute path to the
+copied entry point in its configuration.
+
+```json
+{
+  "mcpServers": {
+    "catalogue": {
+      "command": "node",
+      "args": ["/absolute/path/to/your/project/catalogue-server.mjs"]
+    }
+  }
+}
+```
+
+Ask the client to search the catalogue for a lamp. To repeat the protocol demo
+against the copied files from your project root, run these commands.
+
+```sh
+npm install --ignore-scripts --save-dev --save-exact @modelcontextprotocol/client@2.4.0
+node node_modules/hardwire/scripts/check-catalogue.mjs ./catalogue-server.mjs
+```
+
+Replace `searchCatalogue` in `catalogue.mjs` with one read your app owns. The
+sample data is public. For private data, check the caller's access inside your
+application before reading records. Select only agent visible fields. Review
+the origin, input schema and `expects` in `consumer.mjs` with the handler.
+`validateParams` checks the request and `validateResult` checks the returned
+rows before a result digest is recorded or any rows reach the client. An extra
+column in a row rejects the entire result. The demo exposes one fixed read
+operation. The separate Hardwire inspection server exposes its five existing tools.
+
 ## Publisher setup
 
 1. Copy `examples/example-panel.json` and keep only your real operations.
@@ -21,12 +76,12 @@ For a React app, this can be a static asset in the app's public directory,
 e.g. `public/.well-known/hardwire.json` in builds that copy public assets to the
 site root. Confirm your host actually serves dot-prefixed paths and does not
 replace the response with an SPA HTML fallback. No component wrapper is needed.
-The library itself uses Node.js APIs and is not a browser bundle.
+Browser code can import the portable validators from `hardwire/browser`.
 
 The format has no transport contract yet. An endpoint does not specify HTTP
 method, headers, CSRF handling, body serialization or session requirements.
 `auth.loginPort` is a reference to a declared port, not a login implementation.
-`expects` describes a response shape but is not enforced by this release.
+`expects` describes the response shape checked by `validateResult` in the starter.
 
 ## Consumer setup
 
