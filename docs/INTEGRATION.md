@@ -9,58 +9,74 @@ inferred draft is permission to call a third party.
 
 ## Give an agent a catalogue read
 
-With Node 22 or newer, run `npm ci --ignore-scripts` and `npm run demo:catalogue`
-in this review checkout. An MCP client starts the catalogue server, discovers
-`search_catalogue` and calls it with `{"query":"lamp"}`. The app returns
-`{"items":[{"id":"lamp-1","name":"Desk lamp"}]}`. A search with no matches
-returns an empty list. An extra request field produces a tool error.
+With Node 22 or newer, run `npm ci --ignore-scripts` in the review checkout.
+Then run `npm run demo:catalogue -- "lamp"`. The client asks the application
+server for matching products and prints
+`{"items":[{"id":"lamp-1","name":"Desk lamp"}]}`.
 
-### Use it in another project
+### Start a project with your own data
 
-The starter and `validateResult` are available in this review build. From this
-checkout, run `npm pack --ignore-scripts`. In your project's directory, install
-that file and the SDK used by the application server. Substitute the absolute
-path to the file that `npm pack` produced.
+Download `Hardwire-catalogue-starter.zip` from the artifacts on a passing
+**test** workflow, or build it in this checkout with `npm run build:catalogue`.
+The local ZIP is written to `output/`. Extract it and open a terminal in the
+`Hardwire-catalogue` directory. The project includes its own Hardwire tarball
+and a lockfile. The published v0.9.0 release predates these examples.
 
 ```sh
-npm install --ignore-scripts --save-exact /path/to/hardwire-0.9.0.tgz @modelcontextprotocol/server@2.4.0
-node node_modules/hardwire/examples/consumer.mjs
+npm ci --ignore-scripts
+npm run demo -- "Reading chair"
 ```
 
-For a shared project, install Hardwire from GitHub using the full commit SHA
-you reviewed and commit your lockfile. The published v0.9.0 tag predates this
-starter. Copy `catalogue-server.mjs`, `consumer.mjs` and `catalogue.mjs` from
-`node_modules/hardwire/examples/` into the same directory in your application.
-For a client that accepts local stdio servers, use the absolute path to the
-copied entry point in its configuration.
+Replace `catalogue.json` with public records from your project. For example,
+save `[{"id":"book-7","name":"World Atlas"}]` and run `npm run demo -- "atlas"`.
+Expect `{"items":[{"id":"book-7","name":"World Atlas"}]}`. A search with no
+matches returns `{"items":[]}`. For machine readable stdout, use
+`npm run --silent demo -- "atlas"`.
+
+### Connect an agent
+
+Use absolute paths so the same configuration works from any working directory.
 
 ```json
 {
   "mcpServers": {
     "catalogue": {
       "command": "node",
-      "args": ["/absolute/path/to/your/project/catalogue-server.mjs"]
+      "args": [
+        "/absolute/path/to/Hardwire-catalogue/catalogue-server.mjs",
+        "/absolute/path/to/Hardwire-catalogue/catalogue.json"
+      ]
     }
   }
 }
 ```
 
-Ask the client to search the catalogue for a lamp. To repeat the protocol demo
-against the copied files from your project root, run these commands.
+Ask the client to search the catalogue for an atlas. Your app chooses the
+file at launch. The tool accepts only a query. Each request reads the current
+UTF8 JSON array, up to 64 KiB, and checks every row against the contract
+before searching. Each row has exactly two string fields, `id` and `name`.
+A malformed source or extra column produces an error without returning any
+rows. Use an atomic replacement when updating a file served by a running app.
+You can also query a file directly from the source checkout with
+`npm run demo:catalogue -- --data /path/to/public.json "atlas"`.
+
+### Integrate an existing service
+
+Copy the included Hardwire tarball into your project's `vendor` directory.
+Keep it alongside the lockfile in version control. Declare the SDK directly
+if you use the example MCP server.
 
 ```sh
-npm install --ignore-scripts --save-dev --save-exact @modelcontextprotocol/client@2.4.0
-node node_modules/hardwire/scripts/check-catalogue.mjs ./catalogue-server.mjs
+npm install --ignore-scripts --save-exact ./vendor/hardwire-0.9.0.tgz @modelcontextprotocol/server@2.4.0
 ```
 
-Replace `searchCatalogue` in `catalogue.mjs` with one read your app owns. The
-sample data is public. For private data, check the caller's access inside your
-application before reading records. Select only agent visible fields. Review
-the origin, input schema and `expects` in `consumer.mjs` with the handler.
-`validateParams` checks the request and `validateResult` checks the returned
-rows before a result digest is recorded or any rows reach the client. An extra
-column in a row rejects the entire result. The demo exposes one fixed read
-operation. The separate Hardwire inspection server exposes its five existing tools.
+Copy the application modules from the starter. For a database or API, adapt
+the registered handler in `consumer.mjs` to call the read your app owns,
+and check the caller's access before querying private records. The JSON
+example is for records visible to every connected caller. Review the origin,
+input schema and `expects` with the handler. `validateParams` checks the
+request and `validateResult` checks the data before any rows reach the client.
+The separate Hardwire inspection server exposes its five existing tools.
 
 ## Publisher setup
 

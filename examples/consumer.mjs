@@ -1,5 +1,6 @@
 // Application-owned consumer example. No arbitrary URL execution or credentials.
 import { createHash } from 'node:crypto';
+import { open } from 'node:fs/promises';
 import { searchCatalogue } from './catalogue.mjs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -24,7 +25,26 @@ const reviewedDigest = panelDigest(cataloguePanel);
 // The model chooses arguments, never source code, URLs, headers or credentials.
 const handlers = new Map([['search-catalogue', searchCatalogue]]);
 
-export async function callReadTool(name, args, { panel: input = cataloguePanel } = {}) {
+// The application selects this path at startup. Bound the read even if the file grows.
+async function readCatalogueFile(path) {
+  const limit = 64 * 1024;
+  const file = await open(path, 'r');
+  try {
+    const info = await file.stat();
+    if (!info.isFile() || info.size > limit) throw new Error('catalogue_unavailable');
+    const chunks = [];
+    for await (const chunk of file.createReadStream({ start: 0, end: limit, autoClose: false })) {
+      chunks.push(chunk);
+    }
+    const bytes = Buffer.concat(chunks);
+    if (bytes.length > limit) throw new Error('catalogue_unavailable');
+    return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+  } finally {
+    await file.close();
+  }
+}
+
+export async function callReadTool(name, args, { panel: input = cataloguePanel, catalogueFile } = {}) {
   const panel = normalizePanel(input);
   if (panelDigest(panel) !== reviewedDigest) throw new Error('panel_revision_not_reviewed');
   const resolved = findPort(panel, name);
@@ -36,7 +56,8 @@ export async function callReadTool(name, args, { panel: input = cataloguePanel }
   const handler = handlers.get(port.id);
   if (!handler) throw new Error('handler_not_registered');
   const params = validateParams(port, args);
-  const result = validateResult(port, await handler(params));
+  const rows = catalogueFile === undefined ? undefined : validateResult(port, await readCatalogueFile(catalogueFile));
+  const result = validateResult(port, await handler(params, rows));
   const resultDigest = `sha256:${createHash('sha256').update(canonicalJson(result)).digest('hex')}`;
   const trace = buildTrace({ panel, port, params, actor: 'demo-consumer',
     outcome: { status: 'succeeded', resultDigest } });

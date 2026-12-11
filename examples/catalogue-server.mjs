@@ -4,6 +4,8 @@ import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import { findPort, HardwireError } from 'hardwire';
 import { callReadTool, cataloguePanel } from './consumer.mjs';
 
+const [catalogueFile, ...extra] = process.argv.slice(2);
+if (extra.length) throw new Error('Usage: node catalogue-server.mjs [public-catalogue.json]');
 const { tool, port } = findPort(cataloguePanel, 'search_catalogue');
 const outputSchema = {
   type: 'object', properties: { items: port.expects }, required: ['items'], additionalProperties: false,
@@ -18,7 +20,7 @@ const handle = serveStdio(() => {
     outputSchema: fromJsonSchema(outputSchema),
   }, async args => {
     try {
-      const { result } = await callReadTool(tool.name, args);
+      const { result } = await callReadTool(tool.name, args, { catalogueFile });
       const data = { items: result };
       return { structuredContent: data, content: [{ type: 'text', text: JSON.stringify(data) }] };
     } catch (error) {

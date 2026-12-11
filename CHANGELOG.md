@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* The catalogue starter reads a configured public JSON file and accepts your own search terms. The test workflow attaches the installable project with its lockfile and checked Hardwire package.
+
 * Added `validateResult` for Node and browsers. The catalogue starter exposes one application owned read over MCP and checks handler data before returning it. Run `npm run demo:catalogue` to try it.
 
 * Flag alternate form submissions, including controls linked from elsewhere on the page. A possible write with an overridden destination or method requires owner review.

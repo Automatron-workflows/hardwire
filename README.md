@@ -101,11 +101,10 @@ npm install --ignore-scripts github:Automatron-workflows/hardwire#v0.9.0
 [Use the library on one known action](docs/ADOPT.md), or use the guide’s MCP
 configuration to connect without cloning the repository.
 
-To give an agent access to data from your application, this review build includes
-a public catalogue starter. Run `npm run demo:catalogue` in the checkout to see an
-MCP client search for a lamp and receive a checked list of products. The server,
-reviewed contract and data function can be copied into another Node project.
-[Use the catalogue starter](docs/INTEGRATION.md#give-an-agent-a-catalogue-read).
+To let an agent read your own data, build the standalone catalogue project with
+`npm run build:catalogue` in this review checkout. Extract the ZIP, install its
+locked dependencies, then edit `catalogue.json` and run `npm run demo -- "atlas"`.
+The same read is available to an MCP client. [Use the catalogue starter](docs/INTEGRATION.md#give-an-agent-a-catalogue-read).
 
 ### Catch a policy change in CI
 
