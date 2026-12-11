@@ -33,6 +33,7 @@ flowchart TD
 | `examples/experiment.mjs` | Exercise all three handlers and assert rejection, result and duplicate behavior | Local fixtures and stdout |
 | `examples/form.mjs` | Infer a saved form, check positive and negative samples, compile a description | Bounded local file read and stdout; no endpoint calls |
 | `examples/calendar.mjs` | Plan and apply an approved batch with conflict checks and undo | In memory calendar example |
+| `examples/consumer.mjs`, `catalogue-sqlite.mjs` | Check an application owned public catalogue against its reviewed schema | Bounded JSON file or SQLite view reads and result hashing |
 | `playground/app.mjs` | Render a silent SVG film with pause, replay and visibility controls | Local DOM only |
 
 The Node entry points remain compatible. `hardwire/browser` has no Node imports,

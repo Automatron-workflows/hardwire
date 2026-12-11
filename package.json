@@ -64,6 +64,7 @@
     "walkthrough": "node examples/walkthrough.mjs",
     "consumer": "node examples/consumer.mjs",
     "demo:catalogue": "node examples/catalogue-client.mjs",
+    "demo:sqlite": "node examples/catalogue-sqlite-demo.mjs",
     "experiment": "node examples/experiment.mjs",
     "mcp": "node src/mcp-server.mjs",
     "mcp:config": "node scripts/client-config.mjs",

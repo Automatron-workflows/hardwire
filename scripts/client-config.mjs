@@ -6,11 +6,15 @@ const args = process.argv.slice(2);
 let name = 'hardwire';
 let serverArgs = [fileURLToPath(new URL('../src/mcp-server.mjs', import.meta.url))];
 if (args.length) {
-  if (args.length !== 2 || args[0] !== '--catalogue') {
-    console.error('Usage: node client-config.mjs [--catalogue project-directory]');
+  const [mode, project, source, database] = args;
+  const sqlite = args.length === 4 && source === '--sqlite' && Boolean(database);
+  if (mode !== '--catalogue' || !project || (args.length !== 2 && !sqlite)) {
+    console.error('Usage: node client-config.mjs [--catalogue project-directory [--sqlite database]]');
     process.exit(2);
   }
   name = 'catalogue';
-  serverArgs = ['catalogue-server.mjs', 'catalogue.json'].map(file => resolve(args[1], file));
+  serverArgs = [resolve(project, 'catalogue-server.mjs')];
+  if (sqlite) serverArgs.push('--sqlite', resolve(project, database));
+  else serverArgs.push(resolve(project, 'catalogue.json'));
 }
 console.log(JSON.stringify({ mcpServers: { [name]: { command: process.execPath, args: serverArgs } } }, null, 2));

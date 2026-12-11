@@ -5,8 +5,9 @@ import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 
 async function main(args) {
   const serverArgs = [fileURLToPath(new URL('./catalogue-server.mjs', import.meta.url))];
-  if (args[0] === '--data') {
-    if (!args[1]) throw new Error('Usage: node catalogue-client.mjs [--data file] [query]');
+  if (args[0] === '--data' || args[0] === '--sqlite') {
+    if (!args[1]) throw new Error('Usage: node catalogue-client.mjs [--data json-file | --sqlite database] [query]');
+    if (args[0] === '--sqlite') serverArgs.push('--sqlite');
     serverArgs.push(args[1]);
     args = args.slice(2);
   }
@@ -16,7 +17,7 @@ async function main(args) {
     await client.connect(new StdioClientTransport({ command: process.execPath, args: serverArgs, stderr: 'pipe' }));
     const response = await client.callTool({ name: 'search_catalogue', arguments: { query: args[0] ?? 'lamp' } });
     if (response.isError || !Array.isArray(response.structuredContent?.items)) {
-      throw new Error('Catalogue search failed. Check the configured file and its declared fields.');
+      throw new Error('Catalogue search failed. Check the public source, declared fields and 64 KiB limit.');
     }
     console.log(JSON.stringify(response.structuredContent));
   } finally {

@@ -9,7 +9,9 @@ import {
   panelDigest, validateParams, validateResult, verifyTrace,
 } from 'hardwire';
 
-// A public file must enumerate every field it can return, including nested fields.
+const catalogueByteLimit = 64 * 1024;
+
+// Public records must enumerate every field they can return, including nested fields.
 function publicSchema(schema) {
   if (schema.type === 'object') return !schema.additionalProperties && Object.values(schema.properties).every(publicSchema);
   if (schema.type === 'array') return Boolean(schema.items) && publicSchema(schema.items);
@@ -41,7 +43,7 @@ export function createCataloguePanel(config) {
   return panel;
 }
 
-// Load the project contract once. Only the data file changes during a connection.
+// Load the project contract once and read current records on every call.
 const config = await readJsonFile(new URL('./catalogue.config.json', import.meta.url)).catch(() => {
   throw new Error('Supply catalogue.config.json as a UTF8 JSON file of at most 64 KiB.');
 });
@@ -55,7 +57,7 @@ const handlers = new Map([['search-catalogue', searchCatalogue]]);
 
 // The application selects this path at startup. Bound the read even if the file grows.
 async function readJsonFile(path) {
-  const limit = 64 * 1024;
+  const limit = catalogueByteLimit;
   const file = await open(path, 'r');
   try {
     const info = await file.stat();
@@ -72,7 +74,16 @@ async function readJsonFile(path) {
   }
 }
 
-export async function callReadTool(name, args, { panel: input = cataloguePanel, catalogueFile } = {}) {
+async function readCatalogueRows(port, catalogueFile, sqliteFile) {
+  if (sqliteFile !== undefined) {
+    if (catalogueFile !== undefined) throw new Error('choose_one_catalogue_source');
+    const { readPublicView } = await import('./catalogue-sqlite.mjs');
+    return validateResult(port, readPublicView(sqliteFile, catalogueByteLimit));
+  }
+  if (catalogueFile !== undefined) return validateResult(port, await readJsonFile(catalogueFile));
+}
+
+export async function callReadTool(name, args, { panel: input = cataloguePanel, catalogueFile, sqliteFile } = {}) {
   const panel = normalizePanel(input);
   if (panelDigest(panel) !== reviewedDigest) throw new Error('panel_revision_not_reviewed');
   const resolved = findPort(panel, name);
@@ -84,7 +95,7 @@ export async function callReadTool(name, args, { panel: input = cataloguePanel, 
   const handler = handlers.get(port.id);
   if (!handler) throw new Error('handler_not_registered');
   const params = validateParams(port, args);
-  const rows = catalogueFile === undefined ? undefined : validateResult(port, await readJsonFile(catalogueFile));
+  const rows = await readCatalogueRows(port, catalogueFile, sqliteFile);
   const result = validateResult(port, await handler(params, rows, searchField));
   const resultDigest = `sha256:${createHash('sha256').update(canonicalJson(result)).digest('hex')}`;
   const trace = buildTrace({ panel, port, params, actor: 'demo-consumer',

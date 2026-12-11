@@ -69,6 +69,35 @@ rows. Use an atomic replacement when updating a file served by a running app.
 You can also query a file directly from the source checkout with
 `npm run demo:catalogue -- --data /path/to/public.json "atlas"`.
 
+### Read a live SQLite view
+
+Run `npm run demo:sqlite` with Node 24 in the checkout or the extracted starter.
+The MCP client searches a temporary bookstore database for an atlas and returns
+the published book. The view omits the draft book and the editorial notes.
+
+For your own application, define the `hardwire_catalogue` view with one public
+record per row as JSON text in `record_json`. Declare those fields in
+`catalogue.config.json`. From the extracted starter, run
+`node catalogue-client.mjs --sqlite "/path/to/books.sqlite" "atlas"`. Generate
+the agent connection with `npm run --silent mcp:config -- --sqlite "/path/to/books.sqlite"`.
+The server reads a fresh committed snapshot for each call and checks the entire
+public view before returning matches. The view must fit in a 64 KiB JSON array.
+[View definition and working example](../scripts/catalogue-starter.md#read-from-sqlite).
+
+If your agent already runs in the same Node application, you can import the
+starter's consumer directly. It returns the checked records and a trace bound
+to the reviewed contract.
+
+```js
+import { callReadTool } from './consumer.mjs';
+
+const { result, trace } = await callReadTool(
+  'search_catalogue',
+  { query: 'atlas' },
+  { sqliteFile: '/path/to/books.sqlite' },
+);
+```
+
 ### Integrate an existing service
 
 Copy the included Hardwire tarball into your project's `vendor` directory.
@@ -79,7 +108,7 @@ if you use the example MCP server.
 npm install --ignore-scripts --save-exact ./vendor/hardwire-0.9.0.tgz @modelcontextprotocol/server@2.4.0
 ```
 
-Copy the application modules from the starter. For a database or API, adapt
+Copy the application modules from the starter. For another database or API, adapt
 the registered handler in `consumer.mjs` to call the read your app owns,
 and check the caller's access before querying private records. The JSON
 example is for records visible to every connected caller. Review the origin,

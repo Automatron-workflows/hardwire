@@ -55,6 +55,47 @@ valid. A missing file, malformed row or undeclared column makes the search
 fail before any data is returned. Only publish records visible to every
 connected caller.
 
+## Read from SQLite
+
+Use Node 22.13 or later in the 22 series, or Node 24. Try the bookstore
+demo using the included default schema.
+
+```sh
+npm run demo:sqlite -- "Atlas"
+```
+
+The demo creates a temporary database with two books and runs the same MCP
+client your project uses. Only World Atlas is published. The result is
+`{"items":[{"id":"book-7","name":"World Atlas"}]}`. The temporary database
+is removed when the demo exits. See `catalogue-demo.sql` for the whole example.
+
+To connect an existing database, create a view named `hardwire_catalogue`
+in your application's migration. It must return a text column named
+`record_json`. Choose rows that every connected caller may see and include
+only fields declared in `catalogue.config.json`. This example maps a
+`books` table to the default contract.
+
+```sql
+CREATE VIEW hardwire_catalogue AS
+SELECT json_object('id', sku, 'name', title) AS record_json
+FROM books
+WHERE published = 1;
+```
+
+Run these commands from the extracted project, supplying your database path.
+
+```sh
+node catalogue-client.mjs --sqlite "/path/to/books.sqlite" "atlas"
+npm run --silent mcp:config -- --sqlite "/path/to/books.sqlite"
+```
+
+Each search opens the existing database for reading and checks the public view
+in one committed snapshot. It validates every row before matching the search
+term. The complete view must fit in a 64 KiB UTF8 JSON array, including commas
+and brackets. This limit applies to the view, so larger application tables can
+publish a bounded subset. A missing view, invalid row or oversized projection
+fails the entire search. The server accepts only the search term from the agent.
+
 ## Connect your agent
 
 Run `npm run --silent mcp:config` from the extracted project to print a

@@ -19,6 +19,7 @@ try {
     name: 'hardwire-catalogue-starter', version: '1.0.0', private: true, type: 'module', engines: metadata.engines,
     scripts: {
       demo: 'node catalogue-client.mjs --data catalogue.json',
+      'demo:sqlite': 'node catalogue-sqlite-demo.mjs',
       start: 'node catalogue-server.mjs catalogue.json',
       'mcp:config': 'node node_modules/hardwire/scripts/client-config.mjs --catalogue .',
     },
@@ -36,7 +37,8 @@ try {
     'LICENSE': await readFile(join(root, 'LICENSE')),
     'README.md': await readFile(join(root, 'scripts/catalogue-starter.md')),
   };
-  for (const name of ['catalogue.config.json', 'catalogue.mjs', 'consumer.mjs', 'catalogue-server.mjs', 'catalogue-client.mjs']) {
+  for (const name of ['catalogue.config.json', 'catalogue.mjs', 'consumer.mjs', 'catalogue-server.mjs',
+    'catalogue-client.mjs', 'catalogue-sqlite.mjs', 'catalogue-sqlite-demo.mjs', 'catalogue-demo.sql']) {
     files[name] = await readFile(join(root, 'examples', name));
   }
   const archive = Object.fromEntries(Object.entries(files).map(([name, bytes]) => ['Hardwire-catalogue/' + name, bytes]));
