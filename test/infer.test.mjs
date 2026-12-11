@@ -394,3 +394,39 @@ test("a standalone saved preference requires a boolean without implying reversib
     assert.deepEqual(toPanelDraft(infer(html)).ports[0].parameters.required, [], html);
   }
 });
+
+test("alternate submit destinations stay with their owning form and require review", () => {
+  const cart = '<form id="cart" method="post" action="/orders"><input name="sku" type="hidden"><input name="qty" type="number" required><button type="submit">Buy</button></form>';
+  const search = '<form id="find" action="/search"><input name="q"></form>';
+  const quote = '<button title="Order total > estimate" form="cart" formaction="/private-quote">Get a quote</button>';
+  const paymentPolicy = { origin: "https://shop.example.com", paymentPosts: ["/orders"] };
+  for (const html of [quote + cart + search, cart + search + quote,
+    cart + search.replace("</form>", quote + "</form>"),
+    cart.replace("</form>", '<input type="image" formaction="/private-quote"></form>') + search]) {
+    const report = infer(html);
+    const [order, lookup] = toPanelDraft(report, { paymentPolicy }).ports;
+    assert.equal(order.kind, "write");
+    assert.equal(order.confirmation, "owner");
+    assert.equal(order.endpoint, undefined);
+    assert.match(report.candidates[0].reviewNotes.join(" "), /submit control overrides/i);
+    assert.doesNotMatch(JSON.stringify(report), /private-quote/);
+    assert.equal(lookup.kind, "read");
+    assert.equal(lookup.endpoint, "/search");
+  }
+  for (const unused of [quote.replace('form="cart"', 'form="another"'),
+    quote.replace("<button", "<button disabled"), quote.replace("<button", '<button type="reset"'),
+    "<template>" + quote + "</template>"]) {
+    assert.equal(toPanelDraft(infer(cart + unused)).ports[0].kind, "payment");
+  }
+  const post = '<input form="find" type="submit" formmethod="POST">';
+  const alternate = '<button form="find" formaction="/other">Try another search</button>';
+  for (const controls of [post + alternate, alternate + post]) {
+    const [port] = toPanelDraft(infer(search + controls)).ports;
+    assert.equal(port.kind, "write");
+    assert.equal(port.confirmation, "owner");
+    assert.equal(port.endpoint, undefined);
+  }
+  const [lookup] = toPanelDraft(infer(search + alternate)).ports;
+  assert.equal(lookup.kind, "read");
+  assert.equal(lookup.endpoint, undefined);
+});

@@ -83,6 +83,21 @@ function submitCaption(body) {
   return /^([^<>]{1,80})<\/button\s*>/i.exec(body.slice(start, start + 96))?.[1].trim() ?? "";
 }
 
+// A submitter can name its form from anywhere on the page. Keep only the
+// association and whether its method could write. Override URLs stay private.
+function* submitOverrides(source) {
+  if (!/\bform(?:action|method)\b/i.test(source)) return;
+  for (const match of source.matchAll(/<(button|input)\b((?:[^<>"']|"[^"]*"|'[^']*')*)>/gi)) {
+    const attrs = attributes(match[2]);
+    if ("disabled" in attrs || !("formaction" in attrs || "formmethod" in attrs)) continue;
+    const type = attrs.type?.toLowerCase();
+    if (match[1].toLowerCase() === "input") {
+      if (type !== "submit" && type !== "image") continue;
+    } else if (type === "button" || type === "reset") continue;
+    yield { owner: attrs.form, posts: attrs.formmethod?.toLowerCase() === "post" };
+  }
+}
+
 // A purchase instruction and an order route must agree with the item and quantity.
 // Hidden values are never copied into the report or used to build arguments.
 function orderIntent(endpoint, controls) {
@@ -271,16 +286,27 @@ export function inferFromHtml(html, { origin }) {
   };
 
   const hasBase = /<base\b/i.test(formsSource);
+  const overridesById = new Map();
+  for (const { owner, posts } of submitOverrides(formsSource)) {
+    if (owner) overridesById.set(owner, posts || overridesById.get(owner) === true);
+  }
   for (const match of formsSource.matchAll(/<form\b([^>]*)>([\s\S]*?)<\/form>/gi)) {
     if (candidates.length >= PANEL_LIMITS.maxPorts) throw new HardwireError("hardwire_infer_failed", "html", "too many candidates");
     const attrs = attributes(match[1]);
     const method = (attrs.method ?? "get").toLowerCase();
     const action = attrs.action ?? "";
-    const endpoint = endpointFor(action);
+    let hasOverride = overridesById.has(attrs.id);
+    let canPost = overridesById.get(attrs.id) === true;
+    for (const { owner, posts } of submitOverrides(match[2])) {
+      if (owner !== undefined) continue;
+      hasOverride = true;
+      canPost ||= posts;
+    }
+    const endpoint = hasOverride ? undefined : endpointFor(action);
     const label = attrs["aria-label"] || attrs.name || attrs.id || lastSegment(action) || "form";
     const idBase = attrs.id || attrs.name || lastSegment(action) || "form";
     const { controls, schema: fields, unsupported, reviewNotes } = collectFields(match[2]);
-    const kind = method === "get" ? "read" : "write";
+    const kind = method === "get" && !canPost ? "read" : "write";
     // Require literal destinations for stronger intent signals and policy matches.
     const directPost = method === "post" && endpoint && (action === endpoint || action === origin + endpoint)
       && !hasBase && !/\bform(?:action|method)\b/i.test(match[2]);
@@ -289,7 +315,7 @@ export function inferFromHtml(html, { origin }) {
     const purchase = /^(?:buy(?: now)?|purchase|place order)$/i.test(caption);
     const order = purchase && orderIntent(endpoint, controls);
     // Weak financial cues still require review even when the intent is unclear.
-    const ownerReview = kind === "write" && (purchase ||
+    const ownerReview = kind === "write" && (hasOverride || purchase ||
       /\/(pay|charge|checkout|purchase)\/?$/i.test(endpoint?.split("?")[0] ?? "") ||
       (Object.hasOwn(fields.properties, "amount") && Object.hasOwn(fields.properties, "currency"))
     );
@@ -309,7 +335,8 @@ export function inferFromHtml(html, { origin }) {
     }
     if (order) reviewNotes.unshift("The purchase button, order destination, item and quantity suggest a payment. Verify the total, currency and required inputs before owner approval.");
     else if (payment) reviewNotes.unshift("The submit price matches the fixed amount and currency. Verify the financial effect and require owner approval.");
-    else if (ownerReview) reviewNotes.unshift("Possible financial action. Verify the effect and require owner approval.");
+    else if (ownerReview && !hasOverride) reviewNotes.unshift("Possible financial action. Verify the effect and require owner approval.");
+    if (hasOverride) reviewNotes.unshift("A submit control overrides the form destination or method. Review each submission before using the draft.");
     for (const name of unsupported) unsupportedNames.add(name);
 
     candidates.push({
@@ -323,7 +350,8 @@ export function inferFromHtml(html, { origin }) {
         `form method=${method}${action ? ` action=${action}` : ""}`,
         `fields=${Object.keys(fields.properties).length}`,
         ...(unsupported.length ? [`unsupported=${unsupported.join(",")}`] : []),
-        ...(action && !endpoint ? ["endpoint omitted: unsafe, cross-origin or unsupported URL"] : []),
+        ...(hasOverride ? ["endpoint omitted: submit control override"] :
+          action && !endpoint ? ["endpoint omitted: unsafe, cross-origin or unsupported URL"] : []),
       ],
       ...(unsupported.length ? { unsupported } : {}),
       ...(reviewNotes.length ? { reviewNotes } : {}),

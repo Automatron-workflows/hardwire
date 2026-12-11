@@ -124,9 +124,12 @@ Confirmation and reversibility stay conservative.
 
 An optional [payment policy](GETTING-STARTED.md#declare-a-payment-route)
 declares a payment only for a matching origin and literal POST destination.
-The parser skips binding when it detects a base element or a submit override
-inside the form. A match describes a draft, never an authenticated owner,
-verified browser submission or completed approval.
+When a submit button or image changes the destination or method, the draft
+omits the endpoint and explains which submission needs review. This includes
+controls associated by a literal form ID elsewhere on the page. A possible
+POST in that form requires owner confirmation. A base element also prevents
+binding a payment policy. Verify the draft with the owner and enforce its
+confirmation requirement in the application.
 
 ## Out of scope
 
