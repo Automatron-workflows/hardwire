@@ -2,6 +2,8 @@
 
 ## 0.10.0 candidate
 
+* Preserve purchase and preference signals across recognized hidden request tokens and simple caption wrappers. A conflicting accessible label blocks automatic payment classification.
+* Inspect the original saved shop from the checkout comparison. Review builds include the checked package and desktop bundle, guided demo, independent pilot and catalogue starter.
 * Infer from several saved pages with `--captures`. Each reported action lists its supporting pages. The original six case evaluation still runs independently.
 * Associate fields and submit buttons by form ID. Recognize linked purchase instructions, consolidate repeated order cards and flag competing choices for owner review. The checkout demo now includes a quote option.
 
