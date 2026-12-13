@@ -1,5 +1,26 @@
 # Launch status
 
+## Release review, 13 December 2026
+
+[PR 50](https://github.com/Automatron-workflows/hardwire/pull/50) prepares
+0.10.0. The published 0.9.0 desktop bundle still proposes a checkout write
+for the shop. The candidate proposes one order payment and requires owner
+confirmation. Repeated product cards with matching order inputs share
+one draft. The [checkout demo](DEMO.md#checkout-review) shows how a second
+submit choice makes the intent ambiguous.
+
+The six original synthetic captures still yield four passes, a mean of
+78.3 and zero extra mutations. The shop lacks sign in and complete order
+inputs. Settings needs an owner decision about reversibility and consent.
+Evaluate permitted companion pages with [the separate capture set command](GETTING-STARTED.md#compare-several-pages-from-one-application).
+
+All six deployed pages returned HTTP 200 and both starter files matched
+main. The three published 0.9.0 checksums passed. The active MCP Registry
+entry matched the release metadata and bundle digest. Both dependency audits
+reported zero findings. Publication of 0.10.0 and registry verification are
+separate steps after review. Independent pilot, Windows, screen reader and
+native client reports are still open.
+
 ## Release audit, 10 December 2026
 
 [PR 47](https://github.com/Automatron-workflows/hardwire/pull/47) merged on

@@ -92,6 +92,10 @@ the npm name is not reserved. Do not install the unrelated unscoped npm package.
 
 ## Add it to your project
 
+The [0.10.0 review build](docs/releases/v0.10.0.md) includes the catalogue
+starter, result checks and the checkout parser. Run `npm run release:prepare`
+in this checkout for its local package and desktop bundle.
+
 Install the pinned release from GitHub:
 
 ```sh
@@ -137,10 +141,11 @@ identity, execution or approval. [Read the format](docs/SPEC.md).
 Inference cannot establish actual endpoint behavior, reversibility or permission.
 In this review build, **four of six synthetic fixtures pass** at 80 without a
 policy file. The mean is 78.3. The [shop demo](docs/DEMO.md#checkout-review)
-shows why an explicit purchase instruction changes the draft and requires
-owner confirmation. No extra actions were proposed on the six pages.
+shows how a purchase instruction changes the draft and what happens when
+the same form also offers a quote. No extra actions were proposed on the six pages.
 Shop still lacks sign in and the full order inputs. Settings still needs
-the owner to verify reversibility and confirmation. These results cover
+the owner to verify reversibility and confirmation. [Evaluate additional saved pages](docs/GETTING-STARTED.md#compare-several-pages-from-one-application)
+when the application spans multiple screens. These results cover
 synthetic examples only. No general executor or
 WebMCP adapter is included. [Evidence and next gates](docs/ROADMAP.md).
 

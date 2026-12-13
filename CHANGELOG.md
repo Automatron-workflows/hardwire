@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.10.0 candidate
+
+* Infer from several saved pages with `--captures`. Each reported action lists its supporting pages. The original six case evaluation still runs independently.
+* Associate fields and submit buttons by form ID. Recognize linked purchase instructions, consolidate repeated order cards and flag competing choices for owner review. The checkout demo now includes a quote option.
 
 * Added a SQLite source for the catalogue starter. Projects can expose a bounded public view through the existing search tool. Run `npm run demo:sqlite` to try the bookstore through MCP.
 

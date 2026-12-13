@@ -105,7 +105,7 @@ Keep it alongside the lockfile in version control. Declare the SDK directly
 if you use the example MCP server.
 
 ```sh
-npm install --ignore-scripts --save-exact ./vendor/hardwire-0.9.0.tgz @modelcontextprotocol/server@2.4.0
+npm install --ignore-scripts --save-exact ./vendor/hardwire-0.10.0.tgz @modelcontextprotocol/server@2.4.0
 ```
 
 Copy the application modules from the starter. For another database or API, adapt
