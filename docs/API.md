@@ -86,6 +86,7 @@ Lower-level exports: `traceDigest(document)` hashes everything except its own
 | Export | Inputs → result |
 | --- | --- |
 | `inferFromHtml(html, { origin })` | Static HTML → candidate report with evidence and limitations. Optional `candidate.reviewNotes` lists detected control limitations as plain strings. No network. |
+| `inferFromCaptures(pages, { origin })` | An array of 2 to 16 `{ origin, html }` entries from one application → candidate report with `captureCount` and the page numbers supporting each candidate. The combined HTML limit is 512 KiB. [Example](GETTING-STARTED.md#compare-several-pages-from-one-application) |
 | `inferFromUrl(origin, options)` **async** | Fetch origin root once → inference report. |
 | `toPanelDraft(inference, { paymentPolicy } = {})` | Builds a normalized draft. An optional [owner declaration](GETTING-STARTED.md#declare-a-payment-route) upgrades matching direct writes to payments. Unmatched drafts retain their inferred effects. Empty or invalid drafts are rejected. |
 | `comparePanels(expected, actual)` | Two panels → structural score, missing/invented ports and unsafe differences. |

@@ -116,6 +116,12 @@ absent. Generic checkout names become `place-order`. The item value stays
 private when the field is hidden. Always verify the actual item, total,
 currency, delivery and duplicate protection before integrating a handler.
 
+The parser follows a literal `form` ID on fields and submit controls. A
+plain button or submit input can supply the purchase instruction. Multiple
+submit choices block that automatic inference. A visible Buy option still
+requires owner review. Matching generic order forms can produce one draft
+with a note to review item selection. Review each item's actual binding.
+
 For a direct preferences or settings POST with one plain checkbox and an
 explicit instruction to save or update preferences or settings, the JSON
 draft requires a boolean. This prevents an empty request from implying a

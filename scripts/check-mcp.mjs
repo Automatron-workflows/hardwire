@@ -34,6 +34,14 @@ try {
   assert.equal(order.confirmation, 'owner');
   assert.deepEqual(Object.keys(order.parameters.properties), ['qty']);
   assert.ok(!JSON.stringify(shop).includes('demo-1'));
+  const cart = '<form id="checkout" action="/orders" method="post"><input type="hidden" name="sku"><input name="qty" type="number" required></form>';
+  const buy = '<button form="checkout">Buy</button>';
+  const quote = '<button form="checkout" name="mode" value="private-quote">Get a quote</button>';
+  const review = html => call('hardwire_infer_html', { origin: 'https://shop.example.com', html });
+  assert.equal((await review(cart + buy)).draft.ports[0].kind, 'payment');
+  const competing = await review(cart + buy + quote);
+  assert.deepEqual(competing.draft.ports.map(port => [port.kind, port.confirmation]), [['write', 'owner']]);
+  assert.ok(!JSON.stringify(competing).includes('private-quote'));
   const invoice = await call('hardwire_infer_html', { origin: 'https://invoice.example.com',
     html: readFileSync(new URL('../examples/corpus/invoice/page.html', import.meta.url), 'utf8') });
   assert.equal(invoice.draft.ports[0].kind, 'payment');

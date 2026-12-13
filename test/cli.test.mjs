@@ -122,6 +122,37 @@ test('offline inference and trace verification work through the documented CLI',
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
 
+test("saved capture sets report their own score and cannot fill gaps with a different origin", async t => {
+  const dir = await mkdtemp(join(tmpdir(), "hardwire-captures-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const file = join(dir, "pages.json");
+  const origin = "https://shop.example.com";
+  const expected = "examples/corpus/shop/expected.json";
+  const html = await readFile(join(ROOT, "examples/corpus/shop/page.html"), "utf8");
+  const split = html.indexOf('<form id="checkout"');
+  const pages = [{ origin, html: html.slice(0, split) }, { origin, html: html.slice(split) }];
+  await writeFile(file, JSON.stringify(pages));
+  const infer = ["infer", origin, "--captures", file];
+  const score = ["score", "--expected", expected, "--captures", file, "--json"];
+  const draft = JSON.parse((await hardwire([...infer, "--draft"])).stdout);
+  assert.deepEqual(draft.ports.map(port => port.id), ["newsletter", "place-order", "search"]);
+  const { code, stdout } = await hardwire(score);
+  assert.equal(code, 1);
+  const result = JSON.parse(stdout);
+  assert.equal(result.captureCount, 2);
+  assert.equal(result.score, 70);
+  assert.deepEqual(result.missing, ["sign-in"]);
+  assert.equal((await hardwire([...score, "--actual", expected])).code, 2);
+  assert.equal((await hardwire([...infer, "--html", file])).code, 2);
+  assert.equal((await hardwire([...infer, "--timeout", "1"])).code, 2);
+  pages[1].origin = "https://signin.example.com";
+  await writeFile(file, JSON.stringify(pages));
+  assert.equal((await hardwire(infer)).code, 1);
+  assert.equal((await hardwire(score)).stdout, "");
+  await writeFile(file, " ".repeat(512 * 1024 + 1));
+  assert.equal((await hardwire(infer)).code, 2);
+});
+
 test("payment policy is explicit in drafts and separately identified in corpus reports", async () => {
   const policy = ["--payment-policy", "examples/policies/invoice.json"];
   const args = ["infer", "https://invoice.example.com", "--html", "examples/corpus/invoice/page.html"];

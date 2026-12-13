@@ -73,29 +73,75 @@ function labelAlias(body, match, name, type) {
   if (!RESERVED.has(key)) return key;
 }
 
-// Use one explicit, plain submit instruction. Ignore ambiguous or inactive controls.
-function submitCaption(body) {
-  if (/<(?:fieldset|form)\b|\s(?:hidden|inert|form|disabled|aria-hidden)\b/i.test(body) ||
-      [...body.matchAll(/<input\b([^>]*)>/gi)].some(match => /^(submit|image)$/i.test(attributes(match[1]).type))) return "";
-  const buttons = [...body.matchAll(/<button\b([^>]*)>/gi)];
-  if (buttons.length !== 1 || attributes(buttons[0][1]).type?.toLowerCase() !== "submit") return "";
-  const start = buttons[0].index + buttons[0][0].length;
-  return /^([^<>]{1,80})<\/button\s*>/i.exec(body.slice(start, start + 96))?.[1].trim() ?? "";
+const VOID_TAGS = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"]);
+const PURCHASE = /^(?:buy(?: now)?|purchase|place order)$/i;
+
+// Read the visible caption only for comparison. Never copy a submit value
+// into evidence or use it as a parameter.
+function submitCaption(source, match, tag, attrs) {
+  if ("command" in attrs || "commandfor" in attrs) return "";
+  const start = match.index + match[0].length;
+  const text = tag === "input" ? attrs.value : /^([^<>]{1,80})<\/button\s*>/i.exec(source.slice(start, start + 96))?.[1];
+  return text && text.length <= 80 ? text.trim() : "";
 }
 
-// A submitter can name its form from anywhere on the page. Keep only the
-// association and whether its method could write. Override URLs stay private.
-function* submitOverrides(source) {
-  if (!/\bform(?:action|method)\b/i.test(source)) return;
-  for (const match of source.matchAll(/<(button|input)\b((?:[^<>"']|"[^"]*"|'[^']*')*)>/gi)) {
-    const attrs = attributes(match[2]);
-    if ("disabled" in attrs || !("formaction" in attrs || "formmethod" in attrs)) continue;
-    const type = attrs.type?.toLowerCase();
-    if (match[1].toLowerCase() === "input") {
-      if (type !== "submit" && type !== "image") continue;
-    } else if (type === "button" || type === "reset") continue;
-    yield { owner: attrs.form, posts: attrs.formmethod?.toLowerCase() === "post" };
+// Index controls before interpreting intent. A literal form attribute takes
+// precedence over the enclosing form, even when its owner comes later.
+function pageForms(source) {
+  const forms = [];
+  const byId = new Map();
+  const duplicateIds = new Set();
+  const controls = [];
+  const blocked = [];
+  let enclosing;
+  for (const match of source.matchAll(/<(\/?)([a-z][\w:-]*)(?=[\s/>])((?:[^<>"']|"[^"]*"|'[^']*')*)>/gi)) {
+    const tag = match[2].toLowerCase();
+    if (match[1]) {
+      if (tag === "form" && enclosing) {
+        enclosing.body = source.slice(enclosing.start, match.index);
+        forms.push(enclosing);
+        if (forms.length > PANEL_LIMITS.maxPorts) throw new HardwireError("hardwire_infer_failed", "html", "too many candidates");
+        enclosing = undefined;
+      }
+      if (blocked.at(-1) === tag) blocked.pop();
+      continue;
+    }
+    const attrs = attributes(match[3]);
+    // A hidden or inert control cannot supply visible intent. Still retain
+    // possible method and destination overrides for conservative review.
+    const inactive = "hidden" in attrs || "inert" in attrs || "aria-hidden" in attrs || tag === "fieldset";
+    if (!VOID_TAGS.has(tag) && (inactive || blocked.at(-1) === tag)) blocked.push(tag);
+    if (tag === "form") {
+      enclosing = { attrs, start: match.index + match[0].length, fields: [], submits: [], inactive: blocked.length > 0 };
+    }
+    if (attrs.id) {
+      if (byId.has(attrs.id)) duplicateIds.add(attrs.id);
+      else byId.set(attrs.id, tag === "form" ? enclosing : null);
+    }
+    if (!["input", "select", "textarea", "button"].includes(tag)) continue;
+    if (!enclosing && !attrs.form) continue;
+    const type = (attrs.type ?? (tag === "button" ? "submit" : "text")).toLowerCase();
+    const submit = tag === "button" ? type !== "reset" && type !== "button"
+      : tag === "input" && (type === "submit" || type === "image");
+    if (submit && "disabled" in attrs) continue;
+    controls.push({ enclosing, tag, type, attrs, match, submit, inactive: inactive || blocked.length > 0 });
   }
+  for (const control of controls) {
+    const { attrs, submit, tag, match } = control;
+    const form = "form" in attrs ? byId.get(attrs.form) : control.enclosing;
+    if (!form) continue;
+    if (duplicateIds.has(attrs.form)) form.ambiguousId = true;
+    if (submit) {
+      const caption = control.type === "submit" && !control.inactive ? submitCaption(source, match, tag, attrs) : "";
+      form.submits.push({ attrs, caption });
+    } else if (tag !== "button" && attrs.name) {
+      const type = tag === "input" ? control.type : tag;
+      const alias = tag === "input" ? labelAlias(source, match, attrs.name, type) : undefined;
+      form.fields.push({ tag, type, attrs, alias, start: match.index + match[0].length });
+      if (control.inactive || "disabled" in attrs) form.inactive = true;
+    }
+  }
+  return forms;
 }
 
 // A purchase instruction and an order route must agree with the item and quantity.
@@ -110,7 +156,7 @@ function orderIntent(endpoint, controls) {
 
 // Recognize a displayed instruction to pay, never the server's behavior.
 // Compare decimal strings without rounding. Do not return prices or hidden values.
-function paymentIntent(body, controls, endpoint, caption) {
+function paymentIntent(source, controls, endpoint, caption) {
   if (!/^(?:\/[a-z0-9_~-]+)*\/(?:pay|charge)\/?$/i.test(endpoint)) return false;
   const price = /^(?:Pay|Charge)\s+(€|£|[A-Z]{3})\s*(\d{1,12}(?:\.\d{1,2})?)$/i.exec(caption);
   if (!price || !/[1-9]/.test(price[2])) return false;
@@ -124,35 +170,29 @@ function paymentIntent(body, controls, endpoint, caption) {
       !("required" in choice.attrs) || "multiple" in choice.attrs) return false;
   const decimal = value => value?.replace(/\.00?$/, "").replace(/(\.\d)0$/, "$1");
   if (![attrs.value, attrs.min, attrs.max].every(value => decimal(value) === decimal(price[2]))) return false;
-  if (body.match(/<select\b/gi)?.length !== 1) return false;
-  const select = /<select\b[^>]*>([\s\S]*?)<\/select\s*>/i.exec(body);
-  if (!select) return false;
-  const option = /^\s*<option\b([^>]*)>\s*([A-Z]{3})\s*<\/option\s*>\s*$/i.exec(select[1]);
-  return !!option && attributes(option[1]).value === currency && option[2] === currency;
+  // Inspect the exact currency control, including when it lives outside
+  // the form. Another form's option must never supply the price evidence.
+  if (controls.filter(field => field.tag === "select").length !== 1) return false;
+  const option = /^\s*<option\b([^>]*)>\s*([A-Z]{3})\s*<\/option\s*>\s*<\/select\s*>/i.exec(source.slice(choice.start));
+  if (!option) return false;
+  const attrsOption = attributes(option[1]);
+  return !("disabled" in attrsOption) && attrsOption.value === currency && option[2] === currency;
 }
 
-function collectFields(body) {
+function collectFields(controls) {
   const properties = {};
   const required = new Set();
   const seen = new Map();
   const unsupported = [];
   // Report gaps once per form without returning hidden names or input values.
   const reviewNotes = new Set();
-  const controls = [];
   const names = new Map();
   const aliases = new Map();
   // Reserve names across the whole form first, including later controls.
   const count = (map, key) => map.set(key, (map.get(key) ?? 0) + 1);
-  for (const match of body.matchAll(/<(input|select|textarea)\b([^>]*)>/gi)) {
-    const tag = match[1].toLowerCase();
-    const attrs = attributes(match[2]);
-    const name = attrs.name;
-    if (!name) continue;
-    const type = tag === "input" ? (attrs.type ?? "text").toLowerCase() : tag;
-    count(names, name);
-    const alias = tag === "input" ? labelAlias(body, match, name, type) : undefined;
+  for (const { attrs, alias } of controls) {
+    count(names, attrs.name);
     if (alias) count(aliases, alias);
-    controls.push({ tag, attrs, type, alias });
   }
   for (const { tag, attrs, type, alias } of controls) {
     let name = attrs.name;
@@ -286,43 +326,46 @@ export function inferFromHtml(html, { origin }) {
   };
 
   const hasBase = /<base\b/i.test(formsSource);
-  const overridesById = new Map();
-  for (const { owner, posts } of submitOverrides(formsSource)) {
-    if (owner) overridesById.set(owner, posts || overridesById.get(owner) === true);
-  }
-  for (const match of formsSource.matchAll(/<form\b([^>]*)>([\s\S]*?)<\/form>/gi)) {
-    if (candidates.length >= PANEL_LIMITS.maxPorts) throw new HardwireError("hardwire_infer_failed", "html", "too many candidates");
-    const attrs = attributes(match[1]);
+  const orderForms = new Map();
+  for (const form of pageForms(formsSource)) {
+    const { attrs, body, submits, ambiguousId } = form;
     const method = (attrs.method ?? "get").toLowerCase();
     const action = attrs.action ?? "";
-    let hasOverride = overridesById.has(attrs.id);
-    let canPost = overridesById.get(attrs.id) === true;
-    for (const { owner, posts } of submitOverrides(match[2])) {
-      if (owner !== undefined) continue;
-      hasOverride = true;
-      canPost ||= posts;
-    }
-    const endpoint = hasOverride ? undefined : endpointFor(action);
+    const hasOverride = submits.some(({ attrs }) => "formaction" in attrs || "formmethod" in attrs);
+    const canPost = submits.some(({ attrs }) => attrs.formmethod?.toLowerCase() === "post");
+    const endpoint = hasOverride || ambiguousId ? undefined : endpointFor(action);
     const label = attrs["aria-label"] || attrs.name || attrs.id || lastSegment(action) || "form";
     const idBase = attrs.id || attrs.name || lastSegment(action) || "form";
-    const { controls, schema: fields, unsupported, reviewNotes } = collectFields(match[2]);
+    const { controls, schema: fields, unsupported, reviewNotes } = collectFields(form.fields);
     const kind = method === "get" && !canPost ? "read" : "write";
     // Require literal destinations for stronger intent signals and policy matches.
     const directPost = method === "post" && endpoint && (action === endpoint || action === origin + endpoint)
-      && !hasBase && !/\bform(?:action|method)\b/i.test(match[2]);
-    const caption = directPost && !["hidden", "inert", "aria-hidden"].some(key => key in attrs)
-      ? submitCaption(match[2]) : "";
-    const purchase = /^(?:buy(?: now)?|purchase|place order)$/i.test(caption);
-    const order = purchase && orderIntent(endpoint, controls);
+      && !hasBase && !/\bform(?:action|method)\b/i.test(body);
+    const caption = directPost && !form.inactive && submits.length === 1 ? submits[0].caption : "";
+    const order = PURCHASE.test(caption) && orderIntent(endpoint, controls);
     // Weak financial cues still require review even when the intent is unclear.
-    const ownerReview = kind === "write" && (hasOverride || purchase ||
+    const ownerReview = kind === "write" && (hasOverride || ambiguousId || submits.some(button => PURCHASE.test(button.caption)) ||
       /\/(pay|charge|checkout|purchase)\/?$/i.test(endpoint?.split("?")[0] ?? "") ||
       (Object.hasOwn(fields.properties, "amount") && Object.hasOwn(fields.properties, "currency"))
     );
-    const payment = order || (!!caption && paymentIntent(match[2], controls, endpoint, caption));
+    const payment = order || (!!caption && paymentIntent(formsSource, controls, endpoint, caption));
     const baseId = slug(idBase, "submit");
     // Preserve application specific names. Replace only generic checkout labels.
-    const id = unique(order && /^(?:checkout|orders|buy|purchase)$/.test(baseId) ? "place-order" : baseId);
+    const genericOrder = order && /^(?:checkout|orders|buy|purchase)$/.test(baseId);
+    if (genericOrder) {
+      // Product cards often repeat the same form with a different hidden item.
+      // Never use those private values to distinguish or label operations.
+      const inputs = controls.map(({ type, attrs }) => [type, attrs.name, attrs.min, attrs.max, attrs.step]);
+      const key = JSON.stringify([endpoint, fields, inputs]);
+      const previous = orderForms.get(key);
+      if (previous) {
+        const note = "Several order forms share these inputs. Check how the app selects the item.";
+        if (!previous.includes(note)) previous.push(note);
+        continue;
+      }
+      orderForms.set(key, reviewNotes);
+    }
+    const id = unique(genericOrder ? "place-order" : baseId);
 
     // A standalone preference update needs an explicit target state in JSON.
     // The application still has to specify how it encodes an unchecked box.
@@ -336,6 +379,8 @@ export function inferFromHtml(html, { origin }) {
     if (order) reviewNotes.unshift("The purchase button, order destination, item and quantity suggest a payment. Verify the total, currency and required inputs before owner approval.");
     else if (payment) reviewNotes.unshift("The submit price matches the fixed amount and currency. Verify the financial effect and require owner approval.");
     else if (ownerReview && !hasOverride) reviewNotes.unshift("Possible financial action. Verify the effect and require owner approval.");
+    if (submits.length > 1) reviewNotes.unshift("Multiple submit controls share this form. Check which action each one requests.");
+    if (ambiguousId) reviewNotes.unshift("This form ID is repeated. Verify which controls belong to it before choosing a destination.");
     if (hasOverride) reviewNotes.unshift("A submit control overrides the form destination or method. Review each submission before using the draft.");
     for (const name of unsupported) unsupportedNames.add(name);
 
@@ -400,6 +445,60 @@ export function inferFromHtml(html, { origin }) {
         ? [`${unsupportedNames.size} field name(s) could not be represented: ${[...unsupportedNames].sort().join(", ")}`]
         : []),
     ],
+  };
+}
+
+/** Inspect separate saved documents from one declared origin without joining their markup. */
+export function inferFromCaptures(captures, { origin }) {
+  origin = normalizeOrigin(origin);
+  if (!Array.isArray(captures) || captures.length < 2 || captures.length > 16) {
+    throw new HardwireError("hardwire_infer_failed", "captures", "expected 2 to 16 saved pages");
+  }
+  const candidates = new Map();
+  const destinations = new Set();
+  const notes = new Set();
+  const encoder = new TextEncoder();
+  let bytes = 0;
+  for (const [index, page] of captures.entries()) {
+    const path = `captures[${index}]`;
+    if (!page || typeof page !== "object" || Array.isArray(page) || typeof page.html !== "string" ||
+        !Object.hasOwn(page, "html") || !Object.hasOwn(page, "origin") ||
+        Object.keys(page).some(key => key !== "origin" && key !== "html")) {
+      throw new HardwireError("hardwire_infer_failed", path, "each page needs only origin and html");
+    }
+    if (normalizeOrigin(page.origin) !== origin) {
+      throw new HardwireError("hardwire_infer_failed", path, "all pages must declare the requested origin");
+    }
+    bytes += encoder.encode(page.html).byteLength;
+    if (bytes > MAX_HTML) throw new HardwireError("hardwire_infer_failed", path, "captures exceed 512 KiB");
+    const report = inferFromHtml(page.html, { origin });
+    for (const note of report.notes) notes.add(note);
+    for (const candidate of report.candidates) {
+      const { id, endpoint } = candidate;
+      const existing = candidates.get(id);
+      if (existing) {
+        if (JSON.stringify(existing.candidate) !== JSON.stringify(candidate)) {
+          throw new HardwireError("hardwire_infer_failed", path, "conflicting action ID across pages, review the pages separately");
+        }
+        existing.pages.push(index + 1);
+        continue;
+      }
+      if (endpoint && candidate.kind !== "read") {
+        // A checkout can change its name and effect as the user progresses.
+        // Do not turn two states at one destination into separate writes.
+        if (destinations.has(endpoint)) {
+          throw new HardwireError("hardwire_infer_failed", path, "conflicting writes at one destination, review the pages separately");
+        }
+        destinations.add(endpoint);
+      }
+      if (candidates.size >= PANEL_LIMITS.maxPorts) throw new HardwireError("hardwire_infer_failed", path, "too many candidates");
+      candidates.set(id, { candidate, pages: [index + 1] });
+    }
+  }
+  return {
+    inference: INFERENCE_VERSION, origin, captureCount: captures.length,
+    candidates: [...candidates.values()].map(({ candidate, pages }) => ({ ...candidate, pages })),
+    notes: [...notes],
   };
 }
 

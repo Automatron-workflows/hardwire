@@ -78,8 +78,9 @@ still lacks the reviewed order inputs and the sign in form is absent.
 Even three perfect matches out of four would score only 75. Settings now
 requires a boolean target but still needs evidence of reversibility and the
 confirmation rule. Do not waive consent based on page text. Collect a
-permitted companion capture from the same application and measure coverage
-separately before claiming a fifth pass.
+permitted companion capture from the same application. Use the
+[saved page comparison](GETTING-STARTED.md#compare-several-pages-from-one-application)
+to measure its contribution separately.
 
 The invoice gained 20 points for payment intent. Its fields still differ.
 The [simulation](DEMO.md#optional-invoice-comparison) shows what happens when
