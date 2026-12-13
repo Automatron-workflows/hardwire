@@ -39,6 +39,10 @@ try {
   const quote = '<button form="checkout" name="mode" value="private-quote">Get a quote</button>';
   const review = html => call('hardwire_infer_html', { origin: 'https://shop.example.com', html });
   assert.equal((await review(cart + buy)).draft.ports[0].kind, 'payment');
+  const wrapped = await review(cart + '<input form="checkout" type="hidden" name="csrf_token" value="private-request">' +
+    buy.replace('Buy', '<span class="label">Buy</span>'));
+  assert.deepEqual(wrapped.draft.ports, [{ ...order, endpoint: '/orders' }]);
+  assert.doesNotMatch(JSON.stringify(wrapped), /csrf_token|private-request/);
   const competing = await review(cart + buy + quote);
   assert.deepEqual(competing.draft.ports.map(port => [port.kind, port.confirmation]), [['write', 'owner']]);
   assert.ok(!JSON.stringify(competing).includes('private-quote'));

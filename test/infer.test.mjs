@@ -407,6 +407,40 @@ test("the owning form gets its linked controls and a single visible submit instr
   ]) assert.equal(toPanelDraft(infer(cart + qty + button)).ports[0].kind, "write", button);
 });
 
+test("only hidden request tokens can accompany a purchase without changing its shape", () => {
+  const cart = '<form action="/orders" method="post"><input type="hidden" name="sku"><input name="qty" type="number" required><button>Buy</button></form>';
+  const withField = (name, type = "hidden") => cart.replace("<button>", `<input type="${type}" name="${name}" value="sensitive"><button>`);
+  for (const name of ["csrf", "_csrf", "csrf_token", "authenticity_token", "csrfmiddlewaretoken", "__RequestVerificationToken"]) {
+    const report = infer(cart + withField(name));
+    const ports = toPanelDraft(report).ports;
+    assert.deepEqual(ports.map(p => [p.id, p.kind, p.confirmation]), [["place-order", "payment", "owner"]]);
+    assert.deepEqual(Object.keys(ports[0].parameters.properties), ["qty"]);
+    assert.match(report.candidates[0].reviewNotes.join(" "), /Several order forms/);
+    assert.doesNotMatch(JSON.stringify(report.candidates), /sensitive|csrf|authenticity_token|RequestVerification/i);
+  }
+  for (const html of [withField("amount"), withField("token"), withField("csrf_token", "text"), withField("csrf_extra")]) {
+    const [port] = toPanelDraft(infer(html)).ports;
+    assert.deepEqual([port.kind, port.confirmation], ["write", "owner"]);
+  }
+});
+
+test("a single wrapped caption must agree with the button and have no competing content", () => {
+  const cart = '<form method="post" action="/orders"><input type="hidden" name="sku"><input name="quantity" type="number" required>';
+  const check = button => toPanelDraft(infer(cart + button + '</form>')).ports[0];
+  assert.equal(check('<button aria-label="Buy now"> <span class="cta"> Buy now </span> </button>').kind, "payment");
+  for (const button of [
+    '<button><span hidden>Buy</span></button>', '<button><span aria-hidden="true">Buy</span></button>',
+    '<button><span style="display:none">Buy</span></button>', '<button><span inert>Buy</span></button>',
+    '<button>Do not <span>Buy</span></button>', '<button><span>Buy</span> later</button>',
+    '<button><span>Buy</span><span>or quote</span></button>', '<button aria-label="Buy"></button>',
+    '<button aria-disabled="true">Buy</button>', '<button aria-labelledby="another">Buy</button>',
+  ]) assert.equal(check(button).kind, "write", button);
+  for (const button of ['<button aria-label="Get a quote"><span>Buy</span></button>', '<button aria-label="Buy">Review</button>']) {
+    const port = check(button);
+    assert.deepEqual([port.kind, port.confirmation], ["write", "owner"]);
+  }
+});
+
 test("a second submit choice blocks automatic payment even on the same route", () => {
   const cart = '<form id="checkout" action="/orders" method="post"><input type="hidden" name="sku"><input name="qty" type="number" required><button>Buy</button></form>';
   const quote = '<button form="checkout" name="mode" value="private-quote">Get a quote</button>';

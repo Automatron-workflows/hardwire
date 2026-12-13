@@ -122,6 +122,13 @@ submit choices block that automatic inference. A visible Buy option still
 requires owner review. Matching generic order forms can produce one draft
 with a note to review item selection. Review each item's actual binding.
 
+The entire button caption can sit inside one plain span with an optional
+class. Additional content or a conflicting accessible label prevents a
+payment proposal. Hardwire cannot check computed styles. A hidden request
+token with a recognized name such as `csrf_token` does not count as another
+order or preference field. Other hidden fields still affect the match.
+The draft omits hidden values and keeps a warning for the reviewer.
+
 For a direct preferences or settings POST with one plain checkbox and an
 explicit instruction to save or update preferences or settings, the JSON
 draft requires a boolean. This prevents an empty request from implying a

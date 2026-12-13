@@ -75,14 +75,27 @@ function labelAlias(body, match, name, type) {
 
 const VOID_TAGS = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"]);
 const PURCHASE = /^(?:buy(?: now)?|purchase|place order)$/i;
+const CSRF_FIELD = /^(?:_?csrf|csrf_token|csrfmiddlewaretoken|authenticity_token|__RequestVerificationToken)$/i;
 
 // Read the visible caption only for comparison. Never copy a submit value
 // into evidence or use it as a parameter.
 function submitCaption(source, match, tag, attrs) {
   if ("command" in attrs || "commandfor" in attrs) return "";
   const start = match.index + match[0].length;
-  const text = tag === "input" ? attrs.value : /^([^<>]{1,80})<\/button\s*>/i.exec(source.slice(start, start + 96))?.[1];
+  const body = source.slice(start, start + 256);
+  // Only accept a single text run. A styled span can wrap the whole caption,
+  // but extra content, visibility attributes and other markup are ambiguous.
+  const text = tag === "input" ? attrs.value :
+    /^([^<>]{1,80})<\/button\s*>/i.exec(body)?.[1] ??
+    /^\s*<span(?:\s+class\s*=\s*(?:"[^"<>]*"|'[^'<>]*'))?\s*>([^<>]{1,80})<\/span\s*>\s*<\/button\s*>/i.exec(body)?.[1];
   return text && text.length <= 80 ? text.trim() : "";
+}
+
+function consistentCaption({ caption, attrs }) {
+  if ("aria-labelledby" in attrs || "style" in attrs ||
+      ("aria-disabled" in attrs && attrs["aria-disabled"].toLowerCase() !== "false")) return "";
+  if ("aria-label" in attrs && attrs["aria-label"].trim().toLowerCase() !== caption.toLowerCase()) return "";
+  return caption;
 }
 
 // Index controls before interpreting intent. A literal form attribute takes
@@ -230,7 +243,7 @@ function collectFields(controls) {
     }
     if ("required" in attrs) required.add(name);
   }
-  return { controls, schema: { type: "object", properties, required: [...required].sort() }, unsupported, reviewNotes: [...reviewNotes] };
+  return { schema: { type: "object", properties, required: [...required].sort() }, unsupported, reviewNotes: [...reviewNotes] };
 }
 
 function walk(node, visit, depth = 0) {
@@ -336,15 +349,19 @@ export function inferFromHtml(html, { origin }) {
     const endpoint = hasOverride || ambiguousId ? undefined : endpointFor(action);
     const label = attrs["aria-label"] || attrs.name || attrs.id || lastSegment(action) || "form";
     const idBase = attrs.id || attrs.name || lastSegment(action) || "form";
-    const { controls, schema: fields, unsupported, reviewNotes } = collectFields(form.fields);
+    const { schema: fields, unsupported, reviewNotes } = collectFields(form.fields);
+    // Omit known hidden request tokens only when matching the action shape.
+    // Keep the hidden input warning and count every other field as evidence.
+    const controls = form.fields.filter(({ type, attrs }) => type !== "hidden" || !CSRF_FIELD.test(attrs.name));
     const kind = method === "get" && !canPost ? "read" : "write";
     // Require literal destinations for stronger intent signals and policy matches.
     const directPost = method === "post" && endpoint && (action === endpoint || action === origin + endpoint)
       && !hasBase && !/\bform(?:action|method)\b/i.test(body);
-    const caption = directPost && !form.inactive && submits.length === 1 ? submits[0].caption : "";
+    const caption = directPost && !form.inactive && submits.length === 1 ? consistentCaption(submits[0]) : "";
     const order = PURCHASE.test(caption) && orderIntent(endpoint, controls);
     // Weak financial cues still require review even when the intent is unclear.
-    const ownerReview = kind === "write" && (hasOverride || ambiguousId || submits.some(button => PURCHASE.test(button.caption)) ||
+    const ownerReview = kind === "write" && (hasOverride || ambiguousId ||
+      submits.some(button => PURCHASE.test(button.caption) || PURCHASE.test(button.attrs["aria-label"]?.trim())) ||
       /\/(pay|charge|checkout|purchase)\/?$/i.test(endpoint?.split("?")[0] ?? "") ||
       (Object.hasOwn(fields.properties, "amount") && Object.hasOwn(fields.properties, "currency"))
     );

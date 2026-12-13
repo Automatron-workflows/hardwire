@@ -40,6 +40,16 @@ test("the recorded corpus produces the documented numbers", () => {
   );
 });
 
+test("hidden request tokens and simple caption wrappers preserve the original automatic scores", () => {
+  const token = html => html.replaceAll('<button', '<input type="hidden" name="csrf_token" value="sample"><button');
+  const wrap = html => html.replaceAll(/(<button[^>]*>)([^<]*)<\/button>/g, '$1<span class="label">$2</span></button>');
+  const baseline = scoreCorpus(cases);
+  for (const change of [token, wrap, html => wrap(token(html))]) {
+    const report = scoreCorpus(cases.map(item => ({ ...item, html: change(item.html) })));
+    assert.deepEqual(report.results, baseline.results);
+  }
+});
+
 test("the settings fixture records the checkbox-to-boolean contract gaps", () => {
   const report = scoreCorpus(cases);
   const settings = report.results.find((result) => result.name === "settings");
