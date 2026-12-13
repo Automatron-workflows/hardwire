@@ -4,6 +4,9 @@ const el = id => document.getElementById(id);
 const shop = new URLSearchParams(location.search).get('sample') === 'shop';
 if (shop) {
   document.title = 'Hardwire | Review a checkout';
+  const link = document.querySelector('.try-link');
+  link.href = './form.html?sample=shop';
+  link.textContent = 'Inspect shop ↗';
   el('subject').textContent = 'Same cart.';
   el('question').textContent = 'Different choices.';
   document.querySelector('.intro').textContent = 'Saved form only. No money moves.';

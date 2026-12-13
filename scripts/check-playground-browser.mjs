@@ -688,6 +688,61 @@ async function main() {
       assert.equal(await page.textContent('#markup'), original);
       assert.equal((await focus(page)).id, 'advance');
     }
+    await page.press('.try-link', 'Enter');
+    await page.waitForURL(new URL('form.html?sample=shop', url).href);
+    await page.waitForSelector('#check');
+    const shopHtml = await readFile(new URL('../examples/corpus/shop/page.html', import.meta.url), 'utf8');
+    assert.equal(await page.inputValue('#source'), shopHtml.replaceAll('\r\n', '\n'));
+    assert.equal(await page.locator('form').count(), 0);
+    assert.deepEqual(await page.locator('#ports option').allTextContents(), ['newsletter', 'place-order', 'search']);
+    for (const width of [1280, 390, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.emulateMedia({ reducedMotion: width === 320 ? 'reduce' : 'no-preference' });
+      assert.equal(await page.inputValue('#ports'), 'place-order');
+      assert.match(await page.textContent('#policy'), /payment.*Owner confirmation/);
+      assert.match(await page.textContent('#omissions'), /hidden item/);
+      await page.press('#field-count', 'Enter');
+      assert.match(await page.innerText('#fields'), /qty.*number.*required/);
+      assert.match(await page.innerText('#fields'), /omitted hidden inputs/);
+      await page.press('#field-count', 'Enter');
+      assert.deepEqual(JSON.parse(await page.inputValue('#positive')), { qty: 1 });
+      assert.deepEqual(JSON.parse(await page.inputValue('#negative')), { qty: '1' });
+      await page.press('#check', 'Enter');
+      assert.equal(await page.textContent('#positive-result'), 'Accepted');
+      assert.match(await page.textContent('#negative-result'), /Rejected.*qty/);
+      assert.equal((await focus(page)).id, 'outcome');
+      await page.press('#inspect', 'Enter');
+      assert.equal(JSON.parse(await page.textContent('#tool')).name, 'place_order');
+      await page.press('[aria-controls="panel"]', 'Enter');
+      const contract = await page.textContent('#panel');
+      assert.deepEqual(JSON.parse(contract).ports.map(p => p.id), ['newsletter', 'place-order', 'search']);
+      assert.doesNotMatch(contract, /demo-1|sku|checkout|sign-in/);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await page.keyboard.press('Escape');
+      assert.equal((await focus(page)).id, 'inspect');
+      for (const id of ['search', 'newsletter']) {
+        await page.selectOption('#ports', id);
+        assert.equal(await page.textContent('#outcome'), '');
+        assert.equal(await page.textContent('#omissions'), '');
+        assert.equal(JSON.parse(await page.textContent('#tool')).name, id);
+        await page.press('#check', 'Enter');
+        assert.equal(await page.isVisible('#try-policy'), false);
+      }
+      await page.selectOption('#ports', 'place-order');
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
+    await page.press('#editor summary', 'Enter');
+    await page.fill('#source', shopHtml.replace('>Buy<', '><span>Buy</span><'));
+    assert.equal(await page.isVisible('#check'), false);
+    await page.press('#review', 'Enter');
+    await page.waitForSelector('#ports');
+    assert.equal(await page.inputValue('#ports'), '');
+    await page.selectOption('#ports', 'place-order');
+    assert.match(await page.innerText('#omissions'), /omitted hidden inputs/);
+    await page.press('#editor summary', 'Enter');
+    await page.press('#restore', 'Enter');
+    await page.waitForSelector('#check');
+    assert.equal(await page.inputValue('#ports'), 'place-order');
     await page.goto(new URL('form.html', url).href);
     await page.press('.next summary', 'Enter');
     await page.press('a[href="./choices.html"]', 'Enter');

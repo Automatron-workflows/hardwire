@@ -93,6 +93,14 @@ evidence** to see how buttons outside the form belong to it through the
 `form` attribute. Switch to **Draft contract** to compare the results.
 Replay restores the original label. The simulation runs locally.
 
+Choose **Inspect shop** to [review the original saved page](http://127.0.0.1:8787/playground/form.html?sample=shop).
+The selector lists the three actions inferred from the page. The order
+opens first. Choose **Check inputs** to compare `{"qty":1}` with
+`{"qty":"1"}`. Expand **Quantity and evidence** for the parser notes.
+Switch to search or newsletter to try a different input. **Contract and
+MCP tool** shows the selected description and the complete draft.
+No form is submitted. The shop page contains no sign in form.
+
 ## Optional invoice comparison
 
 [Open the local invoice simulation](http://127.0.0.1:8787/playground/invoice.html)

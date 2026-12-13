@@ -39,6 +39,11 @@ Open **Contract and MCP tool** to inspect the draft. Under **Developer resources
 [simulate a choice field](docs/DEMO.md#choice-simulation) to see how changing
 one control changes the accepted input. Expand **Saved form** to try sanitized HTML. Your browser processes the text locally. Nothing is submitted.
 
+For a page with several forms, [compare checkout choices](http://127.0.0.1:8787/playground/invoice.html?sample=shop)
+then [inspect the saved shop](http://127.0.0.1:8787/playground/form.html?sample=shop).
+Check a quantity, switch to search or newsletter and inspect the complete
+draft. Only the order proposes a payment. It requires owner confirmation.
+
 ## One form. One command.
 
 With Node 22 or newer, run the bundled email preference from the demo:
