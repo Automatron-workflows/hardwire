@@ -676,6 +676,14 @@ async function main() {
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       if (width === 320) assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
       await page.press('#advance', 'Enter');
+      const competing = JSON.parse(await page.textContent('#schema')).ports;
+      assert.deepEqual(competing.map(port => [port.kind, port.confirmation]), [['write', 'owner']]);
+      assert.match(await page.textContent('#markup'), /Get a quote/);
+      assert.equal(await page.getAttribute('#scene-result', 'data-state'), 'error');
+      assert.equal(await page.textContent('#approval'), 'Owner confirmation required');
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      if (width === 320) assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
+      await page.press('#advance', 'Enter');
       assert.equal(await page.isVisible('#schema'), false);
       assert.equal(await page.textContent('#markup'), original);
       assert.equal((await focus(page)).id, 'advance');

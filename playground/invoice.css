@@ -2,14 +2,22 @@
 .flow { grid-template-columns: 1fr .55fr 1fr; }
 .flow strong { display: block; font-size: clamp(20px,4.2vw,32px); letter-spacing: -.045em; font-weight: 400; margin-top: 12px; color: #eef1ea; }
 #approval { color: #d3e6c1; margin: 12px 0; }
-.review #explanation { min-height: 0; }
-.review #verdict { font-size: clamp(25px,5vw,34px); }
+.review #explanation { margin-inline: auto; text-wrap: balance; max-width: 480px; min-height: 42px; }
+.review .primary:focus-visible { border-radius: 28px; }
+.flow .wire::before { content: ''; position: absolute; inset: 0; background: #c6dbaf; transform-origin: left; }
+.flow .wire::after { box-shadow: 0 0 14px #c6dbaf88; }
+[data-state="neutral"] .wire::before, [data-state="error"] .wire::before { transform: scaleX(.5); }
+[data-state="neutral"] .wire::before { background: #abb0a8; }
+[data-state="error"] .wire::before { background: #efb18c; }
+[data-state="error"] .wire::after { right: 50%; box-shadow: 0 0 14px #efb18c66; }
+.review #verdict { font-size: clamp(23px,6.3vw,34px); text-wrap: balance; }
 @media (prefers-reduced-motion: no-preference) {
+  .flow .wire::before { transition: transform .45s ease, background .3s; }
   #scene-result[data-state="good"] #verdict { animation: reveal-result .35s ease-out; }
 }
 @media (max-width: 520px) {
   .flow { grid-template-columns: 1fr .25fr 1fr; }
-  .review #explanation { min-height: 42px; }
+  .review h1 { font-size: clamp(32px, 9.2vw, 42px); }
 }
 
 .review h1 #subject { color: inherit; }

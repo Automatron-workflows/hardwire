@@ -86,9 +86,12 @@ and choose **Review a checkout**.
 
 Change the button label from Review cart to Buy. The order destination,
 item and quantity stay the same. The new draft proposes one payment action
-and requires owner confirmation. The price remains unknown. Open **Inspect
-the evidence** to compare the saved form and draft contract. Replay restores
-the original label. Neither state submits a form.
+and requires owner confirmation. The price remains unknown. Choose **Add a
+quote option**. Both buttons now submit to the same address. Hardwire flags
+the choice as a write and keeps owner confirmation. Open **Inspect the
+evidence** to see how buttons outside the form belong to it through the
+`form` attribute. Switch to **Draft contract** to compare the results.
+Replay restores the original label. The simulation runs locally.
 
 ## Optional invoice comparison
 
