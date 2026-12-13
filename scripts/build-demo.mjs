@@ -1,12 +1,12 @@
 // Build the guided walkthrough and the independent task from the same app.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { zipSync } from 'fflate';
-import { assets } from '../examples/demo/assets.mjs';
+import { assets, shopCapture } from '../examples/demo/assets.mjs';
 
 const root = new URL('../', import.meta.url);
 const shared = {};
 for (const name of ['LICENSE', 'examples/demo/assets.mjs', 'examples/demo/server.mjs',
-  'examples/demo/panel.json', 'examples/demo/page.html', ...assets]) {
+  'examples/demo/panel.json', 'examples/demo/page.html', shopCapture, ...assets]) {
   shared['Hardwire/' + name] = await readFile(new URL(name, root));
 }
 

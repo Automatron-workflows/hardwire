@@ -10,6 +10,7 @@ No account, hosted service, model or API key is required for Hardwire itself.
 | --- | --- | --- |
 | See the idea before installing anything | [Run the three action experiment](https://automatron-workflows.github.io/hardwire/experiment.html) | 2 minutes |
 | Check one action in your own code | Install the pinned tag and run the snippet below | 10 minutes |
+| Let an agent read your application's data | [Run the catalogue starter from the review build](INTEGRATION.md#give-an-agent-a-catalogue-read) | 10 minutes |
 | Give an agent the five inspection tools | Add the no-checkout MCP configuration | 5 minutes |
 | Contribute a fixture, fix or client report | Pick a [good first issue](https://github.com/Automatron-workflows/hardwire/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) | varies |
 

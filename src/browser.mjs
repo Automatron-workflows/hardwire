@@ -4,7 +4,7 @@ import { normalizePanel } from './panel-schema.mjs';
 
 export * from './panel-schema.mjs';
 export { canonicalJson } from './canonical.mjs';
-export { inferFromHtml, toPanelDraft, INFERENCE_VERSION } from './infer-html.mjs';
+export { inferFromCaptures, inferFromHtml, toPanelDraft, INFERENCE_VERSION } from './infer-html.mjs';
 export { compilePanel, findPort, toolName, toolsListResponse } from './mcp.mjs';
 export { comparePanels, passes, DEFAULT_THRESHOLD } from './score.mjs';
 

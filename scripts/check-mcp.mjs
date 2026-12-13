@@ -26,6 +26,26 @@ try {
   assert.equal((await call('hardwire_compile_panel', { panel_json })).tools[0].name, 'search_catalogue');
   const html = readFileSync(new URL('../examples/corpus/blog/page.html', import.meta.url), 'utf8');
   assert.ok((await call('hardwire_infer_html', { origin: 'https://blog.example.com', html })).draft.ports.length);
+  const shop = await call('hardwire_infer_html', { origin: 'https://shop.example.com',
+    html: readFileSync(new URL('../examples/corpus/shop/page.html', import.meta.url), 'utf8') });
+  assert.deepEqual(shop.draft.ports.map(port => port.id).sort(), ['newsletter', 'place-order', 'search']);
+  const order = shop.draft.ports.find(port => port.id === 'place-order');
+  assert.equal(order.kind, 'payment');
+  assert.equal(order.confirmation, 'owner');
+  assert.deepEqual(Object.keys(order.parameters.properties), ['qty']);
+  assert.ok(!JSON.stringify(shop).includes('demo-1'));
+  const cart = '<form id="checkout" action="/orders" method="post"><input type="hidden" name="sku"><input name="qty" type="number" required></form>';
+  const buy = '<button form="checkout">Buy</button>';
+  const quote = '<button form="checkout" name="mode" value="private-quote">Get a quote</button>';
+  const review = html => call('hardwire_infer_html', { origin: 'https://shop.example.com', html });
+  assert.equal((await review(cart + buy)).draft.ports[0].kind, 'payment');
+  const wrapped = await review(cart + '<input form="checkout" type="hidden" name="csrf_token" value="private-request">' +
+    buy.replace('Buy', '<span class="label">Buy</span>'));
+  assert.deepEqual(wrapped.draft.ports, [{ ...order, endpoint: '/orders' }]);
+  assert.doesNotMatch(JSON.stringify(wrapped), /csrf_token|private-request/);
+  const competing = await review(cart + buy + quote);
+  assert.deepEqual(competing.draft.ports.map(port => [port.kind, port.confirmation]), [['write', 'owner']]);
+  assert.ok(!JSON.stringify(competing).includes('private-quote'));
   const invoice = await call('hardwire_infer_html', { origin: 'https://invoice.example.com',
     html: readFileSync(new URL('../examples/corpus/invoice/page.html', import.meta.url), 'utf8') });
   assert.equal(invoice.draft.ports[0].kind, 'payment');

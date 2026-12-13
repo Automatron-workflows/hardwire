@@ -30,13 +30,32 @@ test("the recorded fixture pair produces the documented number", () => {
   assert.equal(result.expected, 4);
   assert.equal(result.actual, 3);
   assert.equal(result.matched, 2);
-  assert.deepEqual(result.missing, ["place-order", "sign-in"]);
-  assert.deepEqual(result.extra, ["checkout"]);
-  assert.equal(result.base, 50);
-  assert.equal(result.penalty, 5);
-  assert.equal(result.score, 45);
-  assert.equal(result.inventedMutations, 1);
+  assert.deepEqual(result.missing, ["sign-in"]);
+  assert.deepEqual(result.extra, []);
+  assert.equal(result.base, 70);
+  assert.equal(result.penalty, 0);
+  assert.equal(result.score, 70);
+  assert.equal(result.inventedMutations, 0);
+  assert.deepEqual(result.unsafeDifferences, []);
+  const order = result.ports.find(port => port.id === "place-order");
+  assert.deepEqual(order.differences.map(diff => diff.field), ["parameters"]);
   assert.equal(passes(result), false);
+});
+
+test("repeated product cards retain one reviewed order action and no private item values", () => {
+  const card = page.match(/<form id="checkout"[\s\S]*?<\/form>/)[0];
+  const another = card.replace("demo-1", "private-item").replace('id="checkout"', "");
+  const inspect = extra => inferFromHtml(page + extra, { origin: expected.origin });
+  const report = inspect(another.repeat(2));
+  assert.doesNotMatch(JSON.stringify(report), /demo-1|private-item/);
+  const order = report.candidates.find(port => port.id === "place-order");
+  assert.equal(order.reviewNotes.filter(note => note.includes("Several order forms")).length, 1);
+  assert.deepEqual(toPanelDraft(report), inferred());
+  assert.deepEqual(comparePanels(expected, toPanelDraft(report)).extra, []);
+  for (const distinct of [another.replace("/api/orders", "/store/orders"),
+    another.replace("qty", "quantity"), another.replace("<form", '<form id="special-order"')]) {
+    assert.equal(inspect(distinct).candidates.length, 4);
+  }
 });
 
 test("a missing port scores zero and is named", () => {

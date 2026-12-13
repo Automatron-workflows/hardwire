@@ -3,11 +3,29 @@ import { checkArguments } from './model.mjs';
 import { samples } from './samples.mjs';
 
 const el = id => document.getElementById(id);
-const profile = new URLSearchParams(location.search).get('sample') === 'profile';
-const sample = profile ? samples.profile : samples.preferences;
-if (profile) {
+const exampleId = new URLSearchParams(location.search).get('sample');
+const profile = exampleId === 'profile';
+const shop = exampleId === 'shop';
+const sample = shop ? { origin: 'https://shop.example.com' } : profile ? samples.profile : samples.preferences;
+const isOriginal = () => el('source').value === sample.source && el('origin').value === sample.origin;
+if (profile || shop) {
   el('other-sample').href = './form.html';
   el('other-sample').textContent = 'Review an email preference →';
+}
+if (shop) {
+  document.title = 'Hardwire | Shop inputs';
+  document.querySelector('h1').textContent = 'Inspect the shop.';
+  const link = document.querySelector('.try-link');
+  link.href = './invoice.html?sample=shop';
+  link.textContent = 'Compare checkout ↗';
+  el('editor').hidden = true;
+  message('status', 'Opening the saved shop…');
+  try {
+    sample.source = (await import('./shop-sample.mjs')).default.replaceAll('\r\n', '\n');
+    el('editor').hidden = false;
+  } catch {
+    message('status', 'Could not load the saved shop. Reload this page or open another sample below.', 'error');
+  }
 }
 let worker, timer, draft, port;
 
@@ -43,6 +61,7 @@ function stop() {
 function invalidate() {
   stop();
   clearAction();
+  document.body.classList.remove('shop');
   draft = null;
   el('ports').replaceChildren();
   el('choice').hidden = true;
@@ -56,16 +75,19 @@ function selectAction(id, moveFocus) {
   if (!port) return;
   const { properties, required } = port.parameters;
   const fields = Object.entries(properties);
-  const isSample = el('source').value === sample.source && el('origin').value === sample.origin;
+  const isSample = isOriginal();
   el('try-policy').textContent = isSample ? 'Try a team rule →' : 'Try a team rule on a separate sample →';
-  if (isSample) {
+  if (isSample && shop) {
+    message('candidate', `${draft.panel.ports.length} actions`);
+    message('intro', 'Try an input. Nothing is submitted.');
+  } else if (isSample) {
     message('candidate', profile ? sample.label : 'Email preference');
     message('intro', profile
       ? 'Check the suggested field name. Nothing is submitted.'
       : 'Compare a checkbox value with the same word in quotes. Nothing is submitted.');
   }
   el('name').hidden = isSample;
-  el('field-list').hidden = isSample && !profile;
+  el('field-list').hidden = isSample && !profile && !shop;
   message('field-count', fields.length ? `${fields.length} inferred field${fields.length === 1 ? '' : 's'} · ${required.length} required` : 'No supported fields found');
   message('name', port.id);
   const confirmation = { none: 'No confirmation declared', user: 'User confirmation required', owner: 'Owner confirmation required' };
@@ -81,7 +103,22 @@ function selectAction(id, moveFocus) {
   // Use the parser's evidence for this candidate. Never repeat the submitted URL.
   const candidate = draft.candidates.find(item => item.id === id);
   const omitted = candidate.unsupported ?? [];
-  const warnings = [...(candidate.reviewNotes ?? [])];
+  const sampleOrder = isSample && shop && id === 'place-order';
+  const warnings = [];
+  // Keep the consequence visible. The exact parser notes stay with the
+  // field evidence for this saved sample. Edits show all warnings inline.
+  if (sampleOrder) {
+    message('field-count', 'Quantity and evidence');
+    warnings.push('Only quantity enters the draft. Verify the hidden item, total, currency and delivery details before approval.');
+  }
+  for (const note of candidate.reviewNotes ?? []) {
+    if (!sampleOrder) warnings.push(note);
+    else {
+      const item = document.createElement('li');
+      item.textContent = note;
+      el('fields').append(item);
+    }
+  }
   if (!fields.length) warnings.push('No supported fields found. Check the form before using the draft.');
   if (omitted.length) {
     const names = omitted.slice(0, 3).map(name => name.length > 48 ? name.slice(0, 47) + '…' : name);
@@ -99,7 +136,7 @@ function selectAction(id, moveFocus) {
     el('omissions').append(list);
   }
   if (!isSample) message('limits', 'Verify the effect and approval with the app owner.');
-  else if (!profile) message('limits', 'HTML alone cannot prove this change can be undone.');
+  else if (!profile && !shop) message('limits', 'HTML alone cannot prove this change can be undone.');
   // Suggest schema examples only. Never reuse a value from the pasted form.
   const first = isSample && profile ? 'fullName' : fields[0]?.[0];
   const invalid = first ? { ...valid, [first]: typeof valid[first] === 'string' ? false : String(valid[first]) } : { extra: true };
@@ -147,8 +184,16 @@ function review(moveFocus = true) {
       const ports = draft.panel.ports;
       message('status');
       if (ports.length === 1) return selectAction(ports[0].id, moveFocus);
-      el('ports').replaceChildren(new Option('Select an action', ''), ...ports.map(p => new Option(p.id, p.id)));
+      const shopOrder = shop && isOriginal() && ports.find(p => p.id === 'place-order');
+      const options = ports.map(p => new Option(p.id, p.id));
+      if (!shopOrder) options.unshift(new Option('Select an action', ''));
+      el('ports').replaceChildren(...options);
       el('choice').hidden = false;
+      if (shopOrder) {
+        document.body.classList.add('shop');
+        el('ports').value = shopOrder.id;
+        selectAction(shopOrder.id, false);
+      }
       if (moveFocus) el('ports').focus();
     };
     task.postMessage({ operation: 'inspect', input: { mode: 'html', source, origin } });
@@ -176,15 +221,20 @@ el('check').onclick = () => {
   if (!positive || !negative) return message('outcome', 'Check the samples above and try again.', 'error');
   el('check').hidden = true;
   if (el('omissions').textContent) {
-    message('outcome', 'These checks cover the draft only. Review the warnings above.', 'error');
+    if (shop && isOriginal() && port.id === 'place-order') {
+      message('outcome', 'Quantity checked. No order was placed.', 'good');
+    } else {
+      message('outcome', 'These checks cover the draft only. Review the warnings above.', 'error');
+    }
     el('outcome').focus({ preventScroll: true });
     el('inspect').scrollIntoView({ block: 'nearest' });
     return;
   }
-  el('try-policy').hidden = false;
+  const reviewingShop = shop && isOriginal();
+  el('try-policy').hidden = reviewingShop;
   message('outcome', 'One accepted, one rejected. Nothing was submitted.', 'good');
   el('outcome').focus({ preventScroll: true });
-  el('try-policy').scrollIntoView({ block: 'nearest' });
+  el(reviewingShop ? 'inspect' : 'try-policy').scrollIntoView({ block: 'nearest' });
 };
 for (const id of ['positive', 'negative']) el(id).oninput = clearChecks;
 for (const id of ['origin', 'source']) el(id).oninput = invalidate;
@@ -237,5 +287,5 @@ window.addEventListener('pagehide', () => {
   invalidate();
   el('source').value = el('origin').value = '';
 });
-window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
-restore();
+window.addEventListener('pageshow', event => { if (event.persisted && sample.source) restore(); });
+if (sample.source) restore();

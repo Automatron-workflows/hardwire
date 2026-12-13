@@ -29,21 +29,14 @@ conversion rule. That gap is intentional in this fixture, not a parser bug.
 
 ## Why the expected panel differs from the draft
 
-Inference produces the right port id, effect (`write`) and endpoint
-(`/preferences`). The id comes from the form's `id` attribute, which matches the
-fixed handler; this fixture measures contract fields, not port naming. Three
-reviewed fields deliberately disagree:
+The form asks to save one preference. Hardwire proposes an explicit JSON
+boolean for that target state. Both true and false pass. An omitted key
+fails. This constraint does not establish how the server decodes the form.
 
-| Field | Expected (handler contract) | Inferred | Why |
-| --- | --- | --- | --- |
-| `confirmation` | `none` | `user` | A draft write is conservatively given user confirmation. The handler is a local, reversible preference toggle and needs no approval. |
-| `reversible` | `true` | `false` | Only the handler's implementation shows that the previous value can be restored. A checkbox cannot prove reversibility. |
-| `parameters.required` | `["marketingEmails"]` | `[]` | The handler requires a boolean argument. The form omits `required` on purpose: HTML's `required` on a checkbox means "must be checked", not "must be present", so it cannot express the handler contract. |
-
-The expected panel therefore scores **40/100**: two of five compared fields
-(`kind`, `endpoint`) match, and the three fields above differ. This is the useful
-result. It keeps an over-confident draft from passing while recording exactly
-what a reviewer had to add.
+The automatic score is **60/100**. Effect, endpoint and parameters match.
+The reviewed handler allows no confirmation because it is explicitly
+reversible. The draft keeps user confirmation and makes no reversibility
+claim. A sentence about changing the setting later cannot verify rollback.
 
 ## Reproduce
 
@@ -53,8 +46,7 @@ node src/cli.mjs score --expected examples/corpus/settings/expected.json --infer
 npm run corpus
 ```
 
-`npm run corpus` exits 1 by design because the six-case mean stays below the
-80-point threshold. Do not lower the threshold to make it pass.
+The corpus command exits 1 because settings and shop still fail at 80.
 
 ## Evidence boundary
 

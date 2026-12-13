@@ -1,0 +1,15 @@
+{
+  "origin": "https://catalogue.example.com",
+  "revision": "demo/2",
+  "summary": "Search the public catalogue.",
+  "searchField": "name",
+  "recordSchema": {
+    "type": "object",
+    "properties": {
+      "id": { "type": "string" },
+      "name": { "type": "string" }
+    },
+    "required": ["id", "name"],
+    "additionalProperties": false
+  }
+}

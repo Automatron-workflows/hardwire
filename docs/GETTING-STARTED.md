@@ -118,13 +118,42 @@ node src/cli.mjs corpus examples/corpus --json > output/corpus.json
 ```
 
 Both currently exit 1 by design. The fixture baseline is blog 100, invoice 80,
-legacy 80, settings 40, shop 45 and signin 80 in this checkout. The mean is
-70.8, with four of six passing at 80. The profile draft still lacks a destination. The settings case deliberately measures the checkbox-to-boolean,
-confirmation and reversibility gaps; the sign-in case leaves session
-reversibility unreviewed. The invoice draft requires owner confirmation but
-leaves the effect and amount units to review. See [the roadmap](ROADMAP.md) for
+legacy 80, settings 60, shop 70 and signin 80 in this checkout. The mean is
+78.3, with four of six passing at 80. Shop lacks sign in and the full order
+inputs. The preference draft requires an explicit boolean but keeps user
+confirmation and makes no reversibility claim. See [the roadmap](ROADMAP.md) for
 the exact gate and how to collect real evidence without representing synthetic
 examples as a benchmark.
+
+## Compare several pages from one application
+
+Save sanitized HTML from the same application in a JSON array. Include the
+original origin with each page. For example, save this as `pages.json`.
+
+```json
+[
+  {"origin":"https://books.example.com","html":"<form action='/search'><input name='q'></form>"},
+  {"origin":"https://books.example.com","html":"<form action='/authors'><input name='name'></form>"}
+]
+```
+
+```sh
+node src/cli.mjs infer https://books.example.com --captures pages.json --json
+node src/cli.mjs infer https://books.example.com --captures pages.json --draft
+```
+
+The report lists the pages supporting each action, starting at 1. The draft
+contains two reads. The parser keeps each page's controls local, combines
+identical candidates and rejects conflicting action IDs or competing writes
+to one endpoint. Review those pages separately. The CLI accepts 2 to 16 pages
+in a UTF8 file up to 512 KiB. The declared origins must agree. Keep the
+source and permission record separately since the parser cannot verify them.
+
+With an independently reviewed panel for that application, run
+`node src/cli.mjs score --expected panel.json --captures pages.json --json`.
+The result includes `captureCount`. Report this measurement separately from
+the six original pages. Never relabel a capture from another application to
+supply a missing action.
 
 ## Declare a payment route
 
@@ -146,7 +175,7 @@ before using the draft.
 
 The second command leaves unmatched cases alone. Add `--json` to see
 `mode` and each successful comparison’s `declaredPayments`. The example rule
-now gives the same score as automatic inference. Both runs score 70.8 with four passes.
+now gives the same score as automatic inference. Both runs score 78.3 with four passes.
 Shop and settings still fail and the command exits 1. Keep the automatic
 baseline separate. The published v0.9.0 CLI predates this option.
 
