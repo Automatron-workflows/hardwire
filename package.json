@@ -79,10 +79,10 @@
     "test:bundle": "node scripts/check-bundle.mjs"
   },
   "dependencies": {
-    "@modelcontextprotocol/server": "2.4.0"
+    "@modelcontextprotocol/server": "2.5.0"
   },
   "devDependencies": {
-    "@modelcontextprotocol/client": "2.4.0",
+    "@modelcontextprotocol/client": "2.5.0",
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1",
     "fflate": "0.8.3",
