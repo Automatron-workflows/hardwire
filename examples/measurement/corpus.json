@@ -1,0 +1,13 @@
+[
+  {"brief":"coverage","goal":"checkout","expected":["reuse","block","ask"]},
+  {"brief":"checkout","goal":"shop","expected":["reuse","design","design"],"event":"purchase","key":"order_id"},
+  {"brief":"checkout","goal":"returns","expected":["reuse","design","reuse"],"event":"refund","key":"refund_id"},
+  {"brief":"product","goal":"access","expected":["reuse","design","reuse"],"key":"goal_id"},
+  {"brief":"product","goal":"billing","expected":["reuse","reuse","reuse"]},
+  {"brief":"product","goal":"notifications","expected":["reuse","design","reuse"],"event":"notifications_preference_changed","key":"goal_id"},
+  {"brief":"review","goal":"shop","expected":["ask","ask","ask"]},
+  {"brief":"review","goal":"celebration","expected":["skip","skip","skip"]},
+  {"brief":"review","goal":"unsafe","expected":["ask","block","ask"]},
+  {"brief":"review","goal":"receipt","expected":["ask","ask","ask"]},
+  {"brief":"review","goal":"settings","expected":["ask","skip","ask"]}
+]

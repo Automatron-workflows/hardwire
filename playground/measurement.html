@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="See which paid orders a browser receipt misses. Compare checkout routes with Hardwire's local measurement planner.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Hardwire | Measure checkout completion</title>
+  <link rel="stylesheet" href="./measurement.css">
+  <script type="module" src="./measurement.mjs"></script>
+</head>
+<body class="review">
+  <header><a href="./" aria-label="Hardwire home">hardwire</a><a class="try-link" href="./invoice.html?sample=shop">Review checkout ↗</a></header>
+  <main>
+    <div class="stage">
+      <div class="heading">
+        <p class="eyebrow">Checkout measurement</p>
+        <h1>Two ways to buy.<br><span>Can we count both?</span></h1>
+      </div>
+      <figure id="routes" role="img" aria-label="Checkout routes" hidden>
+        <svg viewBox="0 0 540 380" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <defs>
+            <linearGradient id="metal" x2="0.3" y2="1">
+              <stop stop-color="#393e34"/><stop offset="1" stop-color="#161914"/>
+            </linearGradient>
+            <linearGradient id="rim" x2="0.2" y2="1">
+              <stop stop-color="#89947a"/><stop offset=".45" stop-color="#464e3d"/><stop offset="1" stop-color="#31362c"/>
+            </linearGradient>
+            <linearGradient id="paper" x2="0.15" y2="1">
+              <stop stop-color="#a1ac93"/><stop offset=".09" stop-color="#eff3e5"/><stop offset=".83" stop-color="#d0d9c2"/><stop offset="1" stop-color="#ebf0df"/>
+            </linearGradient>
+            <linearGradient id="cover" x2="0.8" y2="1">
+              <stop stop-color="#637553"/><stop offset=".55" stop-color="#36462a"/><stop offset="1" stop-color="#26331e"/>
+            </linearGradient>
+            <g id="terminal">
+              <circle r="49" stroke="#525c46" stroke-dasharray="1 6" />
+              <circle r="41" fill="#121410" stroke="#343a2e"/>
+              <circle r="37" fill="url(#metal)" stroke="url(#rim)"/>
+            </g>
+            <g id="tick">
+              <circle r="15" fill="#263220" stroke="#789465"/>
+              <path d="m-6 0 4 4 8-9" stroke="#d3f8b5" stroke-width="2"/>
+            </g>
+            <g id="entry">
+              <rect width="118" height="43" rx="6" fill="#1e291a" stroke="#718363"/>
+              <use href="#tick" transform="translate(22 21.5) scale(.8)"/>
+              <path d="M45 17h54m-54 10h34" stroke="#b3c99e" stroke-width="4"/>
+            </g>
+          </defs>
+          <g class="circuit">
+            <path d="M111 90h84c54 0 48 68 104 68h36"/>
+            <path class="gap" d="M195 270c54 0 48-68 104-68h36"/>
+            <path class="connection" d="M195 270c54 0 48-68 104-68h36" pathLength="1"/>
+            <path class="lead" d="M111 270h84"/>
+          </g>
+          <g transform="translate(73 90)">
+            <use href="#terminal"/>
+            <path d="m-12-17 30 20-14 3-7 13Z" fill="#e1edd6" stroke="#f4faef" stroke-width="1.5"/>
+          </g>
+          <g transform="translate(73 270)">
+            <use href="#terminal"/>
+            <path d="m5-20-19 24h12l-3 16L14-4H2Z" fill="#c6e4aa" stroke="#d6eac5" stroke-width="1.5"/>
+          </g>
+          <use href="#tick" x="188" y="90"/>
+          <use class="connected" href="#tick" x="188" y="270"/>
+          <g class="break" transform="translate(188 270)">
+            <circle r="15" fill="#38251a" stroke="#c38a65"/>
+            <path d="m-4-4 8 8m-8 0 8-8" stroke="#ffc098" stroke-width="2"/>
+          </g>
+          <g class="receipt-art">
+            <rect x="299" y="73" width="216" height="194" rx="17" fill="#11130e" stroke="#30362a"/>
+            <rect x="299" y="69" width="216" height="194" rx="17" fill="url(#metal)" stroke="url(#rim)"/>
+            <path d="M300 103h214" stroke="#484f40"/>
+            <g fill="#88947d"><circle cx="318" cy="86" r="3"/><circle cx="330" cy="86" r="3"/><circle cx="342" cy="86" r="3"/></g>
+            <rect x="333" y="127" width="148" height="10" fill="#090a08" stroke="#555f4a" rx="5"/>
+            <g class="slip">
+              <path d="M349 132h116v155l-7-6-7 6-7-6-7 6-7-6-7 6-8-6-8 6-8-6-8 6-7-6-7 6-7-6-7 6-7-6-7 6Z" fill="url(#paper)"/>
+              <circle cx="407" cy="165" r="17" fill="#4a633a"/>
+              <path d="m400 165 5 5 10-11" stroke="#eef8e5" stroke-width="3"/>
+              <text class="paid" x="407" y="202">PAID</text>
+              <path d="M365 216h84" stroke="#8e9a80" stroke-dasharray="2 4"/>
+              <path d="M366 227h39m28 0h15m-82 10h24m43 0h15" stroke="#98a58a" stroke-width="4"/>
+              <path d="M365 260h84" stroke="#414d36" stroke-width="15" stroke-linecap="butt" stroke-dasharray="1 2 3 2 1 4 2 2 4 2 1 2 3 4 1 2 1 2 2 2"/>
+            </g>
+          </g>
+          <g class="ledger-art">
+            <rect x="318" y="83" width="178" height="207" rx="11" stroke="#849572" fill="#303f26"/>
+            <rect x="322" y="81" width="168" height="204" rx="8" fill="#bec6af"/>
+            <path d="M332 281h158m-156-4h156" stroke="#89957b"/>
+            <path d="M447 260h23v46l-12-8-11 8Z" fill="#d2eeb8"/>
+            <rect x="318" y="67" width="178" height="205" rx="11" stroke="#92a781" fill="url(#cover)"/>
+            <path d="M338 68v203" stroke="#27361e" stroke-width="3"/>
+            <path d="M341 68v203" stroke="#6b7b5b"/>
+            <path d="M363 94h60m-60 12h38" stroke="#c0d0ae" stroke-width="5"/>
+            <use href="#entry" x="358" y="132"/>
+            <use href="#entry" x="358" y="190"/>
+          </g>
+          <g class="captions">
+            <text x="73" y="162">Shopper</text>
+            <text x="73" y="342">Agent</text>
+            <text x="407" y="342" id="source-name"></text>
+          </g>
+        </svg>
+      </figure>
+      <div class="story">
+        <p id="description"></p>
+        <noscript>Enable JavaScript to compare checkout routes locally.</noscript>
+        <button id="change" class="primary" type="button" hidden>
+          <span id="action"></span>
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="summary" hidden>
+      <dl role="status" aria-atomic="true" aria-describedby="description">
+        <div><dt>Source</dt><dd id="source"></dd></div>
+        <div><dt>Coverage</dt><dd id="count"></dd></div>
+        <div><dt>Comparison</dt><dd id="verdict"></dd></div>
+      </dl>
+      <button id="inspect-plan" type="button" aria-haspopup="dialog" aria-controls="inspector">Inspect plan <span aria-hidden="true">↗</span></button>
+    </div>
+    <p class="boundary">Synthetic example. No events collected or sent.</p>
+  </main>
+  <dialog id="inspector" aria-labelledby="inspector-title">
+    <div class="dialog-heading">
+      <h2 id="inspector-title">Measurement plan</h2>
+      <button type="button" id="close" aria-label="Close inspector" autofocus>×</button>
+    </div>
+    <p id="context"></p>
+    <div class="views" role="group" aria-label="Inspect measurement">
+      <button aria-pressed="true" aria-controls="decisions">Decisions</button>
+      <button aria-pressed="false" aria-controls="brief">Brief</button>
+      <button aria-pressed="false" aria-controls="plan">Plan</button>
+    </div>
+    <div id="decisions">
+      <dl></dl>
+      <p id="advice"></p>
+    </div>
+    <pre id="brief" tabindex="0" aria-label="Measurement brief" hidden></pre>
+    <pre id="plan" tabindex="0" aria-label="Measurement plan" hidden></pre>
+    <a id="download" hidden></a>
+  </dialog>
+</body>
+</html>

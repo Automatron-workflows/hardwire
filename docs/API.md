@@ -4,6 +4,24 @@ ES modules for Node.js and browsers. The MCP server uses the official SDK. Impor
 package install, or from `./src/index.mjs` inside the checkout. Subpath exports
 are listed in `package.json`. Functions are synchronous unless marked async.
 
+## Measurement design
+
+The review build exports a separate portable `hardwire/measurement` entry.
+Both functions take plain JSON values. Filesystem access stays in the CLI.
+
+```js
+import { designMeasurement, validateMeasurement } from 'hardwire/measurement';
+
+const plan = designMeasurement(brief);
+const { valid, ready, issues } = validateMeasurement(plan, brief);
+```
+
+An invalid brief throws `HardwireError` with code `hardwire_measurement_invalid`.
+A malformed plan returns a failed validation with safe issue codes and paths.
+A valid plan can still need review. The module also exports `BRIEF_VERSION`,
+`PLAN_VERSION` and `RULESET`. See [measurement design](MEASUREMENT.md)
+for the contract, limits and CLI behavior.
+
 ## Contracts and arguments
 
 | Export | Inputs → result |

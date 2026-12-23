@@ -45,6 +45,22 @@ try {
   assert.match(await readFile(join(installed, 'LICENSE'), 'utf8'), /Permission is hereby granted, free of charge/);
   const version = runNpm(['exec', '--offline', '--', 'hardwire', '--version'], consumer);
   assert.equal(version.trim(), metadata.version);
+  const brief = join(installed, 'examples', 'measurement', 'checkout.json');
+  const plan = runNpm(['exec', '--offline', '--', 'hardwire', 'measure', 'design', brief, '--json'], consumer);
+  assert.equal(JSON.parse(plan).goals[0].signals.outcome.contract.mapping.example[1].event, 'purchase');
+  await writeFile(join(consumer, 'plan.json'), plan);
+  const checked = runNpm(['exec', '--offline', '--', 'hardwire', 'measure', 'validate', 'plan.json', '--brief', brief, '--json'], consumer);
+  assert.deepEqual(JSON.parse(checked), { valid: true, ready: true, issues: [] });
+  execFileSync(process.execPath, ['--input-type=module', '-e', `
+    import { readFileSync } from 'node:fs';
+    import assert from 'node:assert/strict';
+    import { designMeasurement, validateMeasurement } from 'hardwire/measurement';
+    const brief = JSON.parse(readFileSync(process.argv[1]));
+    const plan = JSON.parse(readFileSync('plan.json'));
+    assert.deepEqual(designMeasurement(brief), plan);
+    plan.goals[0].signals.outcome.contract.deduplicateBy = 'goal_id';
+    assert.equal(validateMeasurement(plan, brief).valid, false);
+  `, brief], { cwd: consumer, timeout: 10000 });
   // Copy the application starter into the consuming project so its imports must use the installed API.
   for (const file of ['catalogue.config.json', 'consumer.mjs', 'catalogue.mjs', 'catalogue-server.mjs']) {
     await cp(join(installed, 'examples', file), join(consumer, file));

@@ -6,6 +6,7 @@ import { readFile } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
+import { validateMeasurement } from '../src/measurement.mjs';
 
 const root = resolve(fileURLToPath(new URL('../output/playground/', import.meta.url)));
 const types = {
@@ -245,6 +246,72 @@ async function checkForm(page, url) {
   assert.equal(await page.textContent('#outcome'), '');
   assert.equal(await page.isVisible('#ports'), false);
   assert.equal(await page.textContent('#omissions'), '');
+}
+
+async function checkMeasurement(page, url) {
+  await page.goto(new URL('invoice.html?sample=shop', url).href);
+  await page.press('#measure', 'Enter');
+  await page.waitForURL(new URL('measurement.html', url).href);
+  await page.waitForSelector('#change');
+  const sample = JSON.parse(await readFile(new URL('../examples/measurement/coverage.json', import.meta.url)));
+  for (const width of [1280, 390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.emulateMedia({ reducedMotion: width === 320 ? 'reduce' : 'no-preference' });
+    const initial = await page.locator('#change').boundingBox();
+    for (const source of ['receipt', 'ledger']) {
+      const ready = source === 'ledger';
+      assert.equal(await page.getAttribute('#routes', 'data-source'), source);
+      assert.equal(await page.getAttribute('#verdict', 'data-ready'), String(ready));
+      assert.equal(await page.textContent('#count'), ready ? '2 of 2 routes' : '1 of 2 routes');
+      assert.equal((await page.locator('#change').boundingBox()).y, initial.y);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      if (width === 320) assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
+
+      await page.press('#inspect-plan', 'Enter');
+      assert.equal((await focus(page)).id, 'close');
+      assert.ok(await page.isVisible('#decisions'));
+      const files = {};
+      for (const view of ['brief', 'plan']) {
+        await page.press('[aria-controls="' + view + '"]', 'Enter');
+        assert.ok(await page.isVisible('#' + view));
+        assert.equal(await page.locator('#inspector pre:visible').count(), 1);
+        assert.ok(await page.evaluate(() => {
+          const dialog = document.querySelector('#inspector');
+          return dialog.scrollWidth <= dialog.clientWidth && dialog.getBoundingClientRect().right <= innerWidth;
+        }));
+        files[view] = JSON.parse(await page.textContent('#' + view));
+        // Check each file once. Chrome throttles bursts of repeated downloads.
+        if (width === 390) {
+          const pending = page.waitForEvent('download');
+          await page.press('#download', 'Enter');
+          const file = await pending;
+          assert.equal(file.suggestedFilename(), source + '-' + view + '.json');
+          assert.deepEqual(JSON.parse(await readFile(await file.path())), files[view]);
+        }
+      }
+      const { brief, plan } = files;
+      assert.deepEqual(validateMeasurement(plan, brief), { valid: true, ready, issues: [] });
+      assert.deepEqual(brief.decision, sample.decision);
+      if (!ready) {
+        assert.deepEqual(brief, sample);
+        assert.deepEqual(plan.nextReview.missing, ['delegated']);
+      }
+      const { start, outcome, resolution } = plan.goals[0].signals;
+      assert.deepEqual([start, outcome, resolution].map(s => s.disposition),
+        ready ? ['reuse', 'reuse', 'design'] : ['reuse', 'block', 'ask']);
+      assert.equal(Boolean(resolution.contract), ready);
+      await page.keyboard.press('Escape');
+      assert.equal((await focus(page)).id, 'inspect-plan');
+      await page.press('#change', 'Enter');
+      assert.equal((await focus(page)).id, 'change');
+    }
+  }
+  // An unusable sample must never leave an apparently ready plan or export.
+  await page.route('**/measurement/coverage.json', route => route.fulfill({ json: {} }), { times: 1 });
+  await page.reload();
+  await page.waitForSelector('#description:not(:empty)');
+  assert.equal(await page.isVisible('#change'), false);
+  assert.equal(await page.isVisible('#inspect-plan'), false);
 }
 
 async function checkPilot(page, url) {
@@ -861,9 +928,10 @@ async function main() {
     assert.equal(reducedReplay.paused, true);
     assert.equal(reducedReplay.phase, '3');
 
+    await checkMeasurement(page, url);
     await checkPilot(page, url);
     assert.deepEqual(pageErrors, []);
-    console.log('Browser playground check passed: tab order, focus, experiment journeys and dialog, form review, team rule and downloads, film playback and disclosure, reduced motion and 640/390/320 layout.');
+    console.log('Browser playground check passed: tab order, focus, experiment journeys and dialog, form review, team rule and downloads, checkout measurement and exports, film playback and disclosure, reduced motion and 640/390/320 layout.');
   } finally {
     await browser?.close();
     await new Promise(resolve => server.close(resolve));

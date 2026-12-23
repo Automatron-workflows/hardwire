@@ -11,7 +11,7 @@ import { bundleManifest, registryMetadata } from './bundle-metadata.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const { version } = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
 if (process.argv.length > 3) throw new Error('Usage: npm run test:bundle -- [bundle.mcpb]');
-const artifact = resolve(process.argv[2] ?? join(root, `output/release/hardwire-${version}.mcpb`));
+const artifact = resolve(process.argv[2] ?? join(root, `output/bundle/hardwire-${version}.mcpb`));
 const stage = await mkdtemp(join(tmpdir(), 'hardwire-bundle-check-'));
 try {
   const registry = JSON.parse(await readFile(join(dirname(artifact), 'server.json'), 'utf8'));

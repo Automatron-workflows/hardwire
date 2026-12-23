@@ -4,6 +4,8 @@
 //   hardwire validate <panel.json> [--json]
 //   hardwire compile  <panel.json> [--json]
 //   hardwire audit    <panel.json> [--json]
+//   hardwire measure design <brief.json> [--json]
+//   hardwire measure validate <plan.json> --brief <brief.json> [--json]
 //   hardwire probe    <origin> [--json] [--allow-private] [--timeout <ms>]
 //                     [--fail-under <n>]
 //   hardwire infer    <origin> [--html <page.html> | --captures <pages.json>] [--draft] [--json] [--allow-private] [--timeout <ms>]
@@ -22,6 +24,7 @@ import { declaredPaymentIds } from "./infer-html.mjs";
 import { scoreCorpus } from "./corpus.mjs";
 import { inferFromCaptures, inferFromHtml, inferFromUrl, toPanelDraft } from "./infer.mjs";
 import { compilePanel } from "./mcp.mjs";
+import { designMeasurement, validateMeasurement } from "./measurement.mjs";
 import { auditPanel, HardwireError, normalizePanel } from "./panel.mjs";
 import { probeOrigin } from "./probe.mjs";
 import { comparePanels, DEFAULT_THRESHOLD, passes } from "./score.mjs";
@@ -31,6 +34,8 @@ const USAGE = `usage:
   hardwire validate <panel.json> [--json]
   hardwire compile  <panel.json> [--json]
   hardwire audit    <panel.json> [--json]
+  hardwire measure design <brief.json> [--json]
+  hardwire measure validate <plan.json> --brief <brief.json> [--json]
   hardwire probe    <origin> [--json] [--allow-private] [--timeout <ms>]
                     [--fail-under <n>]
   hardwire infer    <origin> [--html <page.html> | --captures <pages.json>] [--draft [--payment-policy <file>]] [--json] [--allow-private] [--timeout <ms>]
@@ -48,9 +53,10 @@ const PROBE_THRESHOLD = 40;
 const VERSION_URL = new URL("../package.json", import.meta.url);
 
 const STATUSES = new Set(["succeeded", "failed", "unknown", "refused"]);
-const VALUE_FLAGS = new Set(["--payment-policy", "--timeout", "--params", "--params-file", "--panel", "--html", "--captures", "--status", "--expected", "--actual", "--infer", "--fail-under"]);
+const VALUE_FLAGS = new Set(["--brief", "--payment-policy", "--timeout", "--params", "--params-file", "--panel", "--html", "--captures", "--status", "--expected", "--actual", "--infer", "--fail-under"]);
 const COMMAND_FLAGS = {
   validate: [], compile: [], audit: [],
+  measure: ["--brief"],
   probe: ["--allow-private", "--timeout", "--fail-under"],
   infer: ["--payment-policy", "--allow-private", "--timeout", "--draft", "--html", "--captures"],
   trace: ["--params", "--params-file", "--status"],
@@ -140,6 +146,9 @@ async function readBoundedJson(path, label) {
     if (total > limit) throw new UsageError(`${label} exceeds 512 KiB`);
     try { return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes.subarray(0, total))); }
     catch { throw new UsageError(`invalid ${label} JSON`); }
+  } catch (error) {
+    if (error instanceof UsageError) throw error;
+    throw new UsageError(`cannot read ${label}`);
   } finally { await file.close(); }
 }
 
@@ -247,6 +256,65 @@ async function corpus(flags, target, out) {
   return report.passed === report.cases ? 0 : 1;
 }
 
+function summarizeMeasurement(plan, out) {
+  const count = plan.goals.flatMap(g => Object.values(g.signals)).filter(s => s.disposition === "design").length;
+  out(`${plan.ready ? "Ready for review" : "Unresolved decisions"} · ${count} proposed event${count === 1 ? "" : "s"}`);
+  if (plan.decision.question) out(plan.decision.question);
+  if (plan.nextReview) {
+    const { goal, role, action, missing } = plan.nextReview;
+    out(`Review ${goal} ${role} first. ${action}${missing.length ? " Missing " + missing.join(", ") + "." : ""}`);
+  }
+  for (const goal of plan.goals) {
+    out(`\n${goal.id} (${goal.template})`);
+    if (goal.why) out(`  ${goal.why}`);
+    const reuse = [];
+    const groups = new Map();
+    for (const role of ["start", "outcome", "resolution"]) {
+      const s = goal.signals[role];
+      if (s.disposition === "reuse") reuse.push(`${role} from ${s.source}`);
+      else if (s.disposition === "design") {
+        out(`  Design ${s.contract.event} from ${s.source}`);
+        out(`    ${s.contract.trigger}`);
+      } else {
+        const detail = s.missing ? " Missing " + s.missing.join(", ") + "." : "";
+        const reason = `[${s.rule}] ${s.rationale}${detail}`;
+        if (!groups.has(reason)) groups.set(reason, []);
+        groups.get(reason).push(role);
+      }
+    }
+    if (reuse.length) out(`  Reuse ${reuse.join(", ")}`);
+    for (const [reason, roles] of groups) {
+      const { disposition, source } = goal.signals[roles[0]];
+      const label = disposition[0].toUpperCase() + disposition.slice(1);
+      const binding = source && roles.length === 1 ? " from " + source : "";
+      out(`  ${label} ${roles.join(", ")}${binding}  ${reason}`);
+    }
+  }
+}
+
+async function measure(operation, file, flags, out) {
+  if (operation === "design" && !flags.brief) {
+    const plan = designMeasurement(await readBoundedJson(file, "measurement brief"));
+    if (flags.json) out(JSON.stringify(plan));
+    else summarizeMeasurement(plan, out);
+    return 0;
+  }
+  if (operation === "validate" && flags.brief) {
+    const result = validateMeasurement(await readBoundedJson(file, "measurement plan"),
+      await readBoundedJson(flags.brief, "measurement brief"));
+    if (flags.json) out(JSON.stringify(result));
+    else {
+      out(!result.valid ? "Invalid measurement plan" : result.ready ? "Valid measurement plan" : "Valid plan with unresolved decisions");
+      for (const issue of result.issues) out(`  ${issue.code} at ${issue.path}`);
+      if (result.issues.some(issue => issue.code === "plan.unsupported_version")) {
+        out("Review source paths and keySpace in the brief, then regenerate with measure design.");
+      }
+    }
+    return result.ready ? 0 : 1;
+  }
+  throw new UsageError("measure expects design <brief.json> or validate <plan.json> --brief <brief.json>");
+}
+
 async function run(argv) {
   const { positional, flags, supplied } = parse(argv);
   const out = (text = "") => process.stdout.write(`${text}\n`);
@@ -264,7 +332,7 @@ async function run(argv) {
   for (const flag of supplied) {
     if (flag !== "--json" && !COMMAND_FLAGS[command].includes(flag)) throw new UsageError(`${flag} is not supported by ${command}`);
   }
-  const arity = command === "score" ? 1 : command === "trace" ? 3 : 2;
+  const arity = command === "score" ? 1 : command === "trace" || command === "measure" ? 3 : 2;
   if (positional.length !== arity) throw new UsageError(`${command} expects ${arity - 1} positional argument(s)`);
   if (flags.params !== undefined && flags["params-file"] !== undefined) throw new UsageError("use --params or --params-file, not both");
   if (flags.captures && flags.html) throw new UsageError("supply one capture set or one HTML file");
@@ -278,6 +346,7 @@ async function run(argv) {
     ...(flags.timeoutMs ? { timeoutMs: flags.timeoutMs } : {}),
   };
 
+  if (command === "measure") return measure(target, extra, flags, out);
   if (command === "score") return score(flags, out);
 
   if (command === "corpus") {

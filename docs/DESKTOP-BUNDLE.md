@@ -56,6 +56,11 @@ npm run build:bundle
 npm run test:bundle
 ```
 
+Routine builds and checks use `output/bundle`. They leave the prepared files
+and checksums in `output/release` intact. To check a specific bundle, pass
+its path to `npm run test:bundle -- <path>` with its matching `server.json`
+alongside it.
+
 The build uses fflate with sorted paths and a fixed timestamp. Ajv and
 ajv-formats check the [official MCPB 0.3 schema](../scripts/vendor/mcpb/README.md)
 before packaging and after extraction. Hardwire also checks the complete

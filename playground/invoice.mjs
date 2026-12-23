@@ -7,6 +7,7 @@ if (shop) {
   const link = document.querySelector('.try-link');
   link.href = './form.html?sample=shop';
   link.textContent = 'Inspect shop ↗';
+  el('measure').hidden = false;
   el('subject').textContent = 'Same cart.';
   el('question').textContent = 'Different choices.';
   document.querySelector('.intro').textContent = 'Saved form only. No money moves.';

@@ -1,0 +1,49 @@
+{
+  "brief": "hardwire.measurement-brief/1",
+  "decision": {
+    "question": "Can shoppers safely delegate checkout?",
+    "owner": "Store team",
+    "action": "Keep checkout manual until confirmed outcomes can be reconciled.",
+    "population": "Checkout requests before routing",
+    "windowHours": 24
+  },
+  "policy": {"revision":"shop.1","permission":"granted"},
+  "panel": {
+    "panel":"hardwire.panel/1",
+    "origin":"https://shop.example.com",
+    "revision":"inferred/1",
+    "ports":[{"id":"place-order","kind":"payment","summary":"Place an order.","confirmation":"owner"}]
+  },
+  "goals": [
+    {
+      "id":"shop",
+      "template":"checkout",
+      "port":"place-order",
+      "why":"Compare completed orders per eligible checkout.",
+      "outcome":{"ref":"checkout.button","kind":"html","fact":"intent"}
+    },
+    {
+      "id":"celebration",
+      "template":"checkout",
+      "why":null
+    },
+    {
+      "id":"unsafe",
+      "template":"sign_in",
+      "why":"Check whether the session was established.",
+      "outcome":{"ref":"access.result","kind":"application","fact":"session_established","fields":["goal_id","occurred_at","email"]}
+    },
+    {
+      "id":"receipt",
+      "template":"invoice_payment",
+      "why":"Reconcile confirmed invoice settlements.",
+      "outcome":{"ref":"trace.success","kind":"trace","fact":"invoice_paid","fields":["goal_id","occurred_at","invoice_id"]}
+    },
+    {
+      "id":"settings",
+      "template":"preference_change",
+      "why":"Check whether saving changed the setting.",
+      "outcome":{"ref":"settings.save","kind":"application","fact":"unchanged"}
+    }
+  ]
+}

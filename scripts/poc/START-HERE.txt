@@ -1,0 +1,31 @@
+hardwire
+Agentic actions. Without the clicks.
+
+Private review
+
+Presenting to cofounders
+Read Hardwire-brief.pdf. Rehearse with PRESENTER.txt. The only ZIP you
+need for the meeting is Hardwire-offline-demo.zip. Extract it and run
+node start.mjs in Hardwire with Node 22 or newer. No internet is needed.
+Without Node, open Hardwire-replay.html and use the arrow keys.
+
+Running the five trials
+Give each outside developer only Hardwire-developer-pilot.zip before
+the attempt. Keep the walkthrough and starter until after scoring.
+Open Hardwire-observer.html locally. Follow VALIDATION.md. Save all
+filled notes and results outside this directory and the repository.
+
+Trying the integration
+After scoring, give developers Hardwire-integration.zip. Extract the
+whole folder and open README.md. The initial install uses the registry.
+
+Joining the team
+Extract Hardwire-source.zip and open README.md. Use the contributor
+path. This is a source snapshot without Git history.
+
+Checking the build
+VERIFICATION.txt identifies the source commit and completed checks.
+On macOS, run shasum -a 256 -c SHA256SUMS in this directory.
+On Linux, use sha256sum --check SHA256SUMS.
+From the original checkout, use npm run poc:verify -- <folder>.
+Checksums only test consistency. Confirm provenance separately.

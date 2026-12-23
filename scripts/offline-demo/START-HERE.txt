@@ -42,6 +42,10 @@ open external sites and need an internet connection.
     Compare the order with search and newsletter. Open Contract and MCP
     tool to see all three actions in the draft.
 
+12. Under Developer resources, choose Measure checkout completion. Compare
+    the browser receipt with the order ledger. Only the ledger covers both
+    routes in this synthetic design. No events are collected.
+
 The three actions change only local demo state. No accounts are connected
 and no money moves. Use synthetic or sanitized HTML. The form review checks
 a draft and never submits the form. Review real behavior and permissions

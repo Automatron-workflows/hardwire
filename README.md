@@ -2,38 +2,80 @@
 
 **Agentic actions. Without the clicks.**
 
-Turn a saved HTML form into an action contract. Check its inputs and approval
-rules, then generate an MCP tool description for your agent integration.
+An engineer removes user confirmation from an email preference. The input
+still validates. Should the change ship?
 
-The goal is simple: applications should tell agents what they can do, what each
-action changes and which approval it needs. Hardwire provides the format and
-checks. Your application supplies the authorized handler.
+Hardwire lets a team describe an action, review its declared effects and protect its
+approval rules in a pull request. The same contract generates a Model Context
+Protocol (MCP) tool description. Your application owns authorization and execution.
 
-[Review a form](https://automatron-workflows.github.io/hardwire/form.html)
-· [Try the three actions](https://automatron-workflows.github.io/hardwire/experiment.html)
-· [Watch the demo](https://automatron-workflows.github.io/hardwire/)
-· [Download](https://github.com/Automatron-workflows/hardwire/releases/tag/v0.9.0)
-· [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.Automatron-workflows/hardwire)
-· [Ask a question](https://github.com/Automatron-workflows/hardwire/discussions/categories/q-a)
+**In a first attempt study?** Use only the participant ZIP until you record
+your attempt. The guided paths below reveal the answers.
 
-[![Tests](https://github.com/Automatron-workflows/hardwire/actions/workflows/test.yml/badge.svg)](https://github.com/Automatron-workflows/hardwire/actions/workflows/test.yml)
-[![Browser](https://github.com/Automatron-workflows/hardwire/actions/workflows/browser.yml/badge.svg)](https://github.com/Automatron-workflows/hardwire/actions/workflows/browser.yml)
+| Your goal | Start here | Done when |
+| --- | --- | --- |
+| Protect one action in your app | [Integrate one action](#integrate-one-action) | You catch a consent change and restore a passing check. |
+| Join the engineering team | [Contribute to Hardwire](#contribute-to-hardwire) | You can explain why a new contract revision blocks an approved invoice. |
 
-[![Sign in, invoice payment and settings: interface navigation compared with direct actions](docs/assets/demo.gif)](https://automatron-workflows.github.io/hardwire/)
+[Three minute demo](docs/DEMO.md#presenter-script) · [Prepare a private review](MAINTAINING.md#prepare-a-private-review) · [Published v0.9.0](https://github.com/Automatron-workflows/hardwire/releases/tag/v0.9.0)
 
-Choose **Check inputs** on the sample form and try the
-team rule. Remove confirmation to see a valid contract fail the team's
-consent check. Restore it to get the [two file CI starter](examples/ci/README.md).
+## Integrate one action
 
-[Watch the captioned walkthrough](.github/assets/developer-pilot.mp4) · [Presenter script](docs/DEMO.md#presenter-script) · [Build the offline demo](docs/DEMO.md#take-the-demo-offline)
+For a private review, extract **Hardwire-integration.zip**. Use Node 22 or
+newer in the extracted folder. The first install needs registry access.
+The lockfile points to the exact Hardwire tarball in the ZIP.
+
+```sh
+npm ci --ignore-scripts
+npm run sample
+npm test
+```
+
+The saved form accepts `false`, rejects `"false"` and suggests the MCP tool
+`preferences`. Run `npm run sample -- --json` to inspect the draft. The two
+passing tests use a separate reviewed preference whose owner requires consent.
+
+Change `confirmation` from `user` to `none` in `contracts/preferences.json`.
+Run `npm run validate` and then `npm test`. The format permits this reversible
+write. The team test fails with “Email changes require user confirmation”.
+Restore `user` and rerun `npm test`. Pick one action your team would protect.
+
+Without the review ZIP, [try the public sample](https://automatron-workflows.github.io/hardwire/form.html)
+and follow the [two file starter](examples/ci/README.md) for the published version.
+Avoid the unrelated unscoped npm package.
+
+## Contribute to Hardwire
+
+Extract **Hardwire-source.zip** or use a checkout of the reviewed commit.
+Select Node 24.16.0 with `nvm use` if available. Node 22 or newer works.
+Run these commands from the directory containing this README.
+
+```sh
+npm ci --ignore-scripts
+npm run check:quick
+npm run experiment -- payment
+npm run dev
+```
+
+Open [the invoice](http://127.0.0.1:8787/playground/experiment.html#payment).
+Choose **Try invalid input**. Run the original request, cancel, then retry.
+Approve the exact €24 request.
+Then [trace the approval across a revision change](CONTRIBUTING.md#first-exercise).
+Stop the server with Ctrl+C. See the [module map](MAINTAINING.md#find-the-right-file)
+and [common setup problems](MAINTAINING.md#common-stops).
+
+## Explore the demo
+
+[![Sign in, invoice and settings in the illustrated demo](docs/assets/demo.gif)](https://automatron-workflows.github.io/hardwire/)
+
+[Watch the captioned walkthrough](.github/assets/developer-pilot.mp4) · [Try the three actions](https://automatron-workflows.github.io/hardwire/experiment.html) · [Build the offline demo](docs/DEMO.md#take-the-demo-offline)
+
+Use the local links below for this review revision. The public v0.9.0 package
+predates the checkout and measurement work.
 
 ## Try a form in your browser
 
-For an independent trial, use the [pilot kit](docs/DEMO.md#independent-pilot)
-before watching the walkthrough. [Try the public sample](https://automatron-workflows.github.io/hardwire/form.html)
-without installation. For a guided review of this branch, run
-`npm ci --ignore-scripts` and `npm run dev` with Node 22 or newer.
-[Open the local sample](http://127.0.0.1:8787/playground/form.html)
+With `npm run dev` running, [open the local sample](http://127.0.0.1:8787/playground/form.html)
 and choose **Check inputs**. See why a checkbox accepts `false` and rejects `"false"`.
 Open **Contract and MCP tool** to inspect the draft. Under **Developer resources**,
 [simulate a choice field](docs/DEMO.md#choice-simulation) to see how changing
@@ -77,6 +119,28 @@ Run an action, try invalid input and inspect the result if you want the details.
 These use the real validator and fixed local JavaScript handlers. Google sign in
 is simulated and no money moves. The film illustrates the idea; it is not a speed
 benchmark. [Run all three in your terminal](docs/EXPERIMENT.md).
+
+## Decide what to measure
+
+Should a team offer delegated checkout? A Buy button shows intent.
+An order ledger can establish completion. The measurement planner in this
+review build helps an agent decide which records to reuse, which events to
+design and when to ask for evidence or skip collection.
+
+With `npm run dev` running, [compare the two checkout routes](http://127.0.0.1:8787/playground/measurement.html).
+Switch from the browser receipt to the order ledger. Open **Inspect plan**
+to see which records the store can reuse and download the brief and plan.
+
+```sh
+node src/cli.mjs measure design examples/measurement/product.json
+node src/cli.mjs measure design examples/measurement/checkout.json --json > plan.json
+node src/cli.mjs measure validate plan.json --brief examples/measurement/checkout.json
+```
+
+The [agent playbook](docs/MEASUREMENT-PLAYBOOK.md) covers sign in, invoice
+payment, settings, orders and refunds. The [format and examples](docs/MEASUREMENT.md)
+include optional GA4 and PostHog mappings. Everything runs locally.
+No events are collected or sent.
 
 ## Put it in an MCP client
 
@@ -167,15 +231,11 @@ reproducible bugs and verified client setups are useful
 
 If Hardwire is useful to you, star the repository to find it again.
 
-## Build and explore
+## Maintainer resources
 
-```sh
-git clone https://github.com/Automatron-workflows/hardwire.git
-cd hardwire
-npm ci --ignore-scripts
-npm run check:quick
-npm run dev
-```
+[![Tests](https://github.com/Automatron-workflows/hardwire/actions/workflows/test.yml/badge.svg)](https://github.com/Automatron-workflows/hardwire/actions/workflows/test.yml)
+[![Browser](https://github.com/Automatron-workflows/hardwire/actions/workflows/browser.yml/badge.svg)](https://github.com/Automatron-workflows/hardwire/actions/workflows/browser.yml)
+[MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.Automatron-workflows/hardwire) · [Ask a question](https://github.com/Automatron-workflows/hardwire/discussions/categories/q-a)
 
 [Daily development and maintainer handoff](MAINTAINING.md) includes the next task,
 file map, release steps and launch routine. Run `npm run check` before merging.

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Hardwire | Offline walkthrough</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; color:#eeefeb; background:#101010; font:16px/1.45 Arial,Helvetica,sans-serif }
+main { max-width:1420px; margin:auto; padding:0 3vw }
+footer,nav { display:flex; align-items:center; gap:12px }
+small { display:block; font-size:13px; color:#bdd7aa; margin-bottom:4px }
+img { display:block; width:100%; height:calc(100dvh - 125px); object-fit:contain }
+footer { border-top:1px solid #363931; justify-content:space-between; padding:14px 0 }
+p { max-width:70ch; margin:0; text-wrap:pretty }
+button { min-width:90px; min-height:46px; border:1px solid #626e59; border-radius:30px; background:none; color:inherit; font:inherit; cursor:pointer }
+#next { background:#c5dfb1; color:#161a14; border:0 }
+button:focus-visible { outline:2px solid #d5efbd; outline-offset:3px }
+button:disabled { opacity:.4; cursor:default }
+#position { min-width:56px; text-align:center; font-variant-numeric:tabular-nums }
+@media (max-width:760px) {
+ main { padding:0 5vw }
+ img { height:68dvh }
+ footer { display:block }
+ nav { justify-content:center; margin-top:1.2em }
+}
+</style>
+<main>
+<div id="frames"><!-- captures --></div>
+<footer>
+  <div><small>Offline walkthrough · Captured examples</small><p id="caption" role="status"></p></div>
+  <nav aria-label="Walkthrough">
+    <button id="back">Back</button>
+    <span id="position"></span>
+    <button id="next">Next</button>
+  </nav>
+</footer>
+</main>
+<script>
+const frames = [...document.querySelectorAll('picture')];
+const back = document.querySelector('#back'), next = document.querySelector('#next');
+let current = 0;
+function show(i) {
+  current = Math.max(0, Math.min(i, frames.length - 1));
+  frames.forEach((frame, j) => frame.hidden = current !== j);
+  document.querySelector('#position').textContent = (current + 1) + ' / ' + frames.length;
+  document.querySelector('#caption').textContent = frames[current].querySelector('img').alt;
+  back.disabled = current === 0;
+  next.textContent = current === frames.length - 1 ? 'Replay' : 'Next';
+}
+next.onclick = () => show((current + 1) % frames.length);
+back.onclick = () => show(current - 1);
+document.addEventListener('keydown', event => {
+  if (event.altKey || event.metaKey || event.ctrlKey) return;
+  if (event.key === 'ArrowRight') show(current + 1);
+  if (event.key === 'ArrowLeft') show(current - 1);
+  if (event.key === 'Home') show(0);
+  if (event.key === 'End') show(frames.length - 1);
+});
+show(0);
+</script>
+</html>

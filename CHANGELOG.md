@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased
+
+* Prepare a private review from one local commit with `npm run poc:prepare`.
+  Verify the presenter kit, independent task, integration starter and source
+  with `npm run poc:verify -- <folder>`. Added separate first tasks for app
+  engineers and contributors.
+* Routine desktop checks now use `output/bundle` to preserve prepared release
+  checksums. Explicit bundle paths and the release layout remain supported.
+
+* Compare checkout coverage from a browser receipt and an order ledger in
+  the [local playground](docs/MEASUREMENT.md#try-a-decision). Inspect the
+  planner decisions and download the matching brief and plan.
+* Added local measurement design and plan validation through `hardwire measure`
+  and `hardwire/measurement`. The [playbook](docs/MEASUREMENT-PLAYBOOK.md)
+  covers human and delegated goals. Existing panel, trace and MCP formats stay unchanged.
+* Measurement plans and rules now use version 2. Version 1 briefs remain
+  readable. Review source route coverage and request identifiers before
+  [regenerating an early plan](docs/MEASUREMENT.md#migrating-an-early-draft).
+
 ## 0.10.0 candidate
 
 * Preserve purchase and preference signals across recognized hidden request tokens and simple caption wrappers. A conflicting accessible label blocks automatic payment classification.

@@ -27,6 +27,42 @@ to main and run `git pull --ff-only`, then create a branch for the next change.
 Run `npm ci --ignore-scripts` when the lockfile changes. Keep unfinished work on
 its branch; do not reset it just to follow this guide.
 
+## Prepare a private review
+
+Use a local Git checkout, the pinned Node version, npm registry access and
+Google Chrome. Set `CHROME_PATH` when needed. Review the intended files and
+commit them locally first. The command packages only the selected Git commit.
+It refuses tracked edits and leaves untracked files out. No push is needed.
+
+```sh
+npm ci --ignore-scripts
+npm run poc:prepare
+```
+
+Open `START-HERE.txt` in the printed folder under `output/poc/`. Each build
+gets a new folder named with its commit prefix and a unique suffix. To
+recheck it, run `npm run poc:verify -- <folder>` with that path. Keep the
+original checksums. A match establishes consistency only.
+
+| Recipient | Give them |
+| --- | --- |
+| Cofounders | `Hardwire-offline-demo.zip` with the brief, live demo, presenter notes and captured replay |
+| Each outside developer before scoring | Only `Hardwire-developer-pilot.zip` |
+| Integrator after scoring | `Hardwire-integration.zip` with a locked local package and the consent test |
+| New teammate | `Hardwire-source.zip` and the commit in `VERIFICATION.txt` |
+| Facilitator | `Hardwire-observer.html` and `VALIDATION.md` kept privately |
+
+The build runs the full check and Chrome against an extracted source snapshot.
+It installs the actual starter tarball, demonstrates the failing check and
+recovery, tests both extracted kits and verifies the replay offline. The
+verification report records the expected corpus failure separately.
+If a step fails, correct the source or environment and rebuild. Never mix
+files from separate runs. Save trial results outside the checkout.
+
+The one page brief is a checked in asset. To edit it, use Python 3 with
+ReportLab 4.4.9 and run `python3 scripts/poc/brief.py`. Check the rendered
+page and commit both files. Reviewers need no Python installation.
+
 ## A useful daily session
 
 | Time | Action | Leave behind |
@@ -53,6 +89,8 @@ that order.
 | Corpus evidence | `examples/corpus/`, `src/score.mjs` | `node --test test/corpus.test.mjs test/score.test.mjs` |
 | Sign in, invoice, settings | `playground/comparison.mjs`, `playground/experiment-model.mjs` | `npm run experiment` and `node --test test/comparison.test.mjs test/experiment.test.mjs` |
 | Desktop archive | `scripts/bundle-archive.mjs`, `scripts/vendor/mcpb/` | `node --test test/bundle-archive.test.mjs` then build and test the bundle |
+| Private review | `scripts/poc/` | `node --test test/poc.test.mjs`, then `npm run poc:prepare` on the intended commit |
+| Measurement design | `src/measurement.mjs`, `examples/measurement/` | `npm run test:measurement` |
 | Offline demo | `scripts/build-demo.mjs` and `examples/demo/assets.mjs` | `npm run build:demo` then `node --test test/integration/offline-demo.test.mjs` |
 | Visual experience | `playground/art.mjs`, `app.mjs`, `experiment.mjs`, CSS | `npm run dev`, then the checks in [CONTRIBUTING.md](CONTRIBUTING.md); `npm run test:browser` locks the form review, experiment and film primitives in headless Chrome |
 | MCP tools | `src/toolkit.mjs`, `src/mcp-server.mjs` | `npm run test:mcp` |
@@ -79,7 +117,7 @@ provides separate guided demo and participant archives. These downloads
 expire. Only the release workflows below publish a version and registry entry.
 
 After merging, GitHub Pages builds and deploys from main. Check the `playground`
-workflow and all six public pages. A source merge leaves existing downloadable
+workflow and all seven public pages. A source merge leaves existing downloadable
 packages intact. Roll back a source or site change with
 a reviewed revert, keeping published packages immutable.
 

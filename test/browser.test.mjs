@@ -34,6 +34,8 @@ test('browser entry graph contains only relative portable modules', async () => 
   }
   await visit(new URL('../src/browser.mjs', import.meta.url));
   assert.equal(seen.size, 6);
+  await visit(new URL('../src/measurement.mjs', import.meta.url));
+  assert.equal(seen.size, 9);
 });
 
 test('playground completes inference, argument rejection, approval review and MCP export', async () => {
@@ -79,7 +81,8 @@ test('browser preference draft and tool match the installed command example', as
 test('static build includes the runnable portable graph and only allowlisted files', async () => {
   execFileSync(process.execPath, [fileURLToPath(new URL('../scripts/build-playground.mjs', import.meta.url))]);
   const output = new URL('../output/playground/', import.meta.url);
-  assert.deepEqual((await readdir(output)).sort(), ['.nojekyll', 'LICENSE', 'assets', 'choices.html', 'examples', 'experiment.html', 'form.html', 'index.html', 'invoice.html', 'playground', 'policy.html', 'src']);
+  assert.deepEqual((await readdir(output)).sort(), ['.nojekyll', 'LICENSE', 'assets', 'choices.html', 'examples', 'experiment.html', 'form.html', 'index.html', 'invoice.html', 'measurement.html', 'playground', 'policy.html', 'src']);
+  assert.deepEqual(await readdir(new URL('examples/measurement/', output)), ['coverage.json']);
   assert.deepEqual(await readdir(new URL('assets/', output)), ['demo.png']);
   const html = await readFile(new URL('index.html', output), 'utf8');
   assert.match(html, /\.\/playground\/app\.mjs/);

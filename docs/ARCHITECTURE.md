@@ -20,6 +20,7 @@ flowchart TD
 | --- | --- | --- |
 | `panel-schema.mjs` | Normalize contracts, enforce confirmation floors, validate arguments and declared results, summarize declarations | None |
 | `infer-html.mjs` | Extract candidate actions from static HTML and create reviewable drafts | None |
+| `measurement-brief.mjs`, `measurement.mjs`, `measurement-contracts.mjs` | Check bounded briefs, decide which signals to design, generate schemas and review measurement plans | None |
 | `mcp.mjs`, `score.mjs`, `canonical.mjs` | Compile descriptions, compare contracts and encode bounded JSON | None |
 | `browser.mjs` | Export portable functions and async panel hashing through Web Crypto | Platform hashing only |
 | `panel.mjs`, `trace.mjs` | Preserve the synchronous Node API and build or check trace digests | Node cryptography |
@@ -28,6 +29,7 @@ flowchart TD
 | `playground/model.mjs`, `worker.mjs` | Inspect bounded input and check arguments using the portable core | Worker messaging only |
 | `playground/form.mjs` | Review HTML as text, compare JSON samples and inspect one selected output at a time | Browser memory, DOM and explicit clipboard writes. The demo server and static build package the synthetic shop HTML as a string module. |
 | `playground/policy.mjs` | Normalize a copy of the CI example and preview the team consent rule | Reads one bundled JSON asset from the same origin. No form content or execution |
+| `playground/measurement.mjs` | Compare the browser receipt and order ledger using the portable measurement planner and validator | Reads the bundled coverage brief from the same origin. Renders two synthetic designs and offers explicit JSON downloads |
 | `playground/comparison.mjs` | Validate and dispatch fixed session, invoice and preference handlers; bind approval to exact requests | Local fixtures and call records |
 | `playground/experiment-model.mjs`, `experiment.mjs` | Review requests, collect explicit local approval and show fixture results | Browser memory and DOM |
 | `examples/experiment.mjs` | Exercise all three handlers and assert rejection, result and duplicate behavior | Local fixtures and stdout |
@@ -41,6 +43,19 @@ polyfills, package dependencies, filesystem or network adapter. Its
 `panelDigestAsync` produces the same SHA256 value as Node's synchronous
 `panelDigest`. Both hash the same canonical normalized panel. Platform crypto
 provides hashing in both environments.
+
+## Measurement boundary
+
+The [measurement planner](MEASUREMENT.md) is a separate portable library entry
+and CLI command. A host agent supplies the reviewed decision, policy and
+source descriptions. A normalized panel can identify an action for discovery.
+Neither action declarations nor trace status can establish a measured outcome.
+The planner checks source coverage and a common request identifier across
+each goal before generating its contracts. The validator evaluates each role
+against the original brief, checks supplied
+contracts and reports validity separately from readiness. The static allowlist
+includes the portable modules. The film and fixtures never load them.
+Destination examples are inert data. No analytics SDK or new MCP tool is involved.
 
 ## Playground data flow
 
@@ -125,6 +140,14 @@ The desktop build stages the production install separately. The archive
 adapter validates the pinned manifest schema and rejects ambiguous paths
 before extraction. It handles Hardwire bundles only. The pilot observer
 sheet is a standalone local file outside the static site and both demo ZIPs.
+
+The local review builder takes a Git archive of one commit and runs the
+checks on its extracted source. It adds the decision brief, presenter notes
+and offline captures only to the private guided copy. Neither the public
+site nor the independent participant kit receives these files. The integration
+ZIP contains a locked consumer project with the reviewed tarball. The review
+folder is exposed only after all checks pass. Routine bundle builds write to
+`output/bundle`. Only release preparation stages files in `output/release`.
 
 ## Verification and remaining scope
 

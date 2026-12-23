@@ -6,6 +6,10 @@ No account, hosted service, model or API key is required for Hardwire itself.
 
 ## Choose a path
 
+For the private review, start in the extracted `Hardwire-integration.zip`
+and use its README. Keep the included lockfile and local tarball together.
+The public commands below use the earlier release.
+
 | If you want to... | Start here | Time |
 | --- | --- | --- |
 | See the idea before installing anything | [Run the three action experiment](https://automatron-workflows.github.io/hardwire/experiment.html) | 2 minutes |
