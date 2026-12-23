@@ -113,7 +113,7 @@ async function checkForm(page, url) {
   await page.click('#run');
   await waitPhase(page, 'complete');
   await page.click('#replay-scenes');
-  assert.equal(await page.getAttribute('[data-scenario="signin"]', 'aria-pressed'), 'true');
+  assert.equal(await page.getAttribute('button[data-scenario="signin"]', 'aria-pressed'), 'true');
   await page.click('button[data-scenario="settings"]');
   await page.click('#run');
   await waitPhase(page, 'complete');
@@ -389,7 +389,7 @@ async function main() {
 
     await reload(page, url);
     assert.equal(await feedback(page), 'Signed out');
-    assert.equal(await page.getAttribute('[data-scenario="signin"]', 'aria-pressed'), 'true');
+    assert.equal(await page.getAttribute('button[data-scenario="signin"]', 'aria-pressed'), 'true');
     assert.deepEqual(await page.evaluate(() => {
       const region = document.querySelector('#feedback');
       return { role: region.getAttribute('role'), live: region.getAttribute('aria-live') };
@@ -415,16 +415,16 @@ async function main() {
     }
     assert.deepEqual(tabOrder.map(entry => entry.label), [
       'hardwire', 'Watch ↗', 'Sign in', 'Invoice', 'Settings',
-      'Run action', 'Try invalid input', 'Inputs & code', 'Reset experiment', 'Review a form ↗', 'GitHub ↗',
+      'Review sign in', 'Try invalid input', 'Inputs & code', 'Reset experiment', 'Review a form ↗', 'GitHub ↗',
     ]);
     assert.ok(tabOrder.every(entry => entry.outline === 'solid 2px'), JSON.stringify(tabOrder));
 
     // Scene selection is keyboard driven and keeps focus on the selection.
-    await page.locator('[data-scenario="payment"]').focus();
+    await page.locator('button[data-scenario="payment"]').focus();
     await page.keyboard.press('Enter');
     assert.deepEqual(await focus(page), { id: '', scenario: 'payment', insideDialog: false });
-    assert.equal(await page.getAttribute('[data-scenario="payment"]', 'aria-pressed'), 'true');
-    assert.equal(await page.getAttribute('[data-scenario="signin"]', 'aria-pressed'), 'false');
+    assert.equal(await page.getAttribute('button[data-scenario="payment"]', 'aria-pressed'), 'true');
+    assert.equal(await page.getAttribute('button[data-scenario="signin"]', 'aria-pressed'), 'false');
     assert.equal(await page.textContent('#object-title'), '€24.00');
     assert.equal(await feedback(page), 'Unpaid');
 
@@ -478,7 +478,7 @@ async function main() {
     await page.locator('#account').fill('other');
     await page.keyboard.press('Escape');
     assert.equal(await feedback(page), 'Signed out');
-    assert.equal(await page.textContent('#run'), 'Run action');
+    assert.equal(await page.textContent('#run'), 'Review sign in');
     await page.locator('#run').focus();
     await page.keyboard.press('Enter');
     await waitPhase(page, 'error');
@@ -498,13 +498,16 @@ async function main() {
     await page.keyboard.press('Enter');
     await waitPhase(page, 'idle');
     assert.equal(await page.textContent('#object-title'), '€24.00');
-    assert.equal(await page.getAttribute('[data-scenario="payment"]', 'aria-pressed'), 'true');
+    assert.equal(await page.getAttribute('button[data-scenario="payment"]', 'aria-pressed'), 'true');
 
     // Invoice rejection, review and approval.
     await page.locator('#invalid').focus();
     await page.keyboard.press('Enter');
     await waitPhase(page, 'error');
-    assert.equal(await feedback(page), 'Blocked. This invoice is exactly €24.00.');
+    assert.match(await feedback(page), /€25\.00.*blocked.*€24\.00/);
+    assert.equal(JSON.parse(await page.textContent('#request')).amount, 2500);
+    assert.equal(await page.inputValue('#amount'), '24.00');
+    assert.equal(await page.textContent('#record'), 'No action executed.');
     await page.locator('#run').focus();
     await page.keyboard.press('Enter');
     await waitPhase(page, 'review');
@@ -513,6 +516,8 @@ async function main() {
     await page.keyboard.press('Enter');
     await waitPhase(page, 'complete');
     assert.equal(await feedback(page), 'Paid locally');
+    await page.press('button[data-scenario="payment"]', 'Enter');
+    assert.equal(await feedback(page), 'Paid locally', 'Selecting the current example must not reset its result');
     await page.press('#inspect', 'Enter');
     assert.ok(await page.isVisible('#result'));
     assert.equal(await page.textContent('#state'), 'Paid locally');
@@ -523,7 +528,7 @@ async function main() {
     await page.press('#run', 'Enter');
     await waitPhase(page, 'idle');
     assert.equal(await page.textContent('#object-title'), 'Marketing emails');
-    assert.equal(await page.getAttribute('[data-scenario="settings"]', 'aria-pressed'), 'true');
+    assert.equal(await page.getAttribute('button[data-scenario="settings"]', 'aria-pressed'), 'true');
 
     // Settings complete without approval, then reset.
     await page.locator('#run').focus();
@@ -536,7 +541,7 @@ async function main() {
     await page.keyboard.press('Enter');
     await waitPhase(page, 'idle');
     assert.equal(await feedback(page), 'On');
-    assert.equal(await page.textContent('#run'), 'Run action');
+    assert.equal(await page.textContent('#run'), 'Turn emails off');
     assert.deepEqual(await focus(page), { id: 'reset', scenario: null, insideDialog: false });
 
     // The inspector traps Tab, Escape closes it and returns focus to its opener.
@@ -619,6 +624,41 @@ async function main() {
       await page.keyboard.press('Escape');
     }
 
+    // A user edit, unlike the invalid sample, needs a direct recovery path.
+    // Neither the route nor the receipt should complete during a review.
+    await reload(page, url + '#payment');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const receipt = () => page.locator('#scene .after-mark').evaluate(el => getComputedStyle(el).opacity);
+    const top = async id => (await page.locator(id).boundingBox()).y;
+    const initialTop = await top('#run');
+    await page.press('#inspect', 'Enter');
+    const closeTop = await top('#close');
+    await page.press('[aria-controls="code"]', 'Enter');
+    assert.equal(await top('#close'), closeTop);
+    await page.press('[aria-controls="inputs"]', 'Enter');
+    await page.fill('#amount', '26');
+    await page.press('#use-inputs', 'Enter');
+    await page.press('#run', 'Enter');
+    await waitPhase(page, 'error');
+    assert.match(await feedback(page), /€26\.00.*blocked.*€24\.00/);
+    assert.equal(await receipt(), '0');
+    assert.equal(await top('#run'), initialTop);
+    await page.press('#run', 'Enter');
+    assert.equal((await focus(page)).id, 'amount');
+    assert.equal(await page.getAttribute('#amount', 'aria-invalid'), 'true');
+    await page.fill('#amount', '24.00');
+    assert.equal(await page.getAttribute('#amount', 'aria-invalid'), 'false');
+    await page.press('#use-inputs', 'Enter');
+    await page.press('#run', 'Enter');
+    await waitPhase(page, 'review');
+    assert.equal(await top('#run'), initialTop);
+    assert.equal(await receipt(), '0');
+    assert.equal(await page.textContent('#record'), 'No action executed.');
+    await page.press('#run', 'Enter');
+    await waitPhase(page, 'complete');
+    assert.equal(await receipt(), '1');
+    assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
     assert.deepEqual(pageErrors, []);
 
     await checkApprovalGestures(page, url);

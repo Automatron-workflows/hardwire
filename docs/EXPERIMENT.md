@@ -6,8 +6,11 @@ invalid request before local state changes.**
 [Open the experiment](https://automatron-workflows.github.io/hardwire/experiment.html).
 After Settings, choose **Review a form** to inspect the inferred version of the
 same preference, or **Replay** to return to sign in. [Demo script](DEMO.md).
-Choose sign in, invoice payment or settings. Run the action, review any requested
-approval, then inspect its result. Reset and try an invalid input.
+Choose sign in, invoice payment or settings. Follow the line from the request
+to the badge, receipt or email switch. A rejection stops at the cross. The
+lock means the request still needs consent. A check appears when the local
+handler finishes. Selecting the current scene preserves the result. Use
+**Reset** to start it again.
 
 The experiment executes fixed local JavaScript handlers through Hardwire's real
 validator. No app, account, payment provider, model or API key is needed.
@@ -57,12 +60,16 @@ npm run demo
 
 Open `http://127.0.0.1:8787/playground/experiment.html`.
 
-1. **Sign in:** change `demo` to another account. Run it. The account stays signed
-   out. Restore `demo`, run again and explicitly approve the local session.
-2. **Invoice:** change €24.00 to €25.00. Run it. The invoice stays unpaid. Restore
-   €24.00, run again and approve the displayed invoice, amount and recipient.
-3. **Settings:** use **Try invalid input** to submit the string `"false"` instead
-   of a boolean. The setting stays on. Run the normal request to turn it off.
+1. In **Sign in**, change `demo` to another account and choose **Review sign in**.
+   The account stays signed out. Restore `demo`, review the request again and
+   explicitly allow the local session.
+2. In **Invoice**, choose **Try invalid input** to see a €25.00 request rejected
+   against the €24.00 invoice. The sample leaves the original amount ready
+   to review. If you enter an invalid amount yourself, choose **Edit inputs**
+   to return to the rejected field. Restore €24.00, review again and approve
+   the displayed invoice, amount and recipient.
+3. In **Settings**, use **Try invalid input** to submit the string `"false"` instead
+   of a boolean. The setting stays on. Choose **Turn emails off** to change it.
 
 Open **Inputs & code** to edit the request, then choose **Use these inputs**.
 **Code** shows one item at a time. Select the request, MCP tool or full
@@ -86,19 +93,21 @@ open for a named screen reader and an outside report.
 
 Reproduce with `npm run demo`, then use Tab, Enter and Escape:
 
-1. Tab reaches the two header links, the three scenario buttons, **Run action**,
+1. Tab reaches the two header links, the three scenario buttons, **Review sign in**,
    **Try invalid input**, **Inputs & code** and **Reset experiment**, each with a
    visible 2px focus outline. A scenario button keeps focus after selection.
 2. **Try invalid input** leaves focus on its button and reports the rejection.
-   **Run action** moves to review; approving reports "Signed in" or "Paid
-   locally"; **Next example** advances through the scenes in order.
+   **Review sign in** and **Review invoice** each open a review. Approval
+   reports “Signed in” or “Paid locally”. **Next example** advances to the
+   next scene. **Turn emails off** applies the reversible choice directly.
 3. **Inputs & code** moves focus into the dialog. Tab stays inside it. Escape
-   closes it and returns focus to **Inputs & code**; **Use these inputs** returns
-   focus to **Run action**.
+   closes it and returns focus to its opener. **Use these inputs** returns
+   focus to the primary button.
 4. **Reset experiment** keeps focus on the reset button and restores the initial
    state.
 
-Measured in the same browser:
+The following measurements describe the November layout. The current
+primary button adapts to the available width.
 
 - With `prefers-reduced-motion: reduce`, the route and result artwork report a
   `0s` transition and no animation. Normal motion keeps the 0.55s route

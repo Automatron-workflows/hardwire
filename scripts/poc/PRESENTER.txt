@@ -13,14 +13,15 @@ allowed? Hardwire gives developers a contract they can check before a change
 ships. The animation illustrates the idea. Let's test the actual rules.”
 
 0:25    Stop a payment
-Run sign in, allow the local session and choose Next example. On Invoice,
-choose Try invalid input. Run the original, Cancel, then run again and approve.
+Choose Review sign in, allow the local session and choose Next example.
+Choose Try invalid input. Choose Review invoice, Cancel, then review again
+and approve.
 “The app only allows this €24 invoice. €25 fails. Cancelling leaves it unpaid.
 Only the exact request with owner approval changes the local state. There's
 no connected account or payment. These examples are independent.”
 
 1:10    Start a contract
-Choose Next example. Turn off marketing emails with Run action. Choose
+Choose Next example, then Turn emails off. Choose
 Review a form, Check inputs, then Contract and MCP tool. Press Escape.
 “HTML tells us a checkbox needs a boolean. Text that looks like false fails.
 This draft can describe a tool to an agent. The application owner still has
