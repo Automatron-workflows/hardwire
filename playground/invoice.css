@@ -1,4 +1,5 @@
 @import url('./choices.css');
+#measure:not([hidden]) { display: inline-flex; align-items: center; font-size: 14px; }
 .flow { grid-template-columns: 1fr .55fr 1fr; }
 .flow strong { display: block; font-size: clamp(20px,4.2vw,32px); letter-spacing: -.045em; font-weight: 400; margin-top: 12px; color: #eef1ea; }
 #approval { color: #d3e6c1; margin: 12px 0; }

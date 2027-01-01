@@ -1,0 +1,106 @@
+{
+  "brief": "hardwire.measurement-brief/1",
+  "decision": {
+    "question": "Which account tasks should support delegation?",
+    "owner": "Account team",
+    "action": "Review low completion and human recovery by task before expanding delegation.",
+    "population": "Eligible account task requests before routing, excluding internal tests",
+    "windowHours": 1
+  },
+  "policy": {
+    "revision": "accounts.1",
+    "permission": "granted",
+    "destinations": ["posthog"]
+  },
+  "goals": [
+    {
+      "id": "access",
+      "template": "sign_in",
+      "why": "Check whether users gain access without manual recovery.",
+      "start": {
+        "ref": "access.intake",
+        "kind": "existing",
+        "fact": "eligible_start",
+        "fields": ["goal_id", "started_at", "initial_path"],
+        "paths": ["human", "assisted", "delegated"],
+        "keySpace": "access.request"
+      },
+      "outcome": {
+        "ref": "auth.established",
+        "kind": "application",
+        "fact": "session_established",
+        "fields": ["goal_id", "occurred_at"],
+        "paths": ["human", "assisted", "delegated"],
+        "keySpace": "access.request"
+      },
+      "resolution": {
+        "ref": "access.resolved",
+        "kind": "existing",
+        "fact": "journey_resolved",
+        "fields": ["goal_id", "resolved_at", "status", "handoff", "recovered", "approval_failed", "duplicate_effect"],
+        "paths": ["human", "assisted", "delegated"],
+        "keySpace": "access.request"
+      }
+    },
+    {
+      "id": "billing",
+      "template": "invoice_payment",
+      "why": "Review duplicate charges and unsuccessful attempts before expanding delegated payment.",
+      "start": {
+        "ref": "billing.intake",
+        "kind": "existing",
+        "fact": "eligible_start",
+        "fields": ["goal_id", "started_at", "initial_path"],
+        "paths": ["human", "assisted", "delegated"],
+        "keySpace": "billing.request"
+      },
+      "outcome": {
+        "ref": "ledger.paid",
+        "kind": "existing",
+        "fact": "invoice_paid",
+        "fields": ["goal_id", "occurred_at", "invoice_id"],
+        "paths": ["human", "assisted", "delegated"],
+        "keySpace": "billing.request"
+      },
+      "resolution": {
+        "ref": "billing.resolved",
+        "kind": "existing",
+        "fact": "journey_resolved",
+        "fields": ["goal_id", "resolved_at", "status", "handoff", "recovered", "approval_failed", "duplicate_effect"],
+        "paths": ["human", "assisted", "delegated"],
+        "keySpace": "billing.request"
+      }
+    },
+    {
+      "id": "notifications",
+      "template": "preference_change",
+      "why": "Assess persisted changes without collecting preference values.",
+      "destination": "posthog",
+      "start": {
+        "ref": "preferences.intake",
+        "kind": "existing",
+        "fact": "eligible_start",
+        "fields": ["goal_id", "started_at", "initial_path"],
+        "paths": ["human", "assisted", "delegated"],
+        "keySpace": "notifications.request"
+      },
+      "outcome": {
+        "ref": "preferences.commit",
+        "kind": "application",
+        "fact": "preference_changed",
+        "fields": ["goal_id", "occurred_at", "subject_key"],
+        "delivery": "server",
+        "paths": ["human", "assisted", "delegated"],
+        "keySpace": "notifications.request"
+      },
+      "resolution": {
+        "ref": "preferences.resolved",
+        "kind": "existing",
+        "fact": "journey_resolved",
+        "fields": ["goal_id", "resolved_at", "status", "handoff", "recovered", "approval_failed", "duplicate_effect"],
+        "paths": ["human", "assisted", "delegated"],
+        "keySpace": "notifications.request"
+      }
+    }
+  ]
+}

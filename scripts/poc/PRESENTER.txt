@@ -1,0 +1,78 @@
+hardwire  /  Three minute private demo
+
+Before the meeting
+Extract the whole ZIP. In the Hardwire folder run node start.mjs with Node 22
+or newer. Open the first URL. The server chooses a free local port. Keep the
+terminal open. Use the included samples. Hide notifications and set browser
+zoom to 100%. Have Hardwire-replay.html and the one page brief ready.
+
+0:00    The question
+Show one loop, pause, then choose Try it.
+“If an agent can ask an app to pay an invoice, who decides which amount is
+allowed? Hardwire gives developers a contract they can check before a change
+ships. The animation illustrates the idea. Let's test the actual rules.”
+
+0:25    Stop a payment
+Choose Review sign in, allow the local session and choose Next example.
+Choose Try invalid input. Choose Review invoice, Cancel, then review again
+and approve.
+“The app only allows this €24 invoice. €25 fails. Cancelling leaves it unpaid.
+Only the exact request with owner approval changes the local state. There's
+no connected account or payment. These examples are independent.”
+
+1:10    Start a contract
+Choose Next example, then Turn emails off. Choose
+Review a form, Check inputs, then Contract and MCP tool. Press Escape.
+“HTML tells us a checkbox needs a boolean. Text that looks like false fails.
+This draft can describe a tool to an agent. The application owner still has
+to confirm what it changes, who can approve it and whether it can be undone.”
+
+1:45    Catch the change
+Choose Try a team rule. Remove confirmation. Pause on Valid and Blocked.
+Restore confirmation. Point to Get the CI starter.
+“Here is a separate reviewed preference. It's reversible, so the format
+allows this change. The team requires consent. Their test would stop this
+pull request. Developers can put these two files in their own project.”
+
+2:20    Decide what counts
+Choose Review a form in the header. Open Developer resources, then Measure
+checkout completion. Choose Try the order ledger.
+“Approval doesn't tell us whether someone got what they asked for. A browser
+receipt misses delegated orders. In this example the order ledger covers
+both paths. We can design a comparison of paid orders within 24 hours.
+No events were collected.”
+
+2:45    Ask for a decision
+“Can we commit two weeks, one person to observe five outside developers and
+one to review a real action with an app owner? Let's book day 14 now.”
+Use the brief to agree on the decision rule. Name the two owners.
+
+If the live demo stalls
+Open Hardwire-replay.html. Choose a chapter to pick up where you left off.
+Use Left and Right to step through it. Home starts over. End shows the ledger.
+Choose View capture to show the original screen. Escape closes it.
+Watch.mp4 covers the core actions, form and consent rule with captions.
+Use the Checkout chapter in the replay for the measurement ending.
+If the browser is unavailable, open the PDF and talk through its example.
+To reset live, reopen the first printed URL and choose Try it. On a single
+action use Reset. Close an inspector with Escape. Press Ctrl+C to stop.
+
+Likely questions
+
+Why add this if we already have tests and MCP?
+The same reviewed declaration feeds argument checks and a tool description.
+A small team test catches a policy change separately. The trial asks whether
+that is worth maintaining alongside existing tests.
+
+Can a model use the generated tool to make a payment?
+No. The five inspection tools handle supplied data. The app owns the handler,
+identity, permissions and real approvals. Only fixed local fixtures run here.
+
+How reliable is inference?
+Four of six synthetic cases reach 80. The settings case lacks proof that the
+change can be undone. The shop misses sign in and complete order inputs.
+We have no estimate for arbitrary sites.
+
+Who will use this again?
+We don't know. We will ask an app owner to review one action, then look for
+a team keeping the check on a second distinct change. Downloads do not count.

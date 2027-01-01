@@ -5,7 +5,7 @@ The recording shows the local examples, form review and team rule in Chrome. The
 animation illustrates the concept. Its timing does not measure performance.
 
 Run `npm run dev` and open [the film](http://127.0.0.1:8787/playground/).
-Allow about two minutes. Use only the supplied synthetic examples.
+Allow three minutes for the guided route. Use only the supplied synthetic examples.
 
 ## Take the demo offline
 
@@ -28,30 +28,32 @@ GitHub package release and desktop bundle.
 
 ## Presenter script
 
-1. **Watch.** “An app can describe what an agent may request, which inputs
-   it accepts and whose approval it needs.” Pause the film. “The timing is
-   illustrative. Let’s check what actually happens.”
-2. **Try it.** Run sign in and give local consent. Advance to the invoice.
-   Choose **Try invalid input** to show the altered amount being rejected.
-   Run the original €24 request, choose **Cancel** and show that it stays
-   unpaid. Run it again and approve it locally. “These are fixed
-   examples. No account is connected and no money moves.”
-3. **Settings.** Run the preference change. “This reviewed example knows
-   how to undo the change. What could we learn from its HTML alone?”
-4. **Review a form.** Point out the write and user confirmation. “The
-   checkbox tells us the input type. A reviewer still has to establish
-   whether a change can be undone.” Choose **Check inputs**. Compare
-   `false` with `"false"`.
-5. **Contract and MCP tool.** Open the inspector. Switch between **MCP tool** and **Draft contract**. “A developer can copy this
-   description, review the proposed behavior and connect their own authorized
-   handler.” Press Escape to return to the form.
-6. **Try a team rule.** Open the sample contract link. This is a separate
-   reviewed fixture. No form content carries over. Remove confirmation.
-   “The contract still validates because the change is reversible. This team
-   requires consent anyway.” Restore confirmation. Open **Get the CI starter** and download both files.
-   Choose **Replay** to run the simulation again.
-   Run the [Node test](../examples/ci/README.md) to reproduce the failure
-   in a project. The browser previews the consent check only.
+For the meeting, use the [private review kit](../MAINTAINING.md#prepare-a-private-review).
+Its `PRESENTER.txt` includes the wording, reset steps and questions to expect.
+Open `Hardwire-replay.html` without Node or a network. Choose a chapter to
+resume the walkthrough, or use the left and right arrow keys to move one step
+at a time. Home starts over. End shows the order ledger. **View capture**
+opens the original demo screen for that step. Escape closes it.
+The video covers the core walkthrough. Use **Checkout** in the replay for
+the measurement ending.
+
+For the checkout discussion, compare the [browser receipt on desktop](assets/measurement-1280.png)
+with the [ledger review on a phone](assets/measurement-review-390.png).
+Choose **Inspect plan** and **Save offline review** to keep the current
+design. The receipt misses delegated orders. Switching to the ledger leaves
+one proposed event for final status.
+
+| Time | Show | Say |
+| --- | --- | --- |
+| 0:00 | Watch a loop, pause and choose **Try it**. | Who decides what an agent may request? The film illustrates the idea. Let's test the actual rules. |
+| 0:25 | Run sign in, consent and advance. Reject the altered invoice. Run, cancel, then run again and approve €24. | Only this request with local owner approval changes the fixture. Cancelling leaves it unpaid. No money moves. |
+| 1:10 | Run Settings, then **Review a form**, **Check inputs** and **Contract and MCP tool**. Escape closes it. | A checkbox accepts a boolean. The application owner must verify the draft and decide whether the action can be undone. |
+| 1:45 | Choose **Try a team rule**. Remove confirmation, pause, then restore it. | This separate reviewed action is reversible. The format passes while the team's consent rule blocks the change. |
+| 2:20 | Return to **Review a form**. Under **Developer resources**, choose **Measure checkout completion**. Switch to the order ledger. | Browser receipts miss delegated purchases. The sample ledger covers both paths. This is a measurement design. No events were collected. |
+| 2:45 | Open the decision brief. | Can we commit two weeks, name owners for five outside attempts and one app review, and book the decision meeting? |
+
+Show [the Node test](../examples/ci/README.md) after the pitch if requested.
+The browser previews the policy. Only the Node test runs in a consuming project.
 
 On phones, the film cycles through one scene at a time. Choose a scene to
 stay on it. With reduced motion, use the scene buttons to compare results.

@@ -37,6 +37,17 @@ cases, mean 61.3 and 1/4 pass. The sign-in case adds a measured 80 and moves the
 baseline to five cases, mean 65.0 and 2/5 pass. The invoice case adds a
 deliberate 40 and moves the baseline to six cases, mean 60.8 and 2/6 pass.
 
+## Measurement design pilot
+
+The [measurement planner](MEASUREMENT.md) has its own synthetic reference
+cases and release checks. Keep this evidence separate from action inference.
+Use the [independent review worksheet](MEASUREMENT-PILOT.md) with an
+analyst and application owner to review a sanitized
+checkout brief and a product brief before seeing planner output. Compare the
+recommended sources, rejected signals, missing decisions and any unsafe
+recommendations against their judgments. Record disagreements and correct the
+first unsafe ruling before expanding templates. No pilot results are claimed.
+
 ## Foundation: implemented through 0.8.1
 
 - Strict panel and schema validation, argument checks and normalized digests.

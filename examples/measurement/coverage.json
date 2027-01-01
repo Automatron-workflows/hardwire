@@ -1,0 +1,49 @@
+{
+  "brief": "hardwire.measurement-brief/1",
+  "decision": {
+    "question": "Can shoppers complete checkout as reliably through a delegated route?",
+    "owner": "Store team",
+    "action": "Keep the human route available while reviewing completion and recovery.",
+    "population": "Eligible checkout requests on returning customer carts before routing",
+    "windowHours": 24,
+    "paths": ["human", "delegated"]
+  },
+  "policy": {
+    "revision": "shop.1",
+    "permission": "granted",
+    "purchaseState": "paid",
+    "destinations": ["ga4"]
+  },
+  "goals": [{
+    "id": "checkout",
+    "template": "checkout",
+    "why": "Compare completed orders per eligible request by the original route.",
+    "destination": "ga4",
+    "start": {
+      "ref": "router.intake",
+      "kind": "existing",
+      "fact": "eligible_start",
+      "fields": ["goal_id", "started_at", "initial_path"],
+      "paths": ["human", "delegated"],
+      "keySpace": "checkout.request"
+    },
+    "outcome": {
+      "ref": "store.browser_receipt",
+      "kind": "application",
+      "fact": "order_confirmed",
+      "purchaseState": "paid",
+      "delivery": "browser",
+      "fields": ["goal_id", "occurred_at", "order_id", "currency", "minor_digits", "items", "tax_minor", "shipping_minor"],
+      "paths": ["human"],
+      "keySpace": "checkout.request"
+    },
+    "resolution": {
+      "ref": "router.closure",
+      "kind": "application",
+      "fact": "journey_resolved",
+      "fields": ["goal_id", "resolved_at", "status", "handoff", "recovered", "approval_failed", "duplicate_effect"],
+      "paths": ["human", "delegated"],
+      "keySpace": "checkout.request"
+    }
+  }]
+}

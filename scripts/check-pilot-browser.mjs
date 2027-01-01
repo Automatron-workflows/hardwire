@@ -45,9 +45,15 @@ try {
     const shop = JSON.parse(await page.textContent('#panel'));
     assert.deepEqual(shop.ports.map(p => p.id), ['newsletter', 'place-order', 'search']);
     assert.equal(shop.ports.find(p => p.id === 'place-order').confirmation, 'owner');
+    await page.press('.next summary', 'Enter');
+    await page.press('a[href="./measurement.html"]', 'Enter');
+    await page.waitForSelector('#change');
+    assert.equal(await page.getAttribute('#verdict', 'data-ready'), 'false');
+    await page.press('#change', 'Enter');
+    assert.equal(await page.getAttribute('#verdict', 'data-ready'), 'true');
   }
   assert.deepEqual(errors, []);
-  console.log('The extracted kit passed the preference and shop checks at both widths.');
+  console.log('The extracted kit passed the preference, shop and measurement checks at both widths.');
 } finally {
   await browser?.close();
   await new Promise(resolve => server.close(resolve));

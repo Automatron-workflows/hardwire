@@ -1,0 +1,81 @@
+{
+  "brief": "hardwire.measurement-brief/1",
+  "decision": {
+    "question": "Should returning shoppers be offered delegated checkout?",
+    "owner": "Checkout team",
+    "action": "Keep human checkout available and pause expansion if duplicate orders or recoveries increase.",
+    "population": "Returning shoppers requesting checkout on a payable cart or a refund on an eligible order, grouped by task before routing",
+    "windowHours": 24
+  },
+  "policy": {
+    "revision": "shop.1",
+    "purchaseState": "paid",
+    "permission": "granted",
+    "destinations": ["ga4"]
+  },
+  "goals": [
+    {
+      "id": "shop",
+      "template": "checkout",
+      "why": "Compare completed orders per eligible checkout across the original routes.",
+      "destination": "ga4",
+      "start": {
+        "ref": "router.checkout",
+        "kind": "existing",
+        "fact": "eligible_start",
+        "fields": ["goal_id", "started_at", "initial_path"],
+        "paths": ["human", "assisted", "delegated"],
+        "keySpace": "shop.request"
+      },
+      "outcome": {
+        "ref": "orders.confirmed",
+        "kind": "application",
+        "fact": "order_confirmed",
+        "purchaseState": "paid",
+        "fields": ["goal_id", "occurred_at", "order_id", "currency", "minor_digits", "items", "tax_minor", "shipping_minor"],
+        "delivery": "browser",
+        "paths": ["human", "assisted", "delegated"],
+        "keySpace": "shop.request"
+      },
+      "resolution": {
+        "ref": "router.closure",
+        "kind": "application",
+        "fact": "journey_resolved",
+        "fields": ["goal_id", "resolved_at", "status", "handoff", "recovered", "approval_failed", "duplicate_effect"],
+        "paths": ["human", "assisted", "delegated"],
+        "keySpace": "shop.request"
+      }
+    },
+    {
+      "id": "returns",
+      "template": "refund",
+      "why": "Reconcile reversals separately so that refunded orders remain visible.",
+      "destination": "ga4",
+      "start": {
+        "ref": "router.returns",
+        "kind": "existing",
+        "fact": "eligible_start",
+        "fields": ["goal_id", "started_at", "initial_path"],
+        "paths": ["human", "assisted", "delegated"],
+        "keySpace": "returns.request"
+      },
+      "outcome": {
+        "ref": "refunds.confirmed",
+        "kind": "application",
+        "fact": "refund_confirmed",
+        "fields": ["goal_id", "occurred_at", "order_id", "refund_id", "currency", "minor_digits", "items", "tax_minor", "shipping_minor"],
+        "delivery": "browser",
+        "paths": ["human", "assisted", "delegated"],
+        "keySpace": "returns.request"
+      },
+      "resolution": {
+        "ref": "returns.closure",
+        "kind": "existing",
+        "fact": "journey_resolved",
+        "fields": ["goal_id", "resolved_at", "status", "handoff", "recovered", "approval_failed", "duplicate_effect"],
+        "paths": ["human", "assisted", "delegated"],
+        "keySpace": "returns.request"
+      }
+    }
+  ]
+}

@@ -6,6 +6,8 @@ import { readFile } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
+import { validateMeasurement } from '../src/measurement.mjs';
+import { checkReview } from './measurement/check-browser.mjs';
 
 const root = resolve(fileURLToPath(new URL('../output/playground/', import.meta.url)));
 const types = {
@@ -112,7 +114,7 @@ async function checkForm(page, url) {
   await page.click('#run');
   await waitPhase(page, 'complete');
   await page.click('#replay-scenes');
-  assert.equal(await page.getAttribute('[data-scenario="signin"]', 'aria-pressed'), 'true');
+  assert.equal(await page.getAttribute('button[data-scenario="signin"]', 'aria-pressed'), 'true');
   await page.click('button[data-scenario="settings"]');
   await page.click('#run');
   await waitPhase(page, 'complete');
@@ -247,6 +249,127 @@ async function checkForm(page, url) {
   assert.equal(await page.textContent('#omissions'), '');
 }
 
+async function checkMeasurement(page, url) {
+  await page.goto(new URL('invoice.html?sample=shop', url).href);
+  await page.press('#measure', 'Enter');
+  await page.waitForURL(new URL('measurement.html', url).href);
+  await page.waitForSelector('#change');
+  const sample = JSON.parse(await readFile(new URL('../examples/measurement/coverage.json', import.meta.url)));
+  for (const width of [1280, 390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.emulateMedia({ reducedMotion: width === 320 ? 'reduce' : 'no-preference' });
+    const initial = await page.locator('#change').boundingBox();
+    for (const source of ['receipt', 'ledger']) {
+      const ready = source === 'ledger';
+      assert.equal(await page.getAttribute('#routes', 'data-source'), source);
+      assert.equal(await page.getAttribute('#verdict', 'data-ready'), String(ready));
+      assert.equal(await page.textContent('#count'), ready ? '2 of 2 routes' : '1 of 2 routes');
+      assert.equal(await page.textContent('#events'), ready ? '1 · Final status' : 'None');
+      assert.deepEqual(await page.locator('.actions .primary:visible').evaluateAll(nodes => nodes.map(n => n.id)),
+        [ready ? 'inspect-plan' : 'change']);
+      assert.equal((await page.locator('#change').boundingBox()).y, initial.y);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      if (width === 320) assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
+
+      await page.press('#inspect-plan', 'Enter');
+      assert.equal((await focus(page)).id, 'close');
+      assert.ok(await page.isVisible('#decisions'));
+      assert.equal(await page.locator('#signals details[open]').count(), 0);
+      assert.equal(await page.locator('#decisions').evaluate(view => view.scrollTop), 0);
+      const finalStatus = page.locator('#signals details').last();
+      await finalStatus.locator('summary').press('Enter');
+      assert.ok(await finalStatus.locator('dl').isVisible());
+      const review = await finalStatus.locator('dd').allTextContents();
+      assert.ok(await page.locator('#decisions').evaluate(view => view.scrollWidth <= view.clientWidth));
+      const files = {};
+      const downloads = {};
+      // Check each file once. Chrome throttles bursts of repeated downloads.
+      async function download(selector, file) {
+        const pending = page.waitForEvent('download');
+        await page.press(selector, 'Enter');
+        const item = await pending;
+        assert.equal(item.suggestedFilename(), source + '-' + file);
+        return item.path();
+      }
+      if (width === 390) downloads.html = await download('#review-file', 'review.html');
+      for (const view of ['brief', 'plan']) {
+        await page.press('[aria-controls="' + view + '"]', 'Enter');
+        assert.ok(await page.isVisible('#' + view));
+        assert.equal(await page.isVisible('#review-file'), false);
+        assert.equal(await page.locator('#inspector pre:visible').count(), 1);
+        assert.ok(await page.evaluate(() => {
+          const dialog = document.querySelector('#inspector');
+          return dialog.scrollWidth <= dialog.clientWidth && dialog.getBoundingClientRect().right <= innerWidth;
+        }));
+        files[view] = JSON.parse(await page.textContent('#' + view));
+        if (width === 390) {
+          downloads[view] = await download('#download', view + '.json');
+          assert.deepEqual(JSON.parse(await readFile(downloads[view])), files[view]);
+        }
+      }
+      const { brief, plan } = files;
+      assert.deepEqual(validateMeasurement(plan, brief), { valid: true, ready, issues: [] });
+      assert.deepEqual(brief.decision, sample.decision);
+      if (!ready) {
+        assert.deepEqual(brief, sample);
+        assert.deepEqual(plan.nextReview.missing, ['delegated']);
+      }
+      const { start, outcome, resolution } = plan.goals[0].signals;
+      assert.deepEqual([start, outcome, resolution].map(s => s.disposition),
+        ready ? ['reuse', 'reuse', 'design'] : ['reuse', 'block', 'ask']);
+      assert.equal(Boolean(resolution.contract), ready);
+      assert.ok(review.includes(resolution.rule) && review.includes(resolution.rationale));
+      if (ready) {
+        const { event, trigger, deduplicateBy } = resolution.contract;
+        assert.ok([event, trigger, deduplicateBy].every(detail => review.includes(detail)));
+      } else {
+        assert.deepEqual(review, [resolution.rule, resolution.rationale, resolution.next]);
+      }
+      await page.press('[aria-controls="decisions"]', 'Enter');
+      await page.locator('#decisions').evaluate(view => { view.scrollTop = view.scrollHeight; });
+      await page.keyboard.press('Escape');
+      await page.press('#inspect-plan', 'Enter');
+      assert.equal(await page.locator('#decisions').evaluate(view => view.scrollTop), 0);
+      await page.press('[aria-controls="coverage"]', 'Enter');
+      assert.ok(await page.isVisible('#coverage'));
+      assert.ok(await page.isVisible('#review-file'));
+      assert.equal(await page.isVisible('#download'), false);
+      assert.equal(await page.locator('#inspector pre:visible').count(), 0);
+      const evidence = await page.locator('#coverage tbody tr').evaluateAll(rows => rows.map(row => ({
+        source: row.querySelector('code').textContent,
+        routes: [...row.querySelectorAll('td')].map(cell => cell.textContent),
+      })));
+      assert.deepEqual(evidence, [start, outcome, resolution].map(signal => ({
+        source: signal.source,
+        routes: plan.decision.paths.map(path => signal.evidence.paths.includes(path) ? 'Listed' : 'Missing'),
+      })));
+      assert.ok(await page.locator('#inspector').evaluate(dialog => dialog.scrollWidth <= dialog.clientWidth));
+      await page.keyboard.press('Escape');
+      assert.equal((await focus(page)).id, 'inspect-plan');
+      await page.press('#change', 'Enter');
+      assert.equal((await focus(page)).id, 'change');
+      if (width === 390) await checkReview(page.context().browser(), downloads, plan);
+    }
+  }
+  // An unusable sample must never leave an apparently ready plan or export.
+  await page.route('**/measurement/coverage.json', route => route.fulfill({ json: {} }), { times: 1 });
+  await page.reload();
+  await page.waitForSelector('#description:not(:empty)');
+  assert.equal(await page.isVisible('#change'), false);
+  assert.equal(await page.isVisible('#inspect-plan'), false);
+  // A valid but different gap would reverse the meaning of the illustration.
+  const reversed = structuredClone(sample);
+  reversed.goals[0].outcome.paths = ['delegated'];
+  await page.route('**/measurement/coverage.json', route => route.fulfill({ json: reversed }), { times: 1 });
+  await page.press('#retry', 'Enter');
+  await page.waitForSelector('#retry');
+  assert.equal(await page.isVisible('#routes'), false);
+  await page.press('#retry', 'Enter');
+  await page.waitForSelector('#change');
+  assert.equal(await page.getAttribute('#routes', 'data-source'), 'receipt');
+  assert.equal(await page.isVisible('#retry'), false);
+}
+
 async function checkPilot(page, url) {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(new URL('form.html', url).href);
@@ -322,7 +445,7 @@ async function main() {
 
     await reload(page, url);
     assert.equal(await feedback(page), 'Signed out');
-    assert.equal(await page.getAttribute('[data-scenario="signin"]', 'aria-pressed'), 'true');
+    assert.equal(await page.getAttribute('button[data-scenario="signin"]', 'aria-pressed'), 'true');
     assert.deepEqual(await page.evaluate(() => {
       const region = document.querySelector('#feedback');
       return { role: region.getAttribute('role'), live: region.getAttribute('aria-live') };
@@ -348,16 +471,16 @@ async function main() {
     }
     assert.deepEqual(tabOrder.map(entry => entry.label), [
       'hardwire', 'Watch ↗', 'Sign in', 'Invoice', 'Settings',
-      'Run action', 'Try invalid input', 'Inputs & code', 'Reset experiment', 'Review a form ↗', 'GitHub ↗',
+      'Review sign in', 'Try invalid input', 'Inputs & code', 'Reset experiment', 'Review a form ↗', 'GitHub ↗',
     ]);
     assert.ok(tabOrder.every(entry => entry.outline === 'solid 2px'), JSON.stringify(tabOrder));
 
     // Scene selection is keyboard driven and keeps focus on the selection.
-    await page.locator('[data-scenario="payment"]').focus();
+    await page.locator('button[data-scenario="payment"]').focus();
     await page.keyboard.press('Enter');
     assert.deepEqual(await focus(page), { id: '', scenario: 'payment', insideDialog: false });
-    assert.equal(await page.getAttribute('[data-scenario="payment"]', 'aria-pressed'), 'true');
-    assert.equal(await page.getAttribute('[data-scenario="signin"]', 'aria-pressed'), 'false');
+    assert.equal(await page.getAttribute('button[data-scenario="payment"]', 'aria-pressed'), 'true');
+    assert.equal(await page.getAttribute('button[data-scenario="signin"]', 'aria-pressed'), 'false');
     assert.equal(await page.textContent('#object-title'), '€24.00');
     assert.equal(await feedback(page), 'Unpaid');
 
@@ -411,7 +534,7 @@ async function main() {
     await page.locator('#account').fill('other');
     await page.keyboard.press('Escape');
     assert.equal(await feedback(page), 'Signed out');
-    assert.equal(await page.textContent('#run'), 'Run action');
+    assert.equal(await page.textContent('#run'), 'Review sign in');
     await page.locator('#run').focus();
     await page.keyboard.press('Enter');
     await waitPhase(page, 'error');
@@ -431,13 +554,16 @@ async function main() {
     await page.keyboard.press('Enter');
     await waitPhase(page, 'idle');
     assert.equal(await page.textContent('#object-title'), '€24.00');
-    assert.equal(await page.getAttribute('[data-scenario="payment"]', 'aria-pressed'), 'true');
+    assert.equal(await page.getAttribute('button[data-scenario="payment"]', 'aria-pressed'), 'true');
 
     // Invoice rejection, review and approval.
     await page.locator('#invalid').focus();
     await page.keyboard.press('Enter');
     await waitPhase(page, 'error');
-    assert.equal(await feedback(page), 'Blocked. This invoice is exactly €24.00.');
+    assert.match(await feedback(page), /€25\.00.*blocked.*€24\.00/);
+    assert.equal(JSON.parse(await page.textContent('#request')).amount, 2500);
+    assert.equal(await page.inputValue('#amount'), '24.00');
+    assert.equal(await page.textContent('#record'), 'No action executed.');
     await page.locator('#run').focus();
     await page.keyboard.press('Enter');
     await waitPhase(page, 'review');
@@ -446,6 +572,8 @@ async function main() {
     await page.keyboard.press('Enter');
     await waitPhase(page, 'complete');
     assert.equal(await feedback(page), 'Paid locally');
+    await page.press('button[data-scenario="payment"]', 'Enter');
+    assert.equal(await feedback(page), 'Paid locally', 'Selecting the current example must not reset its result');
     await page.press('#inspect', 'Enter');
     assert.ok(await page.isVisible('#result'));
     assert.equal(await page.textContent('#state'), 'Paid locally');
@@ -456,7 +584,7 @@ async function main() {
     await page.press('#run', 'Enter');
     await waitPhase(page, 'idle');
     assert.equal(await page.textContent('#object-title'), 'Marketing emails');
-    assert.equal(await page.getAttribute('[data-scenario="settings"]', 'aria-pressed'), 'true');
+    assert.equal(await page.getAttribute('button[data-scenario="settings"]', 'aria-pressed'), 'true');
 
     // Settings complete without approval, then reset.
     await page.locator('#run').focus();
@@ -469,7 +597,7 @@ async function main() {
     await page.keyboard.press('Enter');
     await waitPhase(page, 'idle');
     assert.equal(await feedback(page), 'On');
-    assert.equal(await page.textContent('#run'), 'Run action');
+    assert.equal(await page.textContent('#run'), 'Turn emails off');
     assert.deepEqual(await focus(page), { id: 'reset', scenario: null, insideDialog: false });
 
     // The inspector traps Tab, Escape closes it and returns focus to its opener.
@@ -552,6 +680,41 @@ async function main() {
       await page.keyboard.press('Escape');
     }
 
+    // A user edit, unlike the invalid sample, needs a direct recovery path.
+    // Neither the route nor the receipt should complete during a review.
+    await reload(page, url + '#payment');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const receipt = () => page.locator('#scene .after-mark').evaluate(el => getComputedStyle(el).opacity);
+    const top = async id => (await page.locator(id).boundingBox()).y;
+    const initialTop = await top('#run');
+    await page.press('#inspect', 'Enter');
+    const closeTop = await top('#close');
+    await page.press('[aria-controls="code"]', 'Enter');
+    assert.equal(await top('#close'), closeTop);
+    await page.press('[aria-controls="inputs"]', 'Enter');
+    await page.fill('#amount', '26');
+    await page.press('#use-inputs', 'Enter');
+    await page.press('#run', 'Enter');
+    await waitPhase(page, 'error');
+    assert.match(await feedback(page), /€26\.00.*blocked.*€24\.00/);
+    assert.equal(await receipt(), '0');
+    assert.equal(await top('#run'), initialTop);
+    await page.press('#run', 'Enter');
+    assert.equal((await focus(page)).id, 'amount');
+    assert.equal(await page.getAttribute('#amount', 'aria-invalid'), 'true');
+    await page.fill('#amount', '24.00');
+    assert.equal(await page.getAttribute('#amount', 'aria-invalid'), 'false');
+    await page.press('#use-inputs', 'Enter');
+    await page.press('#run', 'Enter');
+    await waitPhase(page, 'review');
+    assert.equal(await top('#run'), initialTop);
+    assert.equal(await receipt(), '0');
+    assert.equal(await page.textContent('#record'), 'No action executed.');
+    await page.press('#run', 'Enter');
+    await waitPhase(page, 'complete');
+    assert.equal(await receipt(), '1');
+    assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
     assert.deepEqual(pageErrors, []);
 
     await checkApprovalGestures(page, url);
@@ -861,9 +1024,10 @@ async function main() {
     assert.equal(reducedReplay.paused, true);
     assert.equal(reducedReplay.phase, '3');
 
+    await checkMeasurement(page, url);
     await checkPilot(page, url);
     assert.deepEqual(pageErrors, []);
-    console.log('Browser playground check passed: tab order, focus, experiment journeys and dialog, form review, team rule and downloads, film playback and disclosure, reduced motion and 640/390/320 layout.');
+    console.log('Browser playground check passed: tab order, focus, experiment journeys and dialog, form review, team rule and downloads, checkout measurement and exports, film playback and disclosure, reduced motion and 640/390/320 layout.');
   } finally {
     await browser?.close();
     await new Promise(resolve => server.close(resolve));

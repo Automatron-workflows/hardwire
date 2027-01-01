@@ -48,6 +48,20 @@ test('payment requires the owner floor and binds approval to exact fixed invoice
   assert.throws(() => normalizePanel(panel), /confirmation/);
 });
 
+test('owner approval cannot dispatch the same invoice against a different panel revision', async () => {
+  const app = createComparison('payment');
+  const input = approved(app, 'payment', 'owner');
+  const contract = comparisonPanel();
+  contract.revision = 'comparisons/2';
+  assert.equal(normalizePanel(contract).revision, 'comparisons/2');
+  await assert.rejects(app.run({ ...input, contract }), /Unrecognized demo contract/);
+  assert.equal(app.snapshot().invoicePaid, false);
+  assert.deepEqual(app.log(), []);
+  // The rejection happened before dispatch. The original request still works once.
+  assert.equal((await app.run(input)).invoicePaid, true);
+  assert.equal(app.log().length, 1);
+});
+
 test('unknown scenarios, malformed arguments and changed contracts never dispatch', async () => {
   assert.throws(() => createComparison('toString'), /Unknown/);
   const app = createComparison('settings'), initial = app.snapshot();

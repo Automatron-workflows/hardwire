@@ -32,6 +32,14 @@ jobs:
           node scripts/check-pilot-browser.mjs "$RUNNER_TEMP/Hardwire pilot/Hardwire"
           unzip -q output/Hardwire-offline-demo.zip -d "$RUNNER_TEMP/Hardwire demo"
           node scripts/check-pilot-browser.mjs "$RUNNER_TEMP/Hardwire demo/Hardwire"
+      - name: Rehearse the guided demo and verify the replay offline
+        run: |
+          node --input-type=module <<'JS'
+          import { join } from 'node:path';
+          import { rehearse } from './scripts/poc/rehearse.mjs';
+          const temp = process.env.RUNNER_TEMP;
+          await rehearse(join(temp, 'Hardwire demo/Hardwire'), join(temp, 'Hardwire-replay.html'));
+          JS
       - name: Attach the tested participant ZIP
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

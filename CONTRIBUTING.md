@@ -46,6 +46,36 @@ Report a reproducible bug with the Node version, command, expected/actual output
 and the smallest sanitized panel/HTML sample. Never paste credentials or private
 customer data. See `SECURITY.md` for sensitive reports.
 
+## First exercise
+
+Why should approval of an unchanged €24 invoice fail when the contract
+revision changes? Trace this before modifying any validation rules.
+
+1. Run `npm run experiment -- payment --json`. Find the owner requirement,
+   rejected attempts, the accepted call and the final invoice state.
+2. Follow [one request](docs/EXPERIMENT.md#follow-one-request-through-the-code)
+   from the browser review model through `createComparison`. Identify the
+   panel digest check, the argument check and the single local state change.
+3. In [the comparison tests](test/comparison.test.mjs), find the invoice
+   revision test. Change only the revision to a different valid string and
+   rerun the focused command below. The altered contract still normalizes.
+   The fixture rejects it, records no call and stays unpaid.
+4. Extend the exercise in a disposable copy. Try the approved arguments
+   against a second changed revision. Verify that neither attempt can pay,
+   then show that the original request succeeds exactly once. A digest
+   checks consistency. The app must establish identity and authorization.
+
+```sh
+node --test test/comparison.test.mjs test/experiment.test.mjs
+npm run check:quick
+```
+
+In a source ZIP there is no Git history. For a contribution, start a branch
+from the reviewed revision in a checkout. Include the failing scenario,
+expected state, test result and any verification limits. Leave unrelated
+files untouched. See the [module map](MAINTAINING.md#find-the-right-file)
+for the next focused check. Run `npm run check` before merge.
+
 ## Pick a first contribution
 
 Start with an [open contribution task](https://github.com/Automatron-workflows/hardwire/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22).
@@ -93,6 +123,6 @@ establish screen-reader behavior.
 ## Desktop distribution
 
 `npm run build:bundle` stages only the server and locked production dependencies,
-then packs them with the pinned official MCPB tool. `npm run test:bundle` extracts
+then packs them with the local schema checked ZIP builder in `output/bundle`. `npm run test:bundle` extracts
 the result and exercises the server without an installation step. These checks
 are included in `npm run check`. See [the bundle guide](docs/DESKTOP-BUNDLE.md).

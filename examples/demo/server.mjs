@@ -134,6 +134,7 @@ async function main() {
   process.stdout.write(`  experiment  ${origin}/playground/experiment.html\n`);
   process.stdout.write(`  form        ${origin}/playground/form.html\n`);
   process.stdout.write(`  policy      ${origin}/playground/policy.html\n`);
+  process.stdout.write(`  measurement ${origin}/playground/measurement.html\n`);
   process.stdout.write(`  panel  ${origin}/.well-known/hardwire.json\n`);
   process.stdout.write("\nTry, in another terminal:\n");
   process.stdout.write(`  node src/cli.mjs probe ${origin} --allow-private --fail-under 30\n`);

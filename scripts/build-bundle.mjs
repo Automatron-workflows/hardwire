@@ -12,7 +12,8 @@ const npm = process.env.npm_execpath;
 if (!npm) throw new Error('Run npm run build:bundle');
 const metadata = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
 const stage = await mkdtemp(join(tmpdir(), 'hardwire-bundle-build-'));
-const output = join(root, 'output/release');
+// A routine check must never replace two files of a prepared release.
+const output = join(root, 'output/bundle');
 const artifact = join(output, `hardwire-${metadata.version}.mcpb`);
 try {
   for (const name of ['src', 'package.json', 'package-lock.json', 'LICENSE']) {
