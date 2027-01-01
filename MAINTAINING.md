@@ -91,6 +91,7 @@ that order.
 | Desktop archive | `scripts/bundle-archive.mjs`, `scripts/vendor/mcpb/` | `node --test test/bundle-archive.test.mjs` then build and test the bundle |
 | Private review | `scripts/poc/` | `node --test test/poc.test.mjs`, then `npm run poc:prepare` on the intended commit |
 | Measurement design | `src/measurement.mjs`, `examples/measurement/` | `npm run test:measurement` |
+| Measurement skill | `.agents/skills/hardwire-measurement/`, `scripts/measurement/`, `playground/measurement-report.mjs` | `npm run build:skill`, `npm run test:measurement` and `npm run test:browser` |
 | Offline demo | `scripts/build-demo.mjs` and `examples/demo/assets.mjs` | `npm run build:demo` then `node --test test/integration/offline-demo.test.mjs` |
 | Visual experience | `playground/art.mjs`, `app.mjs`, `experiment.mjs`, CSS | `npm run dev`, then the checks in [CONTRIBUTING.md](CONTRIBUTING.md); `npm run test:browser` locks the form review, experiment and film primitives in headless Chrome |
 | MCP tools | `src/toolkit.mjs`, `src/mcp-server.mjs` | `npm run test:mcp` |
@@ -112,8 +113,10 @@ Do not merge a failing job by reclassifying it as a local environment problem.
 Before merging, open the successful **test** run for the reviewed commit.
 Download **Hardwire-review** for the tarball, desktop bundle, candidate
 registry metadata and `SHA256SUMS`. Extract it and run `shasum -a 256 -c SHA256SUMS`
-or `sha256sum --check SHA256SUMS` in that directory. The **browser** run
-provides separate guided demo and participant archives. These downloads
+or `sha256sum --check SHA256SUMS` in that directory. The same run provides
+`hardwire-measurement.zip` for the [offline review](docs/MEASUREMENT.md#review-a-brief-offline).
+The **browser** run verifies the replay in temporary storage and provides
+separate guided demo and participant archives. These downloads
 expire. Only the release workflows below publish a version and registry entry.
 
 After merging, GitHub Pages builds and deploys from main. Check the `playground`

@@ -129,14 +129,22 @@ design and when to ask for evidence or skip collection.
 
 With `npm run dev` running, [compare the two checkout routes](http://127.0.0.1:8787/playground/measurement.html).
 Switch from the browser receipt to the order ledger. Open **Inspect plan**
-to see which records the store can reuse and download the brief and plan.
+to see which records the store can reuse. Choose **Save offline review**
+to keep the route comparison and the evidence behind each decision.
+
+Use the [Hardwire measurement skill](.agents/skills/hardwire-measurement/SKILL.md)
+to review your own sanitized brief. Try `$hardwire-measurement` with
+“Which orders would this receipt miss?” and the
+[coverage example](examples/measurement/coverage.json).
+The [local harness](docs/MEASUREMENT.md#review-a-brief-offline) also works
+without an agent. From the checkout, run these commands with Node 22 or newer.
 
 ```sh
-node src/cli.mjs measure design examples/measurement/product.json
-node src/cli.mjs measure design examples/measurement/checkout.json --json > plan.json
-node src/cli.mjs measure validate plan.json --brief examples/measurement/checkout.json
+node scripts/measurement/review.mjs examples/measurement/product.json --out product-review
+node scripts/measurement/review.mjs product-review/brief.json --plan product-review/plan.json
 ```
 
+Open `product-review/review.html`. Use a new folder for each review.
 The [agent playbook](docs/MEASUREMENT-PLAYBOOK.md) covers sign in, invoice
 payment, settings, orders and refunds. The [format and examples](docs/MEASUREMENT.md)
 include optional GA4 and PostHog mappings. Everything runs locally.

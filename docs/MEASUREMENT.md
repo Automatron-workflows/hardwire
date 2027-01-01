@@ -10,6 +10,44 @@ It produces specifications for review. It has no collector, model, credentials,
 storage or vendor connection. The [agent playbook](MEASUREMENT-PLAYBOOK.md)
 covers the interview and the review.
 
+## Review a brief offline
+
+The review harness runs with Node 22 or newer. From a Hardwire checkout,
+`npm run build:skill` creates `output/hardwire-measurement.zip`. Extract
+the whole `hardwire-measurement` folder for use outside this project. The
+folder includes the skill instructions, examples and local checks. It needs
+no install, account, model or network. The playground and full CLI below
+require the source checkout.
+
+From the checkout or extracted skill folder, run the product example.
+
+```sh
+node scripts/measurement/review.mjs examples/measurement/product.json --out product-review
+node scripts/measurement/review.mjs product-review/brief.json --plan product-review/plan.json
+```
+
+Open `product-review/review.html`. The table shows which original routes each
+source lists. A check means listed, a cross means missing and a question
+mark means unknown. Expand a row to inspect the ruling. For a comparable goal,
+open **How to count and test** for the metric and synthetic checks. Billing
+reuses all three sources. The other two goals each propose one event.
+
+Try `examples/measurement/coverage.json` with a different output folder.
+The harness writes the review and exits 1. The design is valid but the
+receipt misses delegated orders. Follow **Review checkout evidence** to the
+blocked outcome. Ask the owner whether a paid order links to its original
+request even when no browser opens.
+
+* Omit `--out` for JSON results on standard output only. With `--out`, give a
+  new folder name under an existing directory. Keep it private. The harness
+  saves the sanitized brief and plan alongside the standalone HTML.
+* Use `--plan` to check a supplied plan against its original reviewed brief.
+  A valid lean plan stays intact. The report fills in optional explanations
+  from the planner. A mismatched plan produces issues and no review files.
+* Exit 0 means the design is ready for review. Exit 1 covers both unresolved
+  designs and invalid documents. Inspect `valid`, `ready`, `issues` and
+  `nextReview`. Exit 2 means a usage, file or JSON error.
+
 ## Try a decision
 
 Start `npm run dev` and [open the checkout comparison](http://127.0.0.1:8787/playground/measurement.html).
@@ -19,9 +57,15 @@ ledger already records paid orders for both routes using the shared request
 identifier. This version drops the optional browser export. Only the final
 status needs a new event.
 
-Open **Inspect plan** to see all three decisions. The **Brief** and **Plan**
-views each offer a JSON download. Keep matching files together. For example,
-with both ledger files in the working directory, run
+Open **Inspect plan** to see all three decisions and the next review step.
+Expand a decision to read the rule and rationale. When the planner proposes an
+event, the decision also shows when to record it and how to count it once.
+Choose **Routes** to check the shopper and agent paths listed for each source.
+The browser receipt omits the agent path, so the planner withholds new events.
+Choose **Save offline review** in Decisions or Routes to download the same
+HTML review the harness produces. The **Brief** and **Plan** views each
+offer a JSON download. Keep matching files together. With both ledger
+files in the working directory, run
 `node src/cli.mjs measure validate ledger-plan.json --brief ledger-brief.json`.
 The receipt pair is valid but remains blocked. These examples describe source
 coverage. They do not measure actual purchases or authorize collection.

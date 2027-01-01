@@ -29,7 +29,9 @@ flowchart TD
 | `playground/model.mjs`, `worker.mjs` | Inspect bounded input and check arguments using the portable core | Worker messaging only |
 | `playground/form.mjs` | Review HTML as text, compare JSON samples and inspect one selected output at a time | Browser memory, DOM and explicit clipboard writes. The demo server and static build package the synthetic shop HTML as a string module. |
 | `playground/policy.mjs` | Normalize a copy of the CI example and preview the team consent rule | Reads one bundled JSON asset from the same origin. No form content or execution |
-| `playground/measurement.mjs` | Compare the browser receipt and order ledger using the portable measurement planner and validator | Reads the bundled coverage brief from the same origin. Renders two synthetic designs and offers explicit JSON downloads |
+| `playground/measurement.mjs` | Compare receipt and ledger coverage with the portable planner and validator | Reads the synthetic coverage brief from the same origin. Offers JSON and HTML downloads |
+| `playground/measurement-report.mjs` | Render a validated reference plan as a standalone HTML review | None |
+| `scripts/measurement/review.mjs` | Design or verify a plan against a sanitized brief | Bounded local reads through `src/read-json.mjs`, stdout and optional writes to a new folder |
 | `playground/comparison.mjs` | Validate and dispatch fixed session, invoice and preference handlers; bind approval to exact requests | Local fixtures and call records |
 | `playground/experiment-model.mjs`, `experiment.mjs` | Review requests, collect explicit local approval and show fixture results | Browser memory and DOM |
 | `examples/experiment.mjs` | Exercise all three handlers and assert rejection, result and duplicate behavior | Local fixtures and stdout |
@@ -56,6 +58,13 @@ against the original brief, checks supplied
 contracts and reports validity separately from readiness. The static allowlist
 includes the portable modules. The film and fixtures never load them.
 Destination examples are inert data. No analytics SDK or new MCP tool is involved.
+
+The repository skill and its extracted ZIP use the same local harness.
+The archive includes only the review modules, skill metadata, guides, license
+and synthetic reference cases. A supplied plan must pass validation before
+the harness writes any review files. The browser and harness render the
+same reference design, including advice a lean candidate may omit. The
+report escapes submitted prose and uses native disclosures without scripts.
 
 ## Playground data flow
 

@@ -30,9 +30,18 @@ GitHub package release and desktop bundle.
 
 For the meeting, use the [private review kit](../MAINTAINING.md#prepare-a-private-review).
 Its `PRESENTER.txt` includes the wording, reset steps and questions to expect.
-The standalone `Hardwire-replay.html` shows captured states without Node or
-a network. Use the arrow keys to advance and Home to start over. The video
-alone covers the core walkthrough. Use the replay for the measurement ending.
+Open `Hardwire-replay.html` without Node or a network. Choose a chapter to
+resume the walkthrough, or use the left and right arrow keys to move one step
+at a time. Home starts over. End shows the order ledger. **View capture**
+opens the original demo screen for that step. Escape closes it.
+The video covers the core walkthrough. Use **Checkout** in the replay for
+the measurement ending.
+
+For the checkout discussion, compare the [browser receipt on desktop](assets/measurement-1280.png)
+with the [ledger review on a phone](assets/measurement-review-390.png).
+Choose **Inspect plan** and **Save offline review** to keep the current
+design. The receipt misses delegated orders. Switching to the ledger leaves
+one proposed event for final status.
 
 | Time | Show | Say |
 | --- | --- | --- |

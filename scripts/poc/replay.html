@@ -1,62 +1,390 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Hardwire | Offline walkthrough</title>
 <style>
+:root { color-scheme:dark; background:#101010; color:#eeefeb; font:16px/1.45 Arial,Helvetica,sans-serif; --sage:#c6dbaf; --muted:#a6ac9f; --warm:#efb18c }
 * { box-sizing:border-box }
-body { margin:0; color:#eeefeb; background:#101010; font:16px/1.45 Arial,Helvetica,sans-serif }
-main { max-width:1420px; margin:auto; padding:0 3vw }
-footer,nav { display:flex; align-items:center; gap:12px }
-small { display:block; font-size:13px; color:#bdd7aa; margin-bottom:4px }
-img { display:block; width:100%; height:calc(100dvh - 125px); object-fit:contain }
-footer { border-top:1px solid #363931; justify-content:space-between; padding:14px 0 }
-p { max-width:70ch; margin:0; text-wrap:pretty }
-button { min-width:90px; min-height:46px; border:1px solid #626e59; border-radius:30px; background:none; color:inherit; font:inherit; cursor:pointer }
-#next { background:#c5dfb1; color:#161a14; border:0 }
-button:focus-visible { outline:2px solid #d5efbd; outline-offset:3px }
-button:disabled { opacity:.4; cursor:default }
-#position { min-width:56px; text-align:center; font-variant-numeric:tabular-nums }
-@media (max-width:760px) {
- main { padding:0 5vw }
- img { height:68dvh }
- footer { display:block }
- nav { justify-content:center; margin-top:1.2em }
+body,h1,p,dl,dd { margin:0 }
+[hidden] { display:none !important }
+#announcement { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+button { min-height:44px; padding:0; border:0; background:none; color:inherit; font:inherit; cursor:pointer; touch-action:manipulation }
+button:focus-visible { outline:2px solid #d5efbd; outline-offset:4px }
+button:disabled { opacity:.35; cursor:default }
+button svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; stroke-width:1.55 }
+main { width:min(100% - 72px,1120px); margin:auto; min-height:100svh; display:grid; grid-template-rows:auto 1fr auto }
+header,nav,.actions,.tools,.dialog-bar,button { display:flex; align-items:center }
+header,.dialog-bar { justify-content:space-between }
+header { padding:24px 0 }
+.wordmark { font-size:25px; letter-spacing:-1.2px; font-weight:600 }
+.tools { gap:16px; font-size:14px; color:#c5cabb }
+.tools button { gap:9px; justify-content:center }
+#inspect { border-radius:8px }
+.tools button:hover,.dialog-bar button:hover { color:white }
+.round { width:46px; height:46px; justify-content:center; border-radius:50%; border:1px solid #41463d }
+.round:enabled:hover { background:#23271f }
+#fullscreen { width:44px; height:44px }
+#fullscreen svg { width:17px }
+article {
+  display:grid; grid-template-columns:48% 52%; grid-template-rows:1fr auto auto 1fr;
+  align-content:center; align-self:center; padding:28px 0 42px;
+}
+#step { color:var(--sage); align-self:end; display:flex; align-items:center; gap:14px; font-size:14px; margin-bottom:22px }
+#position { font-variant-numeric:tabular-nums }
+#step::after { content:''; width:34px; height:1px; background:#68745d; order:1 }
+#topic { order:2 }
+h1 { font-weight:500; line-height:1.04; letter-spacing:-.065em; font-size:clamp(38px,5.08vw,63px) }
+h1 span { display:block; color:#92968e }
+#caption { max-width:min(100%,40ch); margin:24px 0 32px; color:#bfc3b9; font-size:clamp(16px,1.5vw,18px); min-height:3lh; line-height:1.55; letter-spacing:-.012em; text-wrap:pretty }
+.actions { align-self:start; gap:12px }
+#next { min-height:50px; border-radius:30px; padding:0 24px; gap:18px; font-size:15px; font-weight:600; background:var(--sage); color:#172010; justify-content:center }
+#next:hover { background:#daefc3 }
+#next:active { background:#adc695 }
+#back svg { transform:rotate(180deg) }
+#visual { grid-area:1 / 2 / span 4; display:grid; place-items:center; width:100%; align-self:center; position:relative; isolation:isolate; aspect-ratio:1.3 }
+#visual::before,#visual::after { content:''; position:absolute; inset:-8% -4%; z-index:-1; background:radial-gradient(ellipse,#34412b69,transparent 71%) }
+#visual::after { background:radial-gradient(circle,#aabe9229 1px,transparent 1.2px) center / 18px 18px; mask-image:radial-gradient(ellipse,#000 10%,transparent 72%) }
+#bill { width:100%; display:block; overflow:visible }
+#bill text { fill:#36412c; font-family:Arial,Helvetica,sans-serif }
+#bill .amount { font-size:46px; letter-spacing:-2.8px }
+#bill .label { font-size:12px; font-weight:bold; letter-spacing:2px }
+#stamp { transform-origin:104px 172px }
+#stamp text { fill:#3e5934; font-weight:bold; font-size:28px; letter-spacing:3px }
+#stamp,#check,#cross,[data-frame="paid"] #lines,[data-frame="paid"] #lock,[data-frame="rejected"] #lock { display:none }
+[data-frame="paid"] #stamp,[data-frame="paid"] #check,[data-frame="rejected"] #cross { display:inline }
+#seal { color:#cee7b4 }
+[data-frame="rejected"] #seal { color:var(--warm) }
+[data-frame="cancelled"] #seal { color:#c2c7ba }
+#seal .mark { stroke:currentColor; fill:none; stroke-width:3; stroke-linecap:round; stroke-linejoin:round }
+#detail { width:98%; text-align:center }
+#detail img { display:block; width:100%; max-height:330px; object-fit:contain; mask-image:linear-gradient(to right,transparent,#000 8%,#000 92%,transparent), linear-gradient(transparent,#000 12%,#000 88%,transparent); mask-composite:intersect }
+#result { color:var(--sage); font-size:18px; margin-top:12px; letter-spacing:-.025em }
+#result span { color:var(--muted); margin-right:12px }
+[data-frame="receipt"] #result { color:var(--warm) }
+#sheet { width:min(88%,410px); padding:28px 32px 10px; border:1px solid #48503f; border-radius:20px; background:linear-gradient(145deg,#272c23,#151714 80%); box-shadow:0 24px 50px #0005,inset 0 1px #ffffff0f }
+#sheet-title { display:flex; align-items:center; gap:14px; font-size:25px; letter-spacing:-.045em; margin-bottom:22px }
+#sheet-title svg { width:42px; height:42px; padding:9px; background:#34422a; border:1px solid #536a45; color:var(--sage); border-radius:50%; fill:none; stroke:currentColor; stroke-linejoin:round; stroke-width:1.5 }
+#rows div { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:19px 0; border-top:1px solid #3c4137; font-size:18px; letter-spacing:-.02em }
+#rows dt { color:#c9ccc4 }
+#rows dd { color:var(--sage) }
+#rows .warning { color:var(--warm) }
+[data-frame="inputs"] dt { font:18px ui-monospace,monospace }
+nav { gap:20px; padding-bottom:clamp(28px,6svh,78px) }
+nav button { flex:1; align-items:stretch; flex-direction:column; gap:14px; padding:12px 0; color:#a0a698; font-size:14px; white-space:nowrap; border-radius:6px }
+nav button:hover,nav [aria-current] { color:#e4eedb }
+.track { display:flex; gap:4px }
+.track i { flex:1; height:3px; border-radius:5px; background:#383d34 }
+.track .past { background:#798b68 }
+.track .current { background:#c7e9a9; box-shadow:0 0 10px #beee845e }
+nav button:hover .track i:not(.current) { background:#839479 }
+dialog { width:min(1280px,96vw); max-width:none; max-height:96dvh; padding:0; border:1px solid #42473e; background:#101010; border-radius:16px; color:inherit; overscroll-behavior:contain }
+dialog::backdrop { background:#090a09e8 }
+.dialog-bar { position:sticky; top:0; padding:6px 12px 6px 20px; background:#1b1e18; border-bottom:1px solid #343931; font-size:14px }
+#close { width:44px; font-size:25px; justify-content:center; border-radius:50%; outline-offset:-2px }
+picture img { display:block; width:100%; max-height:calc(95dvh - 60px); object-fit:contain }
+@media (prefers-reduced-motion:no-preference) {
+  @keyframes reveal { from { opacity:.45; transform:translateY(6px) } }
+  @keyframes stamp {
+    from { opacity:0; transform:scale(1.38) }
+    70% { opacity:1; transform:scale(.94) }
+  }
+  [data-frame="paid"] #stamp { animation:stamp .26s .12s both }
+  article.enter #visual > :not([hidden]),article.enter h1,article.enter #caption { animation:reveal .34s cubic-bezier(.15,.55,.3,1) }
+  .track i,#next,.round { transition:background .22s }
+}
+@media (max-width:800px) {
+  main { width:min(100% - 40px,500px) }
+  header { padding:14px 0 }
+  .tools { gap:12px; font-size:13px }
+  article { grid-template-columns:100%; grid-template-rows:auto auto 1fr auto auto; padding:16px 0 }
+  #step { font-size:13px; margin-bottom:12px; gap:10px }
+  h1 { font-size:clamp(31px,10.1vw,50px) }
+  #visual { grid-area:3/1; margin:10px auto; max-width:min(100%,46svh); min-width:min(100%,260px) }
+  #detail img { max-height:26svh }
+  #result { font-size:15px }
+  #caption { margin:8px 0 22px; max-width:100%; font-size:16px }
+  #next { flex:1 }
+  nav { padding:8px 0 max(16px,env(safe-area-inset-bottom)); gap:10px }
+  nav button { font-size:clamp(11px,3.2vw,14px); gap:10px }
+  #sheet { width:94%; padding:18px 20px 4px }
+  #sheet-title { margin-bottom:12px; font-size:20px; gap:10px }
+  #sheet-title svg { width:36px; height:36px; padding:7px }
+  #rows div { padding:12px 0; font-size:16px }
+  dialog { width:min(392px,96vw) }
+  picture img { max-height:none }
+}
+@media (max-height:690px) {
+  header { padding:10px 0 }
+  article { padding:8px 0 12px }
+  #caption { margin-block:12px 18px }
+  nav { padding-bottom:8px }
+}
+@media (max-width:800px) and (max-height:690px) {
+  #visual { margin:4px auto; max-width:42svh }
+  #sheet-title { margin-bottom:6px }
+  #rows div { padding:10px 0 }
+  nav { padding-top:0 }
 }
 </style>
+</head>
+<body>
 <main>
-<div id="frames"><!-- captures --></div>
-<footer>
-  <div><small>Offline walkthrough · Captured examples</small><p id="caption" role="status"></p></div>
-  <nav aria-label="Walkthrough">
-    <button id="back">Back</button>
-    <span id="position"></span>
-    <button id="next">Next</button>
-  </nav>
-</footer>
+  <header>
+    <div class="wordmark">hardwire</div>
+    <div class="tools">
+      <button id="inspect" aria-haspopup="dialog" aria-controls="original">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="M3 9h18M7 6.5h.2"/></svg>View capture
+      </button>
+      <button id="fullscreen" class="round" aria-label="Enter full screen" title="Enter full screen" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg>
+      </button>
+    </div>
+  </header>
+  <article aria-labelledby="headline">
+    <div id="step"><span id="position"></span><span id="topic">Offline walkthrough</span></div>
+    <h1 id="headline"></h1>
+    <div id="visual">
+      <!-- Opening invoice and the three outcomes share one illustration. -->
+      <svg id="bill" viewBox="0 0 560 430" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="card" x2=".95" y2=".75">
+            <stop stop-color="#647750"/><stop offset=".4" stop-color="#3b4b2f"/><stop offset="1" stop-color="#192314"/>
+          </linearGradient>
+          <linearGradient id="rim" x2=".6" y2="1">
+            <stop stop-color="#b5cb9a"/><stop offset="1" stop-color="#39482b"/>
+          </linearGradient>
+          <linearGradient id="chip" x2=".9" y2=".5">
+            <stop stop-color="#949e78"/><stop offset=".48" stop-color="#e0e4bc"/><stop offset="1" stop-color="#a1ad7f"/>
+          </linearGradient>
+          <linearGradient id="paper" x2=".45" y2="1">
+            <stop stop-color="#bec7ae"/><stop offset=".12" stop-color="#f6f7ee"/><stop offset=".8" stop-color="#d8dfce"/><stop offset="1" stop-color="#eef2e5"/>
+          </linearGradient>
+          <pattern id="stripes" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+            <path d="M0 0v6" stroke="#e2efc4" opacity=".11"/>
+          </pattern>
+          <clipPath id="corners"><rect width="308" height="196" rx="19"/></clipPath>
+          <path id="waves" d="M-20 142C137 290 148 -40 339 46"/>
+          <filter id="shadow" x="-60%" y="-50%" width="220%" height="230%">
+            <feDropShadow dy="18" stdDeviation="17" flood-opacity=".5"/>
+          </filter>
+        </defs>
+        <g transform="translate(38 124) rotate(-13 154 98)" filter="url(#shadow)">
+          <rect y="4" width="308" height="196" rx="19" fill="#192218" stroke="#405431"/>
+          <rect width="308" height="196" rx="19" fill="url(#card)" stroke="url(#rim)" stroke-width="1.5"/>
+          <g clip-path="url(#corners)">
+            <rect width="308" height="196" fill="url(#stripes)"/>
+            <g id="engraving" stroke="#d7f0ab" opacity=".22" stroke-width=".7"></g>
+          </g>
+          <g transform="translate(28 43)" stroke="#88916a" stroke-width="1.2">
+            <rect width="45" height="34" rx="7" fill="url(#chip)"/>
+            <path d="M0 11h13l5-4V0m9 0v7l5 4h13M0 23h13l5 4v7m9 0v-7l5-4h13M13 11v12m19-12v12"/>
+          </g>
+          <path d="M85 54q4 6 0 12m6-16q7 10 0 20m6-24q10 14 0 28" stroke="#d6e0bf" stroke-linecap="round" stroke-width="2.5"/>
+          <path d="M31 124h152" stroke="#dae2c4" stroke-width="5.5" stroke-dasharray=".1 11 .1 11 .1 11 .1 20" stroke-linecap="round"/>
+          <path d="M29 163h57m13 0h26" stroke="#c3d4a9" stroke-opacity=".62" stroke-width="6" stroke-linecap="round"/>
+        </g>
+        <g transform="translate(269 62) rotate(9 104 149)" filter="url(#shadow)">
+          <path d="M0 0h208v298l-8-7-8 7-8-7-8 7-8-7-8 7-8-7-8 7-8-7-8 7-8-7-8 7-8-7-8 7-8-7-8 7-8-7-8 7-8-7-8 7-8-7-8 7-8-7-8 7-8-7-8 7Z" fill="url(#paper)"/>
+          <text class="label" x="22" y="40">INVOICE</text>
+          <path d="M22 61h163" stroke="#7f8a6e" stroke-dasharray="3 4"/>
+          <text id="amount" class="amount" x="21" y="123"></text>
+          <path id="lines" d="M24 153h84m39 0h36m-159 19h53m82 0h24m-159 19h68m50 0h41" stroke="#99a48b" stroke-width="6" stroke-linecap="round"/>
+          <g id="stamp">
+            <g transform="rotate(-13 104 172)">
+              <rect x="45" y="148" width="118" height="48" rx="5" stroke="#3e5934" stroke-width="3"/>
+              <text x="105" y="182" text-anchor="middle">PAID</text>
+            </g>
+          </g>
+          <path d="M22 218h163" stroke="#7f8a6e" stroke-dasharray="3 4"/>
+          <path d="M22 250h164" stroke="#44513a" stroke-width="26" stroke-dasharray="2 3 4 2 2 2 1 4 3 2 2 5 1 3 5 3 2 3 4 4 2 2"/>
+        </g>
+        <g id="seal" transform="translate(458 311)" filter="url(#shadow)">
+          <circle r="49" fill="#181d15" stroke="currentColor" stroke-width="1.4"/>
+          <circle r="44" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".25"/>
+          <g class="mark">
+            <g id="lock"><rect x="-15" y="-4" width="30" height="24" rx="6"/><path d="M-9-5v-6a9 9 0 0 1 18 0v6M0 6v4"/></g>
+            <path id="cross" d="M-12-12 12 12M-12 12 12-12"/>
+            <path id="check" d="m-16 0 10 10 22-23"/>
+          </g>
+        </g>
+      </svg>
+      <div id="detail" hidden><img alt=""><p id="result"></p></div>
+      <div id="sheet" hidden>
+        <div id="sheet-title">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg>
+          <span></span>
+        </div>
+        <dl id="rows"></dl>
+      </div>
+    </div>
+    <p id="caption"></p>
+    <div class="actions">
+      <button class="round" id="back" aria-label="Previous step" title="Previous step">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+      </button>
+      <button id="next"><span>Next</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+    </div>
+  </article>
+  <nav aria-label="Walkthrough chapters"></nav>
+  <div id="announcement" role="status" aria-atomic="true"></div>
+  <noscript>Enable JavaScript to step through the offline walkthrough.</noscript>
 </main>
+<dialog id="original" aria-labelledby="capture-name">
+  <div class="dialog-bar"><span id="capture-name"></span><button id="close" aria-label="Close capture" autofocus>×</button></div>
+  <picture><source media="(max-width:800px)"><img alt=""></picture>
+</dialog>
+<script type="application/json" id="evidence"><!-- captures --></script>
 <script>
-const frames = [...document.querySelectorAll('picture')];
-const back = document.querySelector('#back'), next = document.querySelector('#next');
+const $ = selector => document.querySelector(selector);
+const frames = JSON.parse($('#evidence').textContent);
+const steps = [
+  ['intro', 'Overview', 'Agentic actions.', 'Without the clicks.',
+    'Who decides what an agent can do? See how a local app handles access, a €24 invoice and email settings.'],
+  ['consent', 'Approval', 'You decide', 'who signs in.',
+    'The app needs your consent to start a session. Paying an invoice needs separate approval.'],
+  ['rejected', 'Approval', 'A €24 invoice.', 'A €25 request.',
+    'Hardwire blocks the request before it reaches the owner. The amount must match the invoice exactly.'],
+  ['cancelled', 'Approval', 'Review cancelled.', 'Invoice unpaid.',
+    'This time the amount is correct. The owner cancels the review, so the app leaves the invoice unpaid.'],
+  ['paid', 'Approval', 'Exact amount.', 'Owner approved.',
+    'The owner approves a fresh request for €24. Only the local invoice changes. No money moves.'],
+  ['preference', 'Form', 'Emails off.', 'Easy to undo.',
+    'The demo app can turn marketing emails back on. Can a saved form tell us that too?'],
+  ['inputs', 'Form', 'Same word.', 'Different types.',
+    'The checkbox expects a boolean. “false” is text. The form cannot tell us if the change is reversible.'],
+  ['tool', 'Form', 'A tool description.', 'No access granted.',
+    'The draft tells an agent what input the tool accepts. The app decides who can use it.'],
+  ['blocked', 'Team rule', 'Valid format.', 'Blocked change.',
+    'This separate preference is reversible. The format allows removing consent. The team’s rule blocks it.'],
+  ['restored', 'Team rule', 'Consent restored.', 'Both checks pass.',
+    'Restoring confirmation satisfies the team rule. Developers can run this test before each release.'],
+  ['receipt', 'Checkout', 'A paid order.', 'No receipt page.',
+    'An agent can pay without opening a browser. Counting only visits to the receipt page misses that order.'],
+  ['ledger', 'Checkout', 'Two routes.', 'One ledger.',
+    'The sample ledger covers both routes. A team could compare orders paid within 24 hours. No events were collected.'],
+];
+const chapters = [...new Set(steps.map(step => step[1]))];
+const pad = n => String(n).padStart(2, '0');
 let current = 0;
-function show(i) {
-  current = Math.max(0, Math.min(i, frames.length - 1));
-  frames.forEach((frame, j) => frame.hidden = current !== j);
-  document.querySelector('#position').textContent = (current + 1) + ' / ' + frames.length;
-  document.querySelector('#caption').textContent = frames[current].querySelector('img').alt;
-  back.disabled = current === 0;
-  next.textContent = current === frames.length - 1 ? 'Replay' : 'Next';
+for (let i = 0; i < 32; i++) {
+  const line = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+  line.setAttribute('href', '#waves');
+  line.setAttribute('transform', 'translate(0 ' + (i * 3 - 43) + ') rotate(' + (i * .5 - 8) + ' 160 110)');
+  $('#engraving').append(line);
 }
-next.onclick = () => show((current + 1) % frames.length);
-back.onclick = () => show(current - 1);
+
+for (const chapter of chapters) {
+  const button = document.createElement('button');
+  const track = document.createElement('span');
+  track.className = 'track';
+  const start = steps.findIndex(step => step[1] === chapter);
+  for (const step of steps.filter(step => step[1] === chapter)) track.append(document.createElement('i'));
+  button.append(track, chapter);
+  button.onclick = () => show(start);
+  $('nav').append(button);
+}
+function row(name, value, warning = false) {
+  const group = document.createElement('div');
+  const label = document.createElement('dt'), result = document.createElement('dd');
+  label.textContent = name;
+  result.textContent = value;
+  result.classList.toggle('warning', warning);
+  group.append(label, result);
+  return group;
+}
+function visual(id, {result, detail}) {
+  const bill = id === 'intro' || Boolean(result.invoice);
+  $('#bill').toggleAttribute('hidden', !bill);
+  $('#detail').hidden = !detail;
+  $('#sheet').hidden = Boolean(detail || bill);
+  if (bill) {
+    $('#amount').textContent = result.invoice ?? frames.rejected.result.invoice;
+  } else if (detail) {
+    $('#detail img').src = detail;
+    const label = document.createElement('span');
+    label.textContent = result.label ?? result.count + ' covered';
+    $('#result').replaceChildren(label, result.status ?? result.verdict);
+  } else {
+    $('#sheet-title span').textContent = id === 'tool' ? 'MCP tool' : 'Email preference';
+    if (id === 'inputs') {
+      $('#rows').replaceChildren(row(JSON.stringify(result.accepted), 'Accepted'), row(JSON.stringify(result.rejected), 'Rejected', true));
+    } else if (id === 'tool') {
+      $('#rows').replaceChildren(row('Name', result.name), row('Input type', result.type));
+    } else {
+      $('#rows').replaceChildren(row('Confirmation', result.consent, id === 'blocked'),
+        row('Format', result.format), row('Team rule', result.rule, id === 'blocked'));
+    }
+  }
+}
+
+function show(index) {
+  const backFocused = document.activeElement === $('#back');
+  current = Math.max(0, Math.min(index, steps.length - 1));
+  const [id, chapter, lead, second, caption] = steps[current];
+  const article = $('article');
+  article.dataset.frame = id;
+  $('#position').textContent = pad(current + 1) + ' / ' + steps.length;
+  const accent = document.createElement('span');
+  accent.textContent = second;
+  $('#headline').replaceChildren(lead + ' ', accent);
+  $('#caption').textContent = caption;
+  visual(id, frames[id]);
+  $('#back').disabled = current === 0;
+  $('#next span').textContent = current === steps.length - 1 ? 'Replay' : current === 0 ? 'Start walkthrough' : 'Next';
+  [...$('nav').children].forEach((button, i) => {
+    if (chapters[i] === chapter) button.setAttribute('aria-current', 'step');
+    else button.removeAttribute('aria-current');
+  });
+  document.querySelectorAll('.track i').forEach((part, i) => {
+    part.className = i === current ? 'current' : i < current ? 'past' : '';
+  });
+  article.classList.remove('enter');
+  void article.offsetWidth;
+  article.classList.add('enter');
+  if (backFocused && current === 0) $('#next').focus();
+  $('#announcement').textContent = 'Step ' + (current + 1) + ' of ' + steps.length + '. ' + lead + ' ' + second + ' ' + caption;
+}
+
+const capture = $('#original');
+$('#inspect').onclick = () => {
+  const [id, chapter, lead, second, caption] = steps[current];
+  const frame = frames[id];
+  $('#capture-name').textContent = chapter + ' · Capture ' + (current + 1) + ' of ' + steps.length;
+  $('picture source').srcset = frame[390];
+  $('picture img').src = frame[1280];
+  $('picture img').alt = lead + ' ' + second + ' ' + caption;
+  capture.showModal();
+  capture.scrollTop = 0;
+};
+$('#close').onclick = () => capture.close();
+$('#next').onclick = () => show((current + 1) % steps.length);
+$('#back').onclick = () => show(current - 1);
 document.addEventListener('keydown', event => {
-  if (event.altKey || event.metaKey || event.ctrlKey) return;
-  if (event.key === 'ArrowRight') show(current + 1);
-  if (event.key === 'ArrowLeft') show(current - 1);
-  if (event.key === 'Home') show(0);
-  if (event.key === 'End') show(frames.length - 1);
+  if (capture.open || event.altKey || event.metaKey || event.ctrlKey) return;
+  const keys = { ArrowRight: current + 1, ArrowLeft: current - 1, Home: 0, End: steps.length - 1 };
+  if (!Object.hasOwn(keys, event.key)) return;
+  event.preventDefault();
+  show(keys[event.key]);
+});
+
+const fullscreen = $('#fullscreen');
+fullscreen.hidden = !document.fullscreenEnabled;
+fullscreen.onclick = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch { fullscreen.hidden = true; }
+};
+document.addEventListener('fullscreenchange', () => {
+  const full = Boolean(document.fullscreenElement);
+  fullscreen.title = full ? 'Exit full screen' : 'Enter full screen';
+  fullscreen.setAttribute('aria-label', fullscreen.title);
+  $('#fullscreen path').setAttribute('d', full ? 'M4 10h6V4m4 0v6h6m0 4h-6v6m-4 0v-6H4' : 'M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6');
 });
 show(0);
 </script>
+</body>
 </html>

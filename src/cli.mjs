@@ -17,7 +17,8 @@
 //
 // Exit codes: 0 ok, 1 a measured failure (probe, score or corpus gate), 2 usage
 // or I/O.
-import { open, readFile, readdir } from "node:fs/promises";
+import { readBoundedJson, UsageError } from "./read-json.mjs";
+import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 
 import { declaredPaymentIds } from "./infer-html.mjs";
@@ -64,8 +65,6 @@ const COMMAND_FLAGS = {
   score: ["--expected", "--actual", "--infer", "--captures", "--fail-under"],
   corpus: ["--fail-under", "--payment-policy"],
 };
-
-class UsageError extends Error {}
 
 function parse(argv) {
   const positional = [];
@@ -129,27 +128,6 @@ async function loadJson(path, label) {
   } catch (error) {
     throw new UsageError(`${path} is not JSON: ${error.message}`);
   }
-}
-
-async function readBoundedJson(path, label) {
-  const limit = 512 * 1024;
-  const file = await open(path, "r").catch(() => { throw new UsageError(`cannot open ${label}`); });
-  try {
-    if (!(await file.stat()).isFile()) throw new UsageError(`${label} must be a file`);
-    const bytes = Buffer.alloc(limit + 1);
-    let total = 0;
-    while (total <= limit) {
-      const { bytesRead } = await file.read(bytes, total, bytes.length - total, null);
-      if (!bytesRead) break;
-      total += bytesRead;
-    }
-    if (total > limit) throw new UsageError(`${label} exceeds 512 KiB`);
-    try { return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes.subarray(0, total))); }
-    catch { throw new UsageError(`invalid ${label} JSON`); }
-  } catch (error) {
-    if (error instanceof UsageError) throw error;
-    throw new UsageError(`cannot read ${label}`);
-  } finally { await file.close(); }
 }
 
 async function inferSaved(origin, htmlPath, capturesPath) {

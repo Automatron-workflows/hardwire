@@ -48,9 +48,11 @@ one to review a real action with an app owner? Let's book day 14 now.”
 Use the brief to agree on the decision rule. Name the two owners.
 
 If the live demo stalls
-Open Hardwire-replay.html and use the arrow keys to show captured states.
-Home returns to the start. The captioned Watch.mp4 also covers the core
-actions, form and consent rule. Use the replay for the measurement ending.
+Open Hardwire-replay.html. Choose a chapter to pick up where you left off.
+Use Left and Right to step through it. Home starts over. End shows the ledger.
+Choose View capture to show the original screen. Escape closes it.
+Watch.mp4 covers the core actions, form and consent rule with captions.
+Use the Checkout chapter in the replay for the measurement ending.
 If the browser is unavailable, open the PDF and talk through its example.
 To reset live, reopen the first printed URL and choose Try it. On a single
 action use Reset. Close an inspector with Escape. Press Ctrl+C to stop.

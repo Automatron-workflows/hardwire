@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+* Added a portable measurement skill and [offline review](docs/MEASUREMENT.md#review-a-brief-offline).
+  Check a supplied plan against the original brief or design one locally.
+  The checkout inspector exports the same review.
 * Prepare a private review from one local commit with `npm run poc:prepare`.
   Verify the presenter kit, independent task, integration starter and source
   with `npm run poc:verify -- <folder>`. Added separate first tasks for app

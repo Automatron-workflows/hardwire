@@ -80,6 +80,7 @@
     "test:integration": "node --test test/integration/*.test.mjs",
     "check:quick": "npm test && npm run validate && npm run experiment && npm run experiment:form && npm run walkthrough && npm run consumer && npm run test:mcp && npm run build:playground",
     "check": "npm run check:quick && npm run test:package && npm run build:bundle && npm run test:bundle",
+    "build:skill": "node scripts/build-skill.mjs",
     "build:demo": "node scripts/build-demo.mjs",
     "build:catalogue": "node scripts/build-catalogue-starter.mjs",
     "build:playground": "node scripts/build-playground.mjs",

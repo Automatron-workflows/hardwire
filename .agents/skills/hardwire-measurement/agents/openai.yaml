@@ -1,0 +1,4 @@
+interface:
+  display_name: "Hardwire Measurement"
+  short_description: "Review how human and agent outcomes are counted"
+  default_prompt: "Use $hardwire-measurement to review this brief, identify missing evidence and prepare a local measurement plan."
