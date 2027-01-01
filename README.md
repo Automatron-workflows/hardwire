@@ -9,7 +9,7 @@ The goal is simple: applications should tell agents what they can do, what each
 action changes and which approval it needs. Hardwire provides the format and
 checks. Your application supplies the authorized handler.
 
-[Review a form](#try-a-form-in-your-browser)
+[Review a form](https://automatron-workflows.github.io/hardwire/form.html)
 · [Try the three actions](https://automatron-workflows.github.io/hardwire/experiment.html)
 · [Watch the demo](https://automatron-workflows.github.io/hardwire/)
 · [Download](https://github.com/Automatron-workflows/hardwire/releases/tag/v0.9.0)
@@ -21,7 +21,7 @@ checks. Your application supplies the authorized handler.
 
 [![Sign in, invoice payment and settings: interface navigation compared with direct actions](docs/assets/demo.gif)](https://automatron-workflows.github.io/hardwire/)
 
-In the review build, choose **Check inputs** on the sample form and try the
+Choose **Check inputs** on the sample form and try the
 team rule. Remove confirmation to see a valid contract fail the team's
 consent check. Restore it to get the [two file CI starter](examples/ci/README.md).
 
@@ -30,13 +30,19 @@ consent check. Restore it to get the [two file CI starter](examples/ci/README.md
 ## Try a form in your browser
 
 For an independent trial, use the [pilot kit](docs/DEMO.md#independent-pilot)
-before watching the walkthrough. For a guided review of this branch, run
+before watching the walkthrough. [Try the public sample](https://automatron-workflows.github.io/hardwire/form.html)
+without installation. For a guided review of this branch, run
 `npm ci --ignore-scripts` and `npm run dev` with Node 22 or newer.
 [Open the local sample](http://127.0.0.1:8787/playground/form.html)
 and choose **Check inputs**. See why a checkbox accepts `false` and rejects `"false"`.
 Open **Contract and MCP tool** to inspect the draft. Under **Developer resources**,
 [simulate a choice field](docs/DEMO.md#choice-simulation) to see how changing
 one control changes the accepted input. Expand **Saved form** to try sanitized HTML. Your browser processes the text locally. Nothing is submitted.
+
+For a page with several forms, [compare checkout choices](http://127.0.0.1:8787/playground/invoice.html?sample=shop)
+then [inspect the saved shop](http://127.0.0.1:8787/playground/form.html?sample=shop).
+Check a quantity, switch to search or newsletter and inspect the complete
+draft. Only the order proposes a payment. It requires owner confirmation.
 
 ## One form. One command.
 
@@ -91,6 +97,10 @@ the npm name is not reserved. Do not install the unrelated unscoped npm package.
 
 ## Add it to your project
 
+The [0.10.0 review build](docs/releases/v0.10.0.md) includes the catalogue
+starter, result checks and the checkout parser. Run `npm run release:prepare`
+in this checkout for its local package and desktop bundle.
+
 Install the pinned release from GitHub:
 
 ```sh
@@ -99,6 +109,15 @@ npm install --ignore-scripts github:Automatron-workflows/hardwire#v0.9.0
 
 [Use the library on one known action](docs/ADOPT.md), or use the guide’s MCP
 configuration to connect without cloning the repository.
+
+To let an agent read your own data, build the standalone catalogue project with
+`npm run build:catalogue` in this review checkout. Extract the ZIP, install its
+locked dependencies and describe your public fields in `catalogue.config.json`.
+Use a public JSON file or expose records through a SQLite view. Try
+`npm run demo:sqlite` with Node 24 to search a bookstore through MCP.
+The agent receives World Atlas. The unpublished book and editorial notes stay
+in the application database. The starter can print a client entry for either source.
+[Use the catalogue starter](docs/INTEGRATION.md#give-an-agent-a-catalogue-read).
 
 ### Catch a policy change in CI
 
@@ -126,12 +145,13 @@ identity, execution or approval. [Read the format](docs/SPEC.md).
 
 Inference cannot establish actual endpoint behavior, reversibility or permission.
 In this review build, **four of six synthetic fixtures pass** at 80 without a
-policy file. The mean is 70.8. The [invoice simulation](docs/DEMO.md#optional-invoice-comparison)
-shows how matching price and currency evidence supports a payment draft.
-Owner confirmation remains mandatory. The invoice identifier and amount units
-still need review. The [profile example](docs/DEMO.md#profile-review) still
-lacks a destination. Settings and shop fail. These scores measure synthetic
-examples only. No general executor or
+policy file. The mean is 78.3. The [shop demo](docs/DEMO.md#checkout-review)
+shows how a purchase instruction changes the draft and what happens when
+the same form also offers a quote. No extra actions were proposed on the six pages.
+Shop still lacks sign in and the full order inputs. Settings still needs
+the owner to verify reversibility and confirmation. [Evaluate additional saved pages](docs/GETTING-STARTED.md#compare-several-pages-from-one-application)
+when the application spans multiple screens. These results cover
+synthetic examples only. No general executor or
 WebMCP adapter is included. [Evidence and next gates](docs/ROADMAP.md).
 
 ## Bring one form

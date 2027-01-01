@@ -77,6 +77,30 @@ multiple selection. The same list now passes. Expand **Inspect the form and
 draft** and switch between **Input**, **HTML** and **Draft** to compare them. This checks the
 input type only. It cannot establish which topics the application allows.
 
+## Checkout review
+
+[Watch the checkout comparison](../.github/assets/shop-intent.mp4) or open
+[the local checkout](http://127.0.0.1:8787/playground/invoice.html?sample=shop)
+after starting the demo. From **Review a form**, expand **Developer resources**
+and choose **Review a checkout**.
+
+Change the button label from Review cart to Buy. The order destination,
+item and quantity stay the same. The new draft proposes one payment action
+and requires owner confirmation. The price remains unknown. Choose **Add a
+quote option**. Both buttons now submit to the same address. Hardwire flags
+the choice as a write and keeps owner confirmation. Open **Inspect the
+evidence** to see how buttons outside the form belong to it through the
+`form` attribute. Switch to **Draft contract** to compare the results.
+Replay restores the original label. The simulation runs locally.
+
+Choose **Inspect shop** to [review the original saved page](http://127.0.0.1:8787/playground/form.html?sample=shop).
+The selector lists the three actions inferred from the page. The order
+opens first. Choose **Check inputs** to compare `{"qty":1}` with
+`{"qty":"1"}`. Expand **Quantity and evidence** for the parser notes.
+Switch to search or newsletter to try a different input. **Contract and
+MCP tool** shows the selected description and the complete draft.
+No form is submitted. The shop page contains no sign in form.
+
 ## Optional invoice comparison
 
 [Open the local invoice simulation](http://127.0.0.1:8787/playground/invoice.html)
@@ -95,8 +119,11 @@ explain why an inferred tool description needs review before integration.
 
 ## Independent pilot
 
-Run the [offline build](#take-the-demo-offline) and give each participant
-only `output/Hardwire-developer-pilot.zip` once outreach is approved.
+For a review build, sign in to GitHub, open its successful **browser** workflow
+run and download **Hardwire-developer-pilot.zip** under **Artifacts**.
+Chrome checks the participant task from that ZIP before GitHub attaches it.
+The [offline build](#take-the-demo-offline) also creates the kit locally.
+Give each participant this ZIP once outreach is approved.
 The guided archive contains the answers. The pilot archive starts at the
 sample form and contains no walkthrough or video. It requires Node 22 or
 newer. Participants extract the folder, run `node start.mjs` and open the

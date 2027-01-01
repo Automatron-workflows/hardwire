@@ -71,6 +71,22 @@
 }
 
 .review #editor { margin: 0; min-width: 0; }
+.shop section { display: grid; grid-template-columns: 1fr max(155px, 48%); align-items: center; gap: 4px 12px; }
+.shop #status:empty { display: none; }
+.shop #choice label { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+.shop #ports { color: #d3e6c1; cursor: pointer; }
+.shop #result { grid-column: 1 / -1; min-width: 0; }
+.shop #policy { margin: 12px 0 0; }
+.shop #fields li + li { font: 14px/1.5 Arial, sans-serif; color: #b8bfb1; margin: 6px 0; }
+.shop #omissions ul { margin-top: 0; padding: 0; list-style: none; }
+.shop #omissions li { margin-top: 0; max-width: 62ch; }
+.shop #outcome:focus-visible { outline: 2px solid #c9e4b0; outline-offset: 4px; border-radius: 2px; }
+@media (min-width: 761px) {
+  .shop #result { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; }
+  .shop #result > :not(#policy, #field-list) { grid-column: 1 / -1; }
+  .shop #policy { margin: 10px 0; }
+  .shop #check { justify-self: start; }
+}
 #editor summary { font-size: 15px; padding: 12px 0; }
 #editor summary::marker { font-size: 13px; color: #b9d4a4; }
 #editor summary span { float: right; font-size: 13px; color: #c6dbaf; letter-spacing: 0; line-height: 22px; }

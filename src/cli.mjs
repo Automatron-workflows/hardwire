@@ -6,9 +6,9 @@
 //   hardwire audit    <panel.json> [--json]
 //   hardwire probe    <origin> [--json] [--allow-private] [--timeout <ms>]
 //                     [--fail-under <n>]
-//   hardwire infer    <origin> [--draft] [--json] [--allow-private] [--timeout <ms>]
+//   hardwire infer    <origin> [--html <page.html> | --captures <pages.json>] [--draft] [--json] [--allow-private] [--timeout <ms>]
 //   hardwire trace    <panel.json> <port-id> [--params <json>] [--status <state>] [--json]
-//   hardwire score    --expected <panel.json> (--actual <panel.json> | --infer <page.html>)
+//   hardwire score    --expected <panel.json> (--actual <panel.json> | --infer <page.html> | --captures <pages.json>)
 //                     [--fail-under <n>] [--json]
 //   hardwire corpus   <directory> [--payment-policy <file>] [--fail-under <n>] [--json]
 //   hardwire --help | --version
@@ -20,7 +20,7 @@ import { join } from "node:path";
 
 import { declaredPaymentIds } from "./infer-html.mjs";
 import { scoreCorpus } from "./corpus.mjs";
-import { inferFromHtml, inferFromUrl, toPanelDraft } from "./infer.mjs";
+import { inferFromCaptures, inferFromHtml, inferFromUrl, toPanelDraft } from "./infer.mjs";
 import { compilePanel } from "./mcp.mjs";
 import { auditPanel, HardwireError, normalizePanel } from "./panel.mjs";
 import { probeOrigin } from "./probe.mjs";
@@ -33,10 +33,10 @@ const USAGE = `usage:
   hardwire audit    <panel.json> [--json]
   hardwire probe    <origin> [--json] [--allow-private] [--timeout <ms>]
                     [--fail-under <n>]
-  hardwire infer    <origin> [--html <page.html>] [--draft [--payment-policy <file>]] [--json] [--allow-private] [--timeout <ms>]
+  hardwire infer    <origin> [--html <page.html> | --captures <pages.json>] [--draft [--payment-policy <file>]] [--json] [--allow-private] [--timeout <ms>]
   hardwire trace    <panel.json> <port-id> [--params <json> | --params-file <file>] [--status <state>] [--json]
   hardwire verify   <trace.json> [--panel <panel.json>] [--json]
-  hardwire score    --expected <panel.json> (--actual <panel.json> | --infer <page.html>)
+  hardwire score    --expected <panel.json> (--actual <panel.json> | --infer <page.html> | --captures <pages.json>)
                     [--fail-under <n>] [--json]
   hardwire corpus   <directory> [--payment-policy <file>] [--fail-under <n>] [--json]
   hardwire --help | --version
@@ -48,14 +48,14 @@ const PROBE_THRESHOLD = 40;
 const VERSION_URL = new URL("../package.json", import.meta.url);
 
 const STATUSES = new Set(["succeeded", "failed", "unknown", "refused"]);
-const VALUE_FLAGS = new Set(["--payment-policy", "--timeout", "--params", "--params-file", "--panel", "--html", "--status", "--expected", "--actual", "--infer", "--fail-under"]);
+const VALUE_FLAGS = new Set(["--payment-policy", "--timeout", "--params", "--params-file", "--panel", "--html", "--captures", "--status", "--expected", "--actual", "--infer", "--fail-under"]);
 const COMMAND_FLAGS = {
   validate: [], compile: [], audit: [],
   probe: ["--allow-private", "--timeout", "--fail-under"],
-  infer: ["--payment-policy", "--allow-private", "--timeout", "--draft", "--html"],
+  infer: ["--payment-policy", "--allow-private", "--timeout", "--draft", "--html", "--captures"],
   trace: ["--params", "--params-file", "--status"],
   verify: ["--panel"],
-  score: ["--expected", "--actual", "--infer", "--fail-under"],
+  score: ["--expected", "--actual", "--infer", "--captures", "--fail-under"],
   corpus: ["--fail-under", "--payment-policy"],
 };
 
@@ -78,7 +78,7 @@ function parse(argv) {
     else if (item === "--version" || item === "-v") flags.version = true;
     else if (VALUE_FLAGS.has(item)) {
       const value = argv[++index];
-      if (value === undefined || value.startsWith("--")) throw new UsageError(`${item} needs a value`);
+      if (!value || value.startsWith("--")) throw new UsageError(`${item} needs a value`);
       if (item === "--timeout") {
         const ms = Number(value);
         if (!Number.isInteger(ms) || ms < 1 || ms > 120000) throw new UsageError("--timeout needs an integer from 1 to 120000");
@@ -125,11 +125,11 @@ async function loadJson(path, label) {
   }
 }
 
-async function readPolicy(path) {
+async function readBoundedJson(path, label) {
   const limit = 512 * 1024;
-  const file = await open(path, "r").catch(() => { throw new UsageError("cannot open payment policy"); });
+  const file = await open(path, "r").catch(() => { throw new UsageError(`cannot open ${label}`); });
   try {
-    if (!(await file.stat()).isFile()) throw new UsageError("payment policy must be a file");
+    if (!(await file.stat()).isFile()) throw new UsageError(`${label} must be a file`);
     const bytes = Buffer.alloc(limit + 1);
     let total = 0;
     while (total <= limit) {
@@ -137,10 +137,15 @@ async function readPolicy(path) {
       if (!bytesRead) break;
       total += bytesRead;
     }
-    if (total > limit) throw new UsageError("policy exceeds 512 KiB");
-    try { return JSON.parse(bytes.toString("utf8", 0, total)); }
-    catch { throw new UsageError("invalid payment policy JSON"); }
+    if (total > limit) throw new UsageError(`${label} exceeds 512 KiB`);
+    try { return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes.subarray(0, total))); }
+    catch { throw new UsageError(`invalid ${label} JSON`); }
   } finally { await file.close(); }
+}
+
+async function inferSaved(origin, htmlPath, capturesPath) {
+  if (capturesPath) return inferFromCaptures(await readBoundedJson(capturesPath, "capture set"), { origin });
+  return inferFromHtml(await readText(htmlPath, "saved HTML"), { origin });
 }
 
 async function packageVersion() {
@@ -153,16 +158,11 @@ async function packageVersion() {
 
 async function score(flags, out) {
   const expected = await loadJson(flags.expected, "--expected");
-  if (!flags.actual && !flags.infer) throw new UsageError("score needs --actual or --infer");
-  if (flags.actual && flags.infer) throw new UsageError("use either --actual or --infer, not both");
-
-  let actual;
-  if (flags.infer) {
-    const html = await readText(flags.infer, "--infer");
-    actual = toPanelDraft(inferFromHtml(html, { origin: expected.origin }));
-  } else {
-    actual = await loadJson(flags.actual, "--actual");
+  if ([flags.actual, flags.infer, flags.captures].filter(Boolean).length !== 1) {
+    throw new UsageError("score needs exactly one of --actual, --infer or --captures");
   }
+  const report = flags.actual ? null : await inferSaved(expected.origin, flags.infer, flags.captures);
+  const actual = report ? toPanelDraft(report) : await loadJson(flags.actual, "--actual");
 
   const result = comparePanels(expected, actual);
   const threshold = flags.failUnder ?? DEFAULT_THRESHOLD;
@@ -171,10 +171,11 @@ async function score(flags, out) {
   const pass = passes(result, threshold);
 
   if (flags.json) {
-    out(JSON.stringify({ ...result, threshold, pass }, null, 2));
+    out(JSON.stringify({ ...result, threshold, pass, captureCount: report?.captureCount }, null, 2));
     return pass ? 0 : 1;
   }
 
+  if (report?.captureCount) out(`Separate evaluation of ${report.captureCount} saved pages`);
   out(`score ${result.score}/100${result.penalty ? ` (${result.base} - ${result.penalty} for invented ports)` : ""}`);
   out(`  expected ${result.expected} ports, inferred ${result.actual}, identical ${result.matched}`);
   if (result.missing.length) out(`  missing:  ${result.missing.join(", ")}`);
@@ -266,10 +267,11 @@ async function run(argv) {
   const arity = command === "score" ? 1 : command === "trace" ? 3 : 2;
   if (positional.length !== arity) throw new UsageError(`${command} expects ${arity - 1} positional argument(s)`);
   if (flags.params !== undefined && flags["params-file"] !== undefined) throw new UsageError("use --params or --params-file, not both");
-  if (flags.html && (flags.allowPrivate || flags.timeoutMs)) throw new UsageError("--html is offline; omit network flags");
+  if (flags.captures && flags.html) throw new UsageError("supply one capture set or one HTML file");
+  if ((flags.html || flags.captures) && (flags.allowPrivate || flags.timeoutMs)) throw new UsageError("saved inputs are offline, omit network flags");
   if (supplied.has("--payment-policy")) {
     if (command === "infer" && !flags.draft) throw new UsageError("--payment-policy requires --draft");
-    flags.paymentPolicy = await readPolicy(flags["payment-policy"]);
+    flags.paymentPolicy = await readBoundedJson(flags["payment-policy"], "payment policy");
   }
   const network = {
     allowPrivate: flags.allowPrivate,
@@ -310,8 +312,8 @@ async function run(argv) {
   }
 
   if (command === "infer") {
-    const inference = flags.html
-      ? inferFromHtml(await readText(flags.html, "--html"), { origin: target })
+    const inference = flags.html || flags.captures
+      ? await inferSaved(target, flags.html, flags.captures)
       : await inferFromUrl(target, network);
     if (flags.draft) {
       const draft = toPanelDraft(inference, { paymentPolicy: flags.paymentPolicy });

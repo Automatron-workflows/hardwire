@@ -1,6 +1,25 @@
 # Changelog
 
-## Unreleased
+## 0.10.0 candidate
+
+* Preserve purchase and preference signals across recognized hidden request tokens and simple caption wrappers. A conflicting accessible label blocks automatic payment classification.
+* Inspect the original saved shop from the checkout comparison. Review builds include the checked package and desktop bundle, guided demo, independent pilot and catalogue starter.
+* Infer from several saved pages with `--captures`. Each reported action lists its supporting pages. The original six case evaluation still runs independently.
+* Associate fields and submit buttons by form ID. Recognize linked purchase instructions, consolidate repeated order cards and flag competing choices for owner review. The checkout demo now includes a quote option.
+
+* Added a SQLite source for the catalogue starter. Projects can expose a bounded public view through the existing search tool. Run `npm run demo:sqlite` to try the bookstore through MCP.
+
+* The catalogue starter reads its public record schema and searchable field from `catalogue.config.json`. Run `npm run --silent mcp:config` in the starter for the local client entry. The default example is revision `demo/2` and describes its search field in the contract. Retain the original panel when checking older traces.
+
+* The catalogue starter reads a configured public JSON file and accepts your own search terms. The test workflow attaches the installable project with its lockfile and checked Hardwire package.
+
+* Added `validateResult` for Node and browsers. The catalogue starter exposes one application owned read over MCP and checks handler data before returning it. Run `npm run demo:catalogue` to try it.
+
+* Flag alternate form submissions, including controls linked from elsewhere on the page. A possible write with an overridden destination or method requires owner review.
+* Attach the tested participant ZIP to the browser workflow for developer trials.
+
+* Infer one purchase action for matching order forms and require explicit boolean targets for standalone preference changes. Four of six original cases pass with a mean of 78.3 and zero extra mutations. Review regenerated names, approval requirements and inputs before adopting a draft.
+* Added a local checkout comparison and verified the public pilot pages and starter downloads.
 
 * Recognize payment intent from a direct POST with a matching fixed amount, currency and explicit submit price. The invoice scores 80 without a policy. Four of six synthetic cases pass with a mean of 70.8. Financial writes still require owner confirmation when prices conflict.
 * Added an invoice simulation that reruns inference when the button price changes.

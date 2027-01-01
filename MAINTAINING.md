@@ -71,9 +71,16 @@ new behavior, verification and the next task. Wait for all CI jobs: Linux with
 Node 22 and 24, Windows with Node 24, and the headless Chrome playground check.
 Do not merge a failing job by reclassifying it as a local environment problem.
 
+Before merging, open the successful **test** run for the reviewed commit.
+Download **Hardwire-review** for the tarball, desktop bundle, candidate
+registry metadata and `SHA256SUMS`. Extract it and run `shasum -a 256 -c SHA256SUMS`
+or `sha256sum --check SHA256SUMS` in that directory. The **browser** run
+provides separate guided demo and participant archives. These downloads
+expire. Only the release workflows below publish a version and registry entry.
+
 After merging, GitHub Pages builds and deploys from main. Check the `playground`
-workflow and all three public routes. A source merge updates the site; it does not
-replace an existing downloadable package. Roll back a source or site change with
+workflow and all six public pages. A source merge leaves existing downloadable
+packages intact. Roll back a source or site change with
 a reviewed revert, keeping published packages immutable.
 
 ## Publish a package when behavior warrants it

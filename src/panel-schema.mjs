@@ -360,58 +360,72 @@ export function normalizePanel(input) {
   return panel;
 }
 
-function checkValue(schema, value, path, depth) {
-  if (depth > LIMITS.maxSchemaDepth + 1) throw new HardwireError("hardwire_params_invalid", path, "too deep");
+function checkValue(schema, value, path, depth, code) {
+  if (depth > LIMITS.maxSchemaDepth + 1) throw new HardwireError(code, path, "too deep");
+  if (code === "hardwire_result_invalid" && schema.writeOnly) {
+    throw new HardwireError(code, path, "write-only values cannot be returned");
+  }
   if (schema.enum && !schema.enum.some((entry) => entry === value)) {
-    throw new HardwireError("hardwire_params_invalid", path, `expected one of ${schema.enum.map(String).join(", ")}`);
+    const detail = code === "hardwire_result_invalid" ? "outside the declared enum" : `expected one of ${schema.enum.map(String).join(", ")}`;
+    throw new HardwireError(code, path, detail);
   }
 
   switch (schema.type) {
     case "null":
-      if (value !== null) throw new HardwireError("hardwire_params_invalid", path, "expected null");
+      if (value !== null) throw new HardwireError(code, path, "expected null");
       return value;
     case "string":
-      if (typeof value !== "string") throw new HardwireError("hardwire_params_invalid", path, "expected a string");
+      if (typeof value !== "string") throw new HardwireError(code, path, "expected a string");
       return value;
     case "boolean":
-      if (typeof value !== "boolean") throw new HardwireError("hardwire_params_invalid", path, "expected a boolean");
+      if (typeof value !== "boolean") throw new HardwireError(code, path, "expected a boolean");
       return value;
     case "integer":
-      if (!Number.isInteger(value)) throw new HardwireError("hardwire_params_invalid", path, "expected an integer");
+      if (!Number.isInteger(value)) throw new HardwireError(code, path, "expected an integer");
       return value;
     case "number":
       if (typeof value !== "number" || !Number.isFinite(value)) {
-        throw new HardwireError("hardwire_params_invalid", path, "expected a finite number");
+        throw new HardwireError(code, path, "expected a finite number");
       }
       return value;
     case "array": {
-      if (!Array.isArray(value)) throw new HardwireError("hardwire_params_invalid", path, "expected an array");
+      if (!Array.isArray(value)) throw new HardwireError(code, path, "expected an array");
       if (!schema.items) return value;
-      return value.map((entry, index) => checkValue(schema.items, entry, `${path}[${index}]`, depth + 1));
+      return value.map((entry, index) => checkValue(schema.items, entry, `${path}[${index}]`, depth + 1, code));
     }
     case "object": {
-      if (!isPlainObject(value)) throw new HardwireError("hardwire_params_invalid", path, "expected an object");
+      if (!isPlainObject(value)) throw new HardwireError(code, path, "expected an object");
       for (const name of schema.required ?? []) {
         if (!Object.hasOwn(value, name)) {
-          throw new HardwireError("hardwire_params_invalid", `${path}.${name}`, "required");
+          throw new HardwireError(code, `${path}.${name}`, "required");
         }
       }
       const out = {};
       for (const key of Object.keys(value).sort()) {
-        if (RESERVED_KEYS.has(key)) throw new HardwireError("hardwire_params_invalid", `${path}.${key}`, "reserved property name");
+        // Unknown result keys come from the handler and can themselves contain private data.
+        const unknownPath = code === "hardwire_result_invalid" ? path : `${path}.${key}`;
+        if (RESERVED_KEYS.has(key)) throw new HardwireError(code, unknownPath, "reserved property name");
         if (!Object.hasOwn(schema.properties, key)) {
           if (schema.additionalProperties === true) {
             out[key] = value[key];
             continue;
           }
-          throw new HardwireError("hardwire_params_invalid", `${path}.${key}`, "unknown property");
+          throw new HardwireError(code, unknownPath, "unknown property");
         }
-        out[key] = checkValue(schema.properties[key], value[key], `${path}.${key}`, depth + 1);
+        out[key] = checkValue(schema.properties[key], value[key], `${path}.${key}`, depth + 1, code);
       }
       return out;
     }
     default:
       throw new HardwireError("hardwire_schema_invalid", path, `unsupported ${schema.type}`);
+  }
+}
+
+function copyJson(value, code, path, detail) {
+  try {
+    return JSON.parse(canonicalJson(value));
+  } catch {
+    throw new HardwireError(code, path, detail);
   }
 }
 
@@ -423,14 +437,23 @@ export function validateParams(port, params) {
   if (!port || typeof port !== "object" || !port.parameters || port.parameters.type !== "object") {
     throw new HardwireError("hardwire_panel_invalid", "port", "a normalised port is required");
   }
-  if (!isPlainObject(params)) throw new HardwireError("hardwire_params_invalid", "", "expected an object");
-  let copy;
-  try {
-    copy = JSON.parse(canonicalJson(params));
-  } catch {
-    throw new HardwireError("hardwire_params_invalid", "", "arguments must be bounded, plain JSON data");
+  const code = "hardwire_params_invalid";
+  if (!isPlainObject(params)) throw new HardwireError(code, "", "expected an object");
+  const copy = copyJson(params, code, "", "arguments must be bounded, plain JSON data");
+  return checkValue(port.parameters, copy, "", 0, code);
+}
+
+/** Check a handler's data against a normalized port before returning it to an agent. */
+export function validateResult(port, result) {
+  if (port?.parameters?.type !== "object") {
+    throw new HardwireError("hardwire_panel_invalid", "port", "a normalised port is required");
   }
-  return checkValue(port.parameters, copy, "", 0);
+  if (!port.expects) {
+    throw new HardwireError("hardwire_result_undeclared", "port.expects", "declare the result schema first");
+  }
+  const code = "hardwire_result_invalid";
+  const copy = copyJson(result, code, "result", "result must be bounded, plain JSON data");
+  return checkValue(port.expects, copy, "result", 0, code);
 }
 
 /** What an agent may do unattended, derived rather than asserted. */

@@ -33,6 +33,15 @@ open external sites and need an internet connection.
    Compare the suggested field name with the label in Saved form.
    No destination was supplied. The draft needs review even after input checks.
 
+10. Under Developer resources, choose Review a checkout. Change the label
+    to Buy. Compare the approval requirement and inspect the draft. The
+    total is still unknown. Add a quote option. The draft stays at owner
+    confirmation because the two choices share one form. Replay to reset.
+
+11. Choose Inspect shop. Check the quantity as a number and as text.
+    Compare the order with search and newsletter. Open Contract and MCP
+    tool to see all three actions in the draft.
+
 The three actions change only local demo state. No accounts are connected
 and no money moves. Use synthetic or sanitized HTML. The form review checks
 a draft and never submits the form. Review real behavior and permissions

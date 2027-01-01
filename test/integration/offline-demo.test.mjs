@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { unzipSync } from 'fflate';
-import { assets } from '../../examples/demo/assets.mjs';
+import { assets, buildShopModule, shopCapture, shopModule } from '../../examples/demo/assets.mjs';
 
 test('the offline demo builds reproducibly and runs outside the checkout', async t => {
   const root = new URL('../../', import.meta.url);
@@ -31,7 +31,7 @@ async function verifyArchive(root, stage, archive, pilot) {
   const extras = pilot ? ['NOTES.txt'] : ['Watch.mp4', 'Invoice-example.txt'];
   const expected = ['START-HERE.txt', 'start.mjs', ...extras, 'LICENSE',
     'examples/demo/assets.mjs', 'examples/demo/server.mjs', 'examples/demo/panel.json',
-    'examples/demo/page.html', ...assets];
+    'examples/demo/page.html', shopCapture, ...assets];
   assert.deepEqual(Object.keys(files).sort(), expected.map(name => 'Hardwire/' + name).sort());
   for (const name of expected) {
     const path = join(stage, 'Hardwire', name);
@@ -58,6 +58,8 @@ async function verifyArchive(root, stage, archive, pilot) {
       const source = path === 'playground/' ? 'playground/index.html' : path;
       assert.ok((await readFile(new URL(source, root))).equals(new Uint8Array(await response.arrayBuffer())), path);
     }
+    assert.equal(await (await fetch(origin + '/' + shopModule)).text(), await buildShopModule());
+    assert.equal((await fetch(origin + '/' + shopCapture)).status, 404);
     assert.equal((await fetch(origin + '/Watch.mp4')).status, 404);
     assert.equal((await fetch(origin + '/playground/', { method: 'POST' })).status, 405);
   } finally {

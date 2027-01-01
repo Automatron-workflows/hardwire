@@ -13,12 +13,20 @@ are listed in `package.json`. Functions are synchronous unless marked async.
 | `panelDigest(panel)` | Raw or normalized panel → `sha256:` plus 64 lowercase hex digits. Normalizes before hashing. |
 | `auditPanel(panel)` | Raw or normalized panel → declared effect/confirmation counts and unconfirmed mutation IDs. |
 | `validateParams(port, params)` | **Normalized** port and JSON arguments → independent validated copy; throws on mismatch. |
+| `validateResult(port, result)` | **Normalized** port and handler data → independent JSON copy checked against `port.expects`. Available in the review build on Node and in the browser. |
 | `HardwireError` | Error with `code`, `path`, `detail`, `message`. See the spec's error table. |
 
 Normalize panels at the trust boundary. Unknown panel, port, auth and schema
 fields fail validation. This catches misspelled policy fields. The schema subset
 is deliberately smaller than JSON Schema; unsupported constraints fail closed.
-`expects` is descriptive only: no result-validation API exists yet.
+
+Call `validateResult` before passing handler data to an agent or recording a
+success. It accepts scalar, array and object roots and uses the same bounded
+JSON representation as argument validation, up to 65,536 canonical UTF8 bytes.
+A missing `expects` throws `hardwire_result_undeclared`. A mismatched result,
+including a present `writeOnly` value, throws `hardwire_result_invalid`.
+The error path identifies the declared field or the object containing an
+unexpected field. Use closed schemas to specify the fields agents can receive.
 
 Constants: `PANEL_VERSION`, `PANEL_FILENAME`, `DISCOVERY_PATH`, `PANEL_LIMITS`,
 `KINDS`, `CONFIRMATIONS`.
@@ -78,6 +86,7 @@ Lower-level exports: `traceDigest(document)` hashes everything except its own
 | Export | Inputs → result |
 | --- | --- |
 | `inferFromHtml(html, { origin })` | Static HTML → candidate report with evidence and limitations. Optional `candidate.reviewNotes` lists detected control limitations as plain strings. No network. |
+| `inferFromCaptures(pages, { origin })` | An array of 2 to 16 `{ origin, html }` entries from one application → candidate report with `captureCount` and the page numbers supporting each candidate. The combined HTML limit is 512 KiB. [Example](GETTING-STARTED.md#compare-several-pages-from-one-application) |
 | `inferFromUrl(origin, options)` **async** | Fetch origin root once → inference report. |
 | `toPanelDraft(inference, { paymentPolicy } = {})` | Builds a normalized draft. An optional [owner declaration](GETTING-STARTED.md#declare-a-payment-route) upgrades matching direct writes to payments. Unmatched drafts retain their inferred effects. Empty or invalid drafts are rejected. |
 | `comparePanels(expected, actual)` | Two panels → structural score, missing/invented ports and unsafe differences. |

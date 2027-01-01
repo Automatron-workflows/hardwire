@@ -6,7 +6,7 @@
 // It serves a panel at the discovery path, a page with forms for inference, and
 // a robots.txt that allows the probe. Endpoints answer GET with a fixed demo
 // response; nothing is written, stored or executed.
-import { assets as assetPaths } from "./assets.mjs";
+import { assets as assetPaths, buildShopModule, shopModule } from "./assets.mjs";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -46,6 +46,7 @@ export async function createDemoServer({
   ]);
 
   const assets = new Map(await Promise.all(assetPaths.map(async path => [`/${path}`, await readFile(join(ROOT, path))])));
+  assets.set('/' + shopModule, await buildShopModule());
   const server = createServer((request, response) => {
     const send = (status, headers, body) => {
       response.writeHead(status, headers);
