@@ -11,19 +11,10 @@
   <script type="module" src="./measurement.mjs"></script>
 </head>
 <body class="review">
-  <header><a href="./" aria-label="Hardwire home">hardwire</a><a class="try-link" href="./invoice.html?sample=shop">Review checkout ↗</a></header>
+  <header><a href="./" aria-label="Hardwire home">hardwire</a><a class="try-link" href="./invoice.html?sample=shop">Review checkout</a></header>
   <main>
     <div class="stage">
-      <div class="heading">
-        <p class="eyebrow">
-          <svg width="23" height="16" viewBox="0 0 23 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-            <path d="M5 3h2c5 0 4 5 9 5h1M5 13h2c5 0 4-5 9-5"/>
-            <circle cx="3" cy="3" r="2"/><circle cx="3" cy="13" r="2"/><circle cx="19" cy="8" r="2.5"/>
-          </svg>
-          Checkout measurement
-        </p>
-        <h1>Two ways to buy.<br><span id="question">Can we count both?</span></h1>
-      </div>
+      <h1>Two paid orders.<br><span id="question">Can we count both?</span></h1>
       <figure id="routes" role="img" aria-label="Checkout routes" hidden>
         <svg viewBox="0 0 540 380" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
           <defs>
@@ -63,10 +54,12 @@
             <path class="gap" d="M195 270c54 0 48-68 104-68h36"/>
             <path class="connection" d="M195 270c54 0 48-68 104-68h36" pathLength="1"/>
             <path class="lead" d="M111 270h84"/>
+            <path class="pulse" d="M111 270h84c54 0 48-68 104-68h19" pathLength="1"/>
           </g>
           <g transform="translate(73 90)">
             <use href="#terminal"/>
-            <path d="m-12-17 30 20-14 3-7 13Z" fill="#e1edd6" stroke="#f4faef" stroke-width="1.5"/>
+            <circle cy="-9" r="8" fill="#e1edd6"/>
+            <path d="M-16 15a16 12 0 0 1 32 0q0 2-2 2h-28q-2 0-2-2Z" fill="#e1edd6"/>
           </g>
           <g transform="translate(73 270)">
             <use href="#terminal"/>
@@ -75,8 +68,8 @@
           <use href="#tick" x="188" y="90"/>
           <use class="connected" href="#tick" x="188" y="270"/>
           <g class="break" transform="translate(188 270)">
-            <circle r="15" fill="#38251a" stroke="#c38a65"/>
-            <path d="m-4-4 8 8m-8 0 8-8" stroke="#ffc098" stroke-width="2"/>
+            <circle r="15" fill="#38251a" stroke="#efae82" stroke-dasharray="3 4"/>
+            <circle r="4" fill="#ffc098"/>
           </g>
           <g class="receipt-art">
             <rect x="299" y="73" width="216" height="194" rx="17" fill="#11130e" stroke="#30362a"/>
@@ -119,59 +112,49 @@
         </svg>
       </figure>
       <div class="story">
-        <p id="description"></p>
+        <p id="description" role="status"></p>
         <noscript>Enable JavaScript to compare checkout routes locally.</noscript>
         <div class="actions">
-          <button id="change" type="button" hidden>
-            <span id="action"></span>
-            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg>
-          </button>
-          <button id="inspect-plan" type="button" aria-haspopup="dialog" aria-controls="inspector" hidden>
-            Inspect plan
-            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg>
-          </button>
+          <button id="change" type="button" hidden></button>
+          <button id="inspect-plan" type="button" aria-haspopup="dialog" aria-controls="inspector" hidden>Inspect plan</button>
           <button id="retry" class="primary" type="button" hidden>Try again</button>
         </div>
       </div>
     </div>
-    <div class="summary" hidden>
-      <dl role="status" aria-atomic="true" aria-describedby="description">
-        <div><dt>Source</dt><dd id="source"></dd></div>
-        <div><dt>Paid order coverage</dt><dd id="count"></dd></div>
-        <div><dt>Proposed events</dt><dd id="events"></dd></div>
-        <div><dt>Measurement plan</dt><dd id="verdict"></dd></div>
-      </dl>
-    </div>
-    <p class="boundary">Synthetic example. No events collected or sent.</p>
   </main>
   <dialog id="inspector" aria-labelledby="inspector-title">
     <div class="dialog-heading">
       <h2 id="inspector-title">Measurement plan</h2>
       <button type="button" id="close" aria-label="Close inspector" autofocus>×</button>
     </div>
-    <p id="context"></p>
+    <p id="context" role="status" aria-atomic="true">
+      <span><span id="source"></span> · <span id="count"></span></span>
+      <span id="verdict"></span>
+    </p>
     <div class="views" role="group" aria-label="Inspect measurement">
       <button aria-pressed="true" aria-controls="decisions">Decisions</button>
       <button aria-pressed="false" aria-controls="coverage">Routes</button>
       <button aria-pressed="false" aria-controls="brief">Brief</button>
       <button aria-pressed="false" aria-controls="plan">Plan</button>
     </div>
-    <div id="decisions">
+    <div id="decisions" tabindex="0" aria-label="Measurement decisions" role="region">
+      <p id="advice"></p>
       <div id="signals"></div>
-      <div class="guidance"><h3>Next review</h3><p id="advice"></p></div>
     </div>
-    <div id="coverage" hidden>
+    <div id="coverage" tabindex="0" aria-label="Route comparison" role="region" hidden>
       <p id="measure"></p>
       <table aria-label="Routes declared by each source">
         <thead><tr><th scope="col">Source</th><th scope="col">Shopper</th><th scope="col">Agent</th></tr></thead>
         <tbody></tbody>
       </table>
-      <p class="note">The brief lists which routes each source can cover. Verify the records before comparing completion rates.</p>
     </div>
     <pre id="brief" tabindex="0" aria-label="Measurement brief" hidden></pre>
     <pre id="plan" tabindex="0" aria-label="Measurement plan" hidden></pre>
-    <a id="review-file">Save offline review ↓</a>
-    <a id="download" hidden></a>
+    <div class="tools">
+      <button id="swap" type="button"></button>
+      <a id="review-file">Save offline review</a>
+      <a id="download" hidden></a>
+    </div>
   </dialog>
 </body>
 </html>

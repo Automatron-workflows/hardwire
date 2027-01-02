@@ -32,13 +32,16 @@ export async function checkReview(browser, downloads, plan) {
       assert.equal(await page.locator('script,form,iframe,img,link').count(), 0);
       assert.equal(await page.locator('details[open]').count(), 0);
       assert.equal(await page.locator('td.Missing').count(), plan.ready ? 0 : 1);
+      assert.equal(await page.locator('td.Proposed').count(), plan.ready ? 2 : 0);
+      assert.equal(await page.locator('td.Pending').count(), plan.ready ? 0 : 2);
+      assert.deepEqual(await page.locator('.key li').allTextContents(),
+        plan.ready ? ['Listed', 'Proposed'] : ['Listed', 'Pending', 'Missing']);
       assert.equal(await page.locator('.metric').count(), plan.ready ? 1 : 0);
-      if (!plan.ready) {
-        await page.press('aside a', 'Enter');
-        await page.waitForSelector('[data-role=outcome] summary:target');
-        await page.keyboard.press('Enter');
-        assert.ok(await page.isVisible('[data-role=outcome] dl'));
-      }
+      const target = plan.ready ? 'resolution' : 'outcome';
+      await page.press('aside a', 'Enter');
+      await page.waitForSelector('[data-role=' + target + '] summary:target');
+      await page.keyboard.press('Enter');
+      assert.ok(await page.isVisible('[data-role=' + target + '] dl'));
       for (const role of ['start', 'outcome', 'resolution']) {
         const row = page.locator('[data-role=' + role + ']');
         if (!await row.locator('dl').isVisible()) await row.locator('summary').press('Enter');

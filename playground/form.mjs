@@ -10,14 +10,14 @@ const sample = shop ? { origin: 'https://shop.example.com' } : profile ? samples
 const isOriginal = () => el('source').value === sample.source && el('origin').value === sample.origin;
 if (profile || shop) {
   el('other-sample').href = './form.html';
-  el('other-sample').textContent = 'Review an email preference →';
+  el('other-sample').textContent = 'Review an email preference';
 }
 if (shop) {
   document.title = 'Hardwire | Shop inputs';
   document.querySelector('h1').textContent = 'Inspect the shop.';
   const link = document.querySelector('.try-link');
   link.href = './invoice.html?sample=shop';
-  link.textContent = 'Compare checkout ↗';
+  link.textContent = 'Compare checkout';
   el('editor').hidden = true;
   message('status', 'Opening the saved shop…');
   try {
@@ -76,7 +76,7 @@ function selectAction(id, moveFocus) {
   const { properties, required } = port.parameters;
   const fields = Object.entries(properties);
   const isSample = isOriginal();
-  el('try-policy').textContent = isSample ? 'Try a team rule →' : 'Try a team rule on a separate sample →';
+  el('try-policy').textContent = isSample ? 'Try a team rule' : 'Try a team rule on a separate sample';
   if (isSample && shop) {
     message('candidate', `${draft.panel.ports.length} actions`);
     message('intro', 'Try an input. Nothing is submitted.');
