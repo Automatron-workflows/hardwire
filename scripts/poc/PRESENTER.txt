@@ -36,7 +36,7 @@ pull request. Developers can put these two files in their own project.”
 
 2:20    Decide what counts
 Choose Review a form in the header. Open Developer resources, then Measure
-checkout completion. Choose Try the order ledger.
+checkout completion. Choose View ledger.
 “Approval doesn't tell us whether someone got what they asked for. A browser
 receipt misses delegated orders. In this example the order ledger covers
 both paths. We can design a comparison of paid orders within 24 hours.

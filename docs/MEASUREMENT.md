@@ -55,7 +55,7 @@ or start `npm run dev` and [try it locally](http://127.0.0.1:8787/playground/mea
 In this example the shopper and agent both pay. Only the shopper opens
 the receipt page. Counting receipts would miss the agent's order.
 
-Choose **Try the order ledger**. The eligible requests, routes and 24 hour
+Choose **View ledger**. The eligible requests, routes and 24 hour
 window stay the same. The ledger records paid orders for both routes using
 the shared request identifier. This version drops the optional browser export.
 

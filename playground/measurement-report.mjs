@@ -99,7 +99,7 @@ function conclusion(plan) {
         ' on the ' + missing.join(' and ') + (missing.length === 1 ? ' route.' : ' routes.')
       : signal.rationale + (missing.length ? ' Missing ' + missing.join(', ') + '.' : '');
     return `<aside><h2>${label}</h2><p>${text(gap)}</p>
-      <p>${text(action)}</p><a href="#review-${goal}-${role}">Review ${templates[target.template].toLowerCase()} evidence ↓</a></aside>`;
+      <p>${text(action)}</p><a href="#review-${goal}-${role}">Review ${templates[target.template].toLowerCase()} evidence</a></aside>`;
   }
   const signals = goals.flatMap(goal => ROLES.map(role => ({ goal, role, signal: goal.signals[role] })));
   const events = signals.filter(({ signal }) => signal.contract);
@@ -113,7 +113,7 @@ function conclusion(plan) {
        ${reuse ? 'Reuse ' + plural(reuse, 'existing source') + '.' : ''}</p>
     <p>${goals.some(g => g.comparable) ? 'Verify the request key across all routes, including retries and recovery.' :
       'Review the skipped outcomes before proposing any collection.'}</p>
-    ${events.length === 1 ? `<a href="#review-${events[0].goal.id}-${events[0].role}">Review proposed event ↓</a>` : ''}</aside>`;
+    ${events.length === 1 ? `<a href="#review-${events[0].goal.id}-${events[0].role}">Review proposed event</a>` : ''}</aside>`;
 }
 
 export function measurementReport(plan) {
@@ -205,8 +205,8 @@ td.Listed:has(+ .Listed)::before { border-top: 1px solid #97b383; box-shadow: 0 
 .Missing span::before { content: '×'; font-size: 20px; line-height: 1 }
 summary { display: flex; align-items: center; gap: 14px; cursor: pointer; list-style: none; padding: 20px 2px; min-height: 44px; font-size: 18px; letter-spacing: -.025em }
 summary::-webkit-details-marker { display: none }
-summary::after { content: ''; flex: none; width: 7px; height: 7px; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; rotate: 45deg; margin: -4px 4px 0 1px }
-[open] > summary::after { rotate: 225deg; margin-block: 4px 0 }
+summary::after { content: '+' / ''; color: var(--muted); font: 18px/1 Arial, sans-serif }
+[open] > summary::after { content: '−' / '' }
 summary:hover, a:hover { color: white }
 summary:target { scroll-margin-block: 20px; background: #21261e; box-shadow: 0 0 0 8px #21261e; border-radius: 6px }
 summary span { min-width: 0 }

@@ -101,11 +101,10 @@ function render({ brief, plan }) {
   el('description').textContent = ready
     ? 'The ledger counts payments even without a receipt.'
     : 'An agent can pay without opening the receipt page.';
-  el('action').textContent = ledger ? 'Back to receipt' : 'Try the order ledger';
+  el('change').textContent = el('swap').textContent = ledger ? 'View receipt' : 'View ledger';
   el('change').classList.toggle('primary', !ready);
   el('inspect-plan').classList.toggle('primary', ready);
 
-  el('alternate').textContent = ledger ? 'View receipt' : 'View ledger';
   el('brief').textContent = JSON.stringify(brief, null, 2);
   el('plan').textContent = JSON.stringify(plan, null, 2);
   el('review-file').download = routes.dataset.source + '-review.html';
@@ -139,7 +138,7 @@ function inspect(view) {
   if (!download.hidden) {
     download.download = routes.dataset.source + '-' + view + '.json';
     download.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(el(view).textContent + '\n');
-    el('save-json').textContent = 'Save ' + view + ' JSON';
+    download.textContent = 'Save ' + view + ' JSON';
   }
 }
 

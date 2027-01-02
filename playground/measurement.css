@@ -3,7 +3,7 @@
 .review { display: flex; flex-direction: column; min-height: 100svh; }
 .review header { width: 100%; margin-block: 0; }
 .review .try-link { color: #b6b9b1; }
-.review .try-link:hover { color: white; }
+.review .try-link:hover, #swap:hover { color: white; text-decoration: underline; text-underline-offset: 4px; }
 .review main { width: 100%; margin-block: auto; padding-block: 36px clamp(48px, 13svh, 132px); }
 .stage {
   display: grid;
@@ -21,24 +21,17 @@
   color: #b6b9b1;
   margin: 24px 0 30px;
 }
-.actions { display: grid; grid-template-columns: 1.35fr 1fr; gap: 8px; max-width: 360px; }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 304px; }
 .actions button:not([hidden]) {
-  display: flex;
   min-width: 0;
-  min-height: 51px;
+  min-height: 48px;
   padding: 10px;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
   border-radius: 28px;
   font-size: 14px;
 }
 .actions button:not(.primary) { color: #d3d7ce; }
 .actions button:not(.primary):focus-visible { outline-offset: -3px; }
 .actions button:not(.primary):hover { color: white; text-decoration: underline; text-underline-offset: 4px; }
-.actions button svg { width: 18px; height: 18px; flex-shrink: 0; }
-#change:not(.primary) { flex-direction: row-reverse; }
-#change:not(.primary) svg { rotate: 180deg; }
 #retry { grid-column: 1; }
 #routes {
   position: relative;
@@ -111,16 +104,8 @@
 #signals summary::-webkit-details-marker { display: none; }
 #signals summary:focus-visible { outline: 0; }
 #signals summary:focus-visible::before { content: ''; position: absolute; inset: 3px 0; border: 2px solid #c9e4b0; border-radius: 8px; }
-#signals summary::after {
-  content: '';
-  width: 7px;
-  height: 7px;
-  border: solid #b8bfb1;
-  border-width: 0 1.5px 1.5px 0;
-  rotate: 45deg;
-  margin: 0 6px 4px 0;
-}
-#signals [open] summary::after { rotate: 225deg; margin-block: 4px 0; }
+#signals summary::after { content: '+' / ''; color: #b8bfb1; font: 18px/1 Arial, sans-serif; }
+#signals [open] summary::after { content: '−' / ''; }
 #signals summary:hover { color: #d5eac3; }
 #signals [data-ruling] { margin-left: auto; color: #c6e3aa; font-size: 14px; }
 #signals [data-ruling="design"] { color: #b7d7fa; }
@@ -144,17 +129,13 @@
 #inspector pre { margin: 12px 0; background: #0e100e; color: #dbe7d0; }
 #inspector pre:focus-visible { outline: 2px solid #c9e4b0; outline-offset: 3px; }
 .tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid #343931; padding-top: 14px; }
-.tools a:not([hidden]), #swap { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; font-size: 14px; }
+.tools a:not([hidden]), #swap { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; font-size: 14px; }
 #swap { padding: 0; color: #c6dbaf; }
-.tools svg { width: 18px; height: 18px; flex: none; }
-#swap:hover { color: white; }
 .tools a { background: #c6dbaf; color: #192311; font-weight: 600; border-radius: 24px; padding: 8px 18px; text-decoration: none; }
 .tools a:hover { background: #d8ecc3; }
 .tools a:focus-visible { border-radius: 24px; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .actions svg { transition: transform .2s; }
-  #change:hover svg { transform: translateX(3px); }
   .connection { transition: stroke-dashoffset .55s cubic-bezier(.15,.55,.3,1); }
   .lead, .break, .connected { transition: stroke .25s, opacity .25s; }
   .receipt-art, .ledger-art { transition: opacity .25s, transform .45s cubic-bezier(.15,.55,.3,1); }
@@ -180,26 +161,21 @@
   #routes { max-width: 420px; margin: 24px auto; }
   #description { margin: 0 0 24px; max-width: 35ch; text-wrap: balance; }
   .captions { font-size: 20px; }
-  .actions { max-width: none; }
-  .actions button:not([hidden]) { gap: 8px; }
 }
 @media (max-width: 500px) {
   #inspector { --panel-height: min(100dvh - 28px, 520px); padding: 14px 18px; }
   #inspector-title { font-size: clamp(21px, 6.5vw, 26px); }
   .tools a { padding-inline: 14px; }
-  .tools a:not([hidden]), #swap { font-size: 13px; gap: 6px; }
+  .tools a:not([hidden]), #swap { font-size: 13px; }
   #context { font-size: 12px; }
   #signals dl { grid-template-columns: 1fr; gap: 3px; }
   #signals dt:not(:first-child) { margin-top: 8px; }
 }
 @media (max-width: 380px) {
   .review main { padding-inline: 16px; }
-  .actions button:not([hidden]) { font-size: 13px; padding-inline: 6px; }
-  .actions button svg { display: none; }
   .captions { font-size: 23px; }
   #inspector { padding: 12px; }
   .tools a { padding-inline: 9px; }
-  #swap svg { display: none; }
   #signals summary { gap: 8px; font-size: 15px; padding-inline: 5px; }
   #signals [data-ruling] { font-size: 13px; }
   .views button { font-size: 13px; padding-inline: 2px; }

@@ -268,6 +268,8 @@ async function checkMeasurement(page, url) {
       assert.ok(await page.locator('h1').evaluate(title =>
         [title, ...title.children].every(node => getComputedStyle(node).color === 'rgb(255, 255, 255)')));
       assert.equal(await page.isVisible('#verdict'), false);
+      assert.equal(await page.getByRole('button', { name: ready ? 'View receipt' : 'View ledger', exact: true })
+        .getAttribute('id'), 'change');
       assert.deepEqual(await page.locator('.actions .primary:visible').evaluateAll(nodes => nodes.map(n => n.id)),
         [ready ? 'inspect-plan' : 'change']);
       assert.equal((await page.locator('#change').boundingBox()).y, initial.y);
@@ -360,6 +362,9 @@ async function checkMeasurement(page, url) {
         for (const current of [!ready, ready]) {
           await page.press('#swap', 'Enter');
           assert.equal((await focus(page)).id, 'swap');
+          assert.equal(await page.locator('#inspector').getByRole('button', {
+            name: current ? 'View receipt' : 'View ledger', exact: true,
+          }).getAttribute('id'), 'swap');
           assert.ok(await page.isVisible('#' + view));
           assert.deepEqual(await page.locator('#inspector').boundingBox(), panel);
           assert.equal(await page.getAttribute('#verdict', 'data-ready'), String(current));

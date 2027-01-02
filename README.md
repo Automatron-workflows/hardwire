@@ -129,7 +129,7 @@ design and when to ask for evidence or skip collection.
 
 [Compare the two checkout routes](https://automatron-workflows.github.io/hardwire/measurement.html).
 The shopper and the agent both pay, but only the shopper opens a receipt.
-Choose **Try the order ledger** to find both orders. Open **Inspect plan**
+Choose **View ledger** to find both orders. Open **Inspect plan**
 to see which records the store can reuse and why final status still needs
 a new event. Choose **Save offline review** to keep the comparison.
 
