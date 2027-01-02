@@ -14,12 +14,12 @@
 <body class="review">
   <header><a href="./" aria-label="Hardwire home">hardwire</a><a class="try-link" href="./experiment.html">Try the actions</a></header>
   <main>
-    <h1>Review a form.<br><span>Check what it accepts.</span></h1>
-    <p class="intro" id="intro">Check inputs locally. Nothing is submitted.</p>
+    <h1>Review a form.</h1>
+    <p class="intro">Test JSON locally. Nothing is submitted.</p>
     <noscript>Enable JavaScript to review a form locally.</noscript>
     <div class="workspace">
       <details id="editor">
-        <summary>Saved form <span>View or edit HTML</span></summary>
+        <summary>Saved form</summary>
         <label for="origin">Site origin</label>
         <input id="origin" type="text" autocomplete="off" spellcheck="false">
         <label for="source">HTML <span>Up to 512 KiB</span></label>
@@ -45,20 +45,22 @@
           <p id="limits"></p>
           <div class="samples">
             <div>
-              <label for="positive">Should pass <span>JSON</span></label>
+              <label for="positive">Should pass</label>
               <textarea id="positive" aria-describedby="positive-result" rows="1" autocomplete="off" spellcheck="false"></textarea>
               <p id="positive-result"></p>
             </div>
             <div>
-              <label for="negative">Should fail <span>JSON</span></label>
+              <label for="negative">Should fail</label>
               <textarea id="negative" aria-describedby="negative-result" rows="1" autocomplete="off" spellcheck="false"></textarea>
               <p id="negative-result"></p>
             </div>
           </div>
-          <button id="check" class="primary">Check inputs</button>
-          <p role="status" id="outcome" tabindex="-1"></p>
-          <button id="inspect" aria-haspopup="dialog" aria-controls="output">Contract and MCP tool</button>
-          <a id="try-policy" class="primary" hidden href="./policy.html">Try a team rule</a>
+          <div class="form-actions">
+            <button id="check" class="primary">Check inputs</button>
+            <p role="status" id="outcome" tabindex="-1"></p>
+            <button id="inspect" aria-haspopup="dialog" aria-controls="output">Contract and MCP tool</button>
+            <a id="try-policy" class="primary" hidden href="./policy.html">Try a team rule</a>
+          </div>
         </div>
       </section>
     </div>
@@ -70,10 +72,13 @@
         <a href="./choices.html">Simulate a choice field</a>
         <a id="other-sample" href="./form.html?sample=profile">Review a profile form</a>
       </nav>
-      <p>Use Node 22 or newer. This command checks the bundled email setting.</p>
+      <p>Check the email sample with Node 22 or newer.</p>
       <pre>npx --yes --ignore-scripts --package=https://github.com/Automatron-workflows/hardwire/releases/download/v0.9.0/hardwire-0.9.0.tgz hardwire-form</pre>
-      <a href="https://github.com/Automatron-workflows/hardwire/blob/main/docs/FORM-EXPERIMENT.md">Use your own file</a>
-      <nav><a href="https://github.com/Automatron-workflows/hardwire/blob/main/docs/ADOPT.md">Integration guide</a><a href="https://github.com/Automatron-workflows/hardwire/issues/new?template=experiment.yml">Share feedback</a></nav>
+      <nav aria-label="Guides and feedback">
+        <a href="https://github.com/Automatron-workflows/hardwire/blob/main/docs/FORM-EXPERIMENT.md">Use your own file</a>
+        <a href="https://github.com/Automatron-workflows/hardwire/blob/main/docs/ADOPT.md">Integration guide</a>
+        <a href="https://github.com/Automatron-workflows/hardwire/issues/new?template=experiment.yml">Share feedback</a>
+      </nav>
     </details>
   </main>
   <dialog id="output" aria-labelledby="output-name">

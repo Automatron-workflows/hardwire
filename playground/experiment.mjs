@@ -1,7 +1,7 @@
 import { compilePanel } from '../src/browser.mjs';
 import { comparisonPanel, scenarios } from './comparison.mjs';
 import { createExperiment, invalidArguments } from './experiment-model.mjs';
-import { svg, icons } from './art.mjs';
+import { svg } from './art.mjs';
 import { scene } from './experiment-art.mjs';
 
 const $ = selector => document.querySelector(selector);
@@ -22,11 +22,9 @@ let selected, experiment, lastRequest, correctInput;
 let awaiting = false, complete = false, busy = false, generation = 0, lastError = null;
 const dialog = $('#developer');
 $('#close').innerHTML = svg('<path d="m6 6 12 12M18 6 6 18"/>');
-$('#reset').insertAdjacentHTML('afterbegin', icons.replay);
-$('#inspect').insertAdjacentHTML('afterbegin', svg('<path d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-13-4 16"/>'));
 
 function primaryLabel() {
-  if (complete) return selected === 'settings' ? 'Review a form →' : 'Next example →';
+  if (complete) return selected === 'settings' ? 'Review a form' : 'Next example';
   if (awaiting) return configs[selected].approve;
   if (correctInput) return 'Edit inputs';
   if (selected === 'settings' && $('#marketing').checked) return 'Keep emails on';

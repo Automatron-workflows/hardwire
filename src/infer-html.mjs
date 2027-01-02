@@ -217,7 +217,7 @@ function collectFields(controls) {
     if (type === "file") reviewNotes.add("File inputs are omitted. Review upload requirements.");
     if (IGNORED_INPUTS.has(type)) continue;
     if (alias && names.get(name) === 1 && !names.has(alias) && aliases.get(alias) === 1) {
-      reviewNotes.add(`Confirm the field mapping ${name} → ${alias}.`);
+      reviewNotes.add(`Confirm that ${name} maps to ${alias}.`);
       name = alias;
     }
     if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name) || RESERVED.has(name)) {

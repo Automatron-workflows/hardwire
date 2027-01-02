@@ -9,8 +9,7 @@ if (shop) {
   link.textContent = 'Inspect shop';
   el('measure').hidden = false;
   el('subject').textContent = 'Same cart.';
-  el('question').textContent = 'Different choices.';
-  document.querySelector('.intro').textContent = 'Saved form only. No money moves.';
+  el('scene-result').classList.add('cart');
   el('left').textContent = 'Cart options';
   el('right').textContent = 'Draft action';
   el('caution').textContent = 'The buttons belong to the cart through the form attribute. Only quantity enters the draft. Verify the item, total, currency and delivery details with the owner.';
@@ -65,23 +64,23 @@ function render() {
     el('label').textContent = payment ? 'Place order' : 'Write';
     el('scene-result').dataset.state = payment ? 'good' : ambiguous ? 'error' : 'neutral';
     if (ambiguous) {
-      el('verdict').textContent = 'One form, two choices';
-      el('explanation').textContent = 'Both buttons use the same address. Check which one the user chose.';
+      el('verdict').textContent = 'Two choices';
+      el('explanation').textContent = 'Both buttons submit to one address. Check which one the user chose.';
     } else if (payment) {
-      el('verdict').textContent = 'Purchase intent detected';
-      el('explanation').textContent = 'Buy matches the item, quantity and order route. The price is unknown.';
+      el('verdict').textContent = 'Purchase intent';
+      el('explanation').textContent = 'Buy suggests a payment, but the price is unknown.';
     } else {
-      el('verdict').textContent = 'No purchase instruction';
-      el('explanation').textContent = 'The button asks to review the cart. The server could still change it.';
+      el('verdict').textContent = 'Review only';
+      el('explanation').textContent = 'The saved button asks for a review. The server could still change the cart.';
     }
   } else {
     el('amount').textContent = `€${amount}`;
     el('label').textContent = label;
     el('scene-result').dataset.state = payment ? 'good' : 'error';
-    el('verdict').textContent = payment ? 'Payment intent detected' : 'Prices disagree';
+    el('verdict').textContent = payment ? 'Prices match' : 'Prices disagree';
     el('explanation').textContent = payment
-      ? 'The price, currency and payment route agree.'
-      : 'Hardwire flags a write and leaves the payment unconfirmed.';
+      ? 'The saved form suggests a payment. No money moves.'
+      : 'The button asks for more than the fixed amount. No money moves.';
   }
   el('approval').textContent = port.confirmation === 'owner' ? 'Owner confirmation required' : 'User confirmation required';
   el('markup').textContent = source;

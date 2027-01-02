@@ -51,6 +51,21 @@ const focus = page => page.evaluate(() => ({
   insideDialog: Boolean(document.activeElement.closest?.('dialog')),
 }));
 const feedback = page => page.textContent('#feedback');
+async function checkExample(page) {
+  const layout = await page.evaluate(() => {
+    const heading = document.querySelector('h1');
+    const action = document.querySelector('section button:not([hidden])').getBoundingClientRect();
+    const visual = document.querySelector('.visual').getBoundingClientRect();
+    return {
+      white: [heading, ...heading.children].every(node => getComputedStyle(node).color === 'rgb(255, 255, 255)'),
+      announced: !!heading.closest('[role="status"][aria-atomic="true"]'),
+      separate: visual.bottom <= action.top || visual.left >= action.right,
+      reachable: action.height >= 44 && action.left >= 0 && action.right <= innerWidth,
+      fits: document.documentElement.scrollWidth <= innerWidth,
+    };
+  });
+  assert.ok(Object.values(layout).every(Boolean), JSON.stringify(layout));
+}
 const filmState = page => page.evaluate(() => ({
   label: document.querySelector('#playback').getAttribute('aria-label'),
   phase: document.querySelector('#film').dataset.phase,
@@ -522,8 +537,8 @@ async function main() {
       }));
     }
     assert.deepEqual(tabOrder.map(entry => entry.label), [
-      'hardwire', 'Watch ↗', 'Sign in', 'Invoice', 'Settings',
-      'Review sign in', 'Try invalid input', 'Inputs & code', 'Reset experiment', 'Review a form ↗', 'GitHub ↗',
+      'hardwire', 'Watch', 'Sign in', 'Invoice', 'Settings',
+      'Review sign in', 'Try invalid input', 'Inputs & code', 'Reset experiment', 'Review a form', 'GitHub',
     ]);
     assert.ok(tabOrder.every(entry => entry.outline === 'solid 2px'), JSON.stringify(tabOrder));
 
@@ -602,7 +617,7 @@ async function main() {
     await page.keyboard.press('Enter');
     await waitPhase(page, 'complete');
     assert.equal(await feedback(page), 'Signed in');
-    assert.equal(await page.textContent('#run'), 'Next example →');
+    assert.equal(await page.textContent('#run'), 'Next example');
     await page.keyboard.press('Enter');
     await waitPhase(page, 'idle');
     assert.equal(await page.textContent('#object-title'), '€24.00');
@@ -643,7 +658,7 @@ async function main() {
     await page.keyboard.press('Enter');
     await waitPhase(page, 'complete');
     assert.equal(await feedback(page), 'Off');
-    assert.equal(await page.textContent('#run'), 'Review a form →');
+    assert.equal(await page.textContent('#run'), 'Review a form');
     assert.equal(await page.isVisible('#replay-scenes'), true);
     await page.locator('#reset').focus();
     await page.keyboard.press('Enter');
@@ -772,8 +787,8 @@ async function main() {
     await checkApprovalGestures(page, url);
     await checkForm(page, url);
     await page.press('#check', 'Enter');
-    assert.equal((await focus(page)).id, 'outcome');
-    await page.keyboard.press('Tab');
+    assert.equal(await page.getAttribute('#outcome', 'role'), 'status');
+    assert.ok(await page.textContent('#outcome'));
     assert.equal((await focus(page)).id, 'inspect');
     await page.keyboard.press('Tab');
     assert.equal((await focus(page)).id, 'try-policy');
@@ -789,7 +804,7 @@ async function main() {
     assert.equal(await page.getAttribute('#rule', 'data-state'), 'good');
     for (const width of [1280, 640, 390, 320]) {
       await page.setViewportSize({ width, height: 850 });
-      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), String(width));
+      await checkExample(page);
     }
     assert.equal((await focus(page)).id, 'get-starter');
     assert.equal(await page.locator('a[download]').first().isVisible(), false);
@@ -851,6 +866,7 @@ async function main() {
       await page.setViewportSize({ width, height: 844 });
       await page.emulateMedia({ reducedMotion: width === 320 ? 'reduce' : 'no-preference' });
       for (const kind of ['write', 'payment']) {
+        await checkExample(page);
         assert.equal(await page.textContent('#approval'), 'Owner confirmation required');
         if (kind === 'write') await page.press('#evidence summary', 'Enter');
         await page.press('[aria-controls="markup"]', 'Enter');
@@ -883,6 +899,7 @@ async function main() {
       assert.equal(await page.textContent('#markup'), original.replace('Review cart', 'Buy'));
       assert.equal(await page.textContent('#approval'), 'Owner confirmation required');
       assert.match(await page.textContent('#explanation'), /price is unknown/);
+      await checkExample(page);
       await page.press('[aria-controls="schema"]', 'Enter');
       const { ports } = JSON.parse(await page.textContent('#schema'));
       assert.deepEqual(ports.map(port => [port.id, port.kind, port.confirmation]), [['place-order', 'payment', 'owner']]);
@@ -970,6 +987,7 @@ async function main() {
       assert.equal(await page.isVisible('#schema'), false);
       await page.press('#advance', 'Enter');
       assert.equal(await page.textContent('#verdict'), 'Rejected');
+      await checkExample(page);
       await page.press('#evidence summary', 'Enter');
       if (width === 320) assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
       const request = await page.textContent('#request');
@@ -1058,7 +1076,7 @@ async function main() {
       }));
     }
     assert.deepEqual(filmTabOrder.map(entry => entry.label), [
-      'Hardwire home', 'Try it ↗', 'Pause animation', 'Replay animation', 'About this illustration', 'Hardwire on GitHub',
+      'Hardwire home', 'Try it', 'Pause animation', 'Replay animation', 'About this illustration', 'Hardwire on GitHub',
     ]);
     assert.ok(filmTabOrder.every(entry => entry.outline === 'solid 2px'), JSON.stringify(filmTabOrder));
 

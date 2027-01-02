@@ -1,26 +1,57 @@
-@import url('./choices.css');
-#measure:not([hidden]) { display: inline-flex; align-items: center; font-size: 14px; }
-.flow { grid-template-columns: 1fr .55fr 1fr; }
-.flow strong { display: block; font-size: clamp(20px,4.2vw,32px); letter-spacing: -.045em; font-weight: 400; margin-top: 12px; color: #eef1ea; }
-#approval { color: #d3e6c1; margin: 12px 0; }
-.review #explanation { margin-inline: auto; text-wrap: balance; max-width: 480px; min-height: 42px; }
-.review .primary:focus-visible { border-radius: 28px; }
-.flow .wire::before { content: ''; position: absolute; inset: 0; background: #c6dbaf; transform-origin: left; }
-.flow .wire::after { box-shadow: 0 0 14px #c6dbaf88; }
-[data-state="neutral"] .wire::before, [data-state="error"] .wire::before { transform: scaleX(.5); }
-[data-state="neutral"] .wire::before { background: #abb0a8; }
-[data-state="error"] .wire::before { background: #efb18c; }
-[data-state="error"] .wire::after { right: 50%; box-shadow: 0 0 14px #efb18c66; }
-.review #verdict { font-size: clamp(23px,6.3vw,34px); text-wrap: balance; }
-@media (prefers-reduced-motion: no-preference) {
-  .flow .wire::before { transition: transform .45s ease, background .3s; }
-  #scene-result[data-state="good"] #verdict { animation: reveal-result .35s ease-out; }
-}
-@media (max-width: 520px) {
-  .flow { grid-template-columns: 1fr .25fr 1fr; }
-  .review h1 { font-size: clamp(32px, 9.2vw, 42px); }
-}
+@import url('./example.css');
 
-.review h1 #subject { color: inherit; }
-#scene-result[data-state="neutral"] .wire::after { background: #abb0a8; right: 50%; }
-#scene-result[data-state="neutral"] #verdict { color: #e2e7de; }
+#measure:not([hidden]) { display: inline-flex; align-items: center; font-size: 14px; }
+.flow { container-type: inline-size; }
+.slip, .target {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 2cqi;
+  font-size: clamp(12px, 3cqi, 15px);
+}
+.slip {
+  position: relative;
+  min-height: 42cqi;
+  padding: 5cqi 0;
+  color: #48553d;
+  background: linear-gradient(110deg, #d6dec8, #f3f6ec 36%, #dce5ce);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 95% 96%, 90% 100%, 85% 96%, 80% 100%, 75% 96%, 70% 100%, 65% 96%, 60% 100%, 55% 96%, 50% 100%, 45% 96%, 40% 100%, 35% 96%, 30% 100%, 25% 96%, 20% 100%, 15% 96%, 10% 100%, 5% 96%, 0 100%);
+}
+.slip::before, .slip::after { content: ''; width: 70%; }
+.slip::before { border-top: 1px dashed #9ca68f; margin-bottom: 1cqi; }
+.slip::after {
+  height: 4cqi;
+  margin-top: 2cqi;
+  background: repeating-linear-gradient(to right, #5c664f 0 1px, transparent 1px 3px, #5c664f 3px 6px, transparent 6px 7px, #5c664f 7px 9px, transparent 9px 13px);
+}
+.slip strong { color: #27321e; font-weight: 500; letter-spacing: -.05em; font-size: 8cqi; }
+.target {
+  min-height: 32cqi;
+  position: relative;
+  padding: 6cqi 0 1cqi;
+  border-radius: 3cqi;
+  color: #d6dece;
+  background: linear-gradient(#30352b, #151713);
+  border: 1px solid #525b48;
+  box-shadow: 0 16px 30px #0005;
+}
+.target::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 6cqi;
+  border-bottom: 1px solid #434c3b;
+  background: radial-gradient(circle at 4cqi 50%, #89937d .6cqi, transparent .7cqi),
+              radial-gradient(circle at 7cqi 50%, #89937d .6cqi, transparent .7cqi),
+              radial-gradient(circle at 10cqi 50%, #89937d .6cqi, transparent .7cqi);
+}
+.target strong { font-size: 4.65cqi; font-weight: 600; letter-spacing: -.03em; background: #39462f; border: 1px solid #6f815f; color: #e6f4d8; border-radius: 1.5cqi; padding: 1.7cqi 3cqi; }
+.cart .slip { clip-path: none; border-radius: 1cqi 1cqi 2cqi 2cqi; min-height: 32cqi; }
+.cart .slip::before { position: absolute; width: 13cqi; height: 8cqi; bottom: 100%; margin: 0; border: .85cqi solid #b1bda5; border-bottom: none; border-radius: 8cqi 8cqi 0 0; }
+.cart .slip::after { height: 1px; background: none; border-top: 1px dashed #9ca68f; }
+.cart .slip strong { font-size: 5.5cqi; }
+.cart .target strong { background: transparent; border: 0; padding: 0; font-size: 5.5cqi; color: #e3f0d7; }
+.review #approval { margin: 22px 0 0; color: #c9d3bf; }
+@media (max-width: 880px) {
+  .cart .visual { padding-top: min(8vw, 40px); }
+}
