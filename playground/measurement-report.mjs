@@ -52,13 +52,14 @@ function signalRow(id, role, signal, purchaseState) {
   const { disposition, contract, source, rationale, next, rule, missing, evidence } = signal;
   const spec = contract ?? signal;
   const details = fields([
+    ['Source', source ?? 'No source supplied'],
     ['Why', rationale], ['Missing', missing?.join(', ')], ['Required fact', signal.fact],
     ['Event', contract?.event], ['When', spec.trigger], ['Count once per', spec.deduplicateBy],
     ['Request key', evidence?.keySpace], ['Fields', (contract?.schema.required ?? signal.fields)?.join(', ')],
     ['Exclude', contract?.exclude], ['Mapping', contract?.mapping?.destination], ['Rule', rule], ['Next step', next],
   ]);
   return `<details data-role="${role}">
-    <summary id="review-${id}-${role}"><span>${signalName(signal, purchaseState)}<code>${text(source ?? 'No source supplied')}</code></span>
+    <summary id="review-${id}-${role}"><span>${signalName(signal, purchaseState)}</span>
       <strong class="${disposition}">${rulings[disposition]}</strong></summary>
     ${details}
   </details>`;
@@ -75,10 +76,10 @@ function metric({ metric, qa }) {
   </details>`;
 }
 
-function goalSection(goal, index, { decision, goals, purchaseState }) {
+function goalSection(goal, { decision, goals, purchaseState }) {
   const repeated = goals.some(other => other !== goal && other.template === goal.template);
   return `<section id="goal-${goal.id}" aria-labelledby="name-${goal.id}">
-    <div><h2 id="name-${goal.id}"><small>${String(index + 1).padStart(2, '0')}</small>${templates[goal.template]}${repeated ? ' · ' + goal.id : ''}</h2>
+    <div><h2 id="name-${goal.id}">${templates[goal.template]}${repeated ? ' · ' + goal.id : ''}</h2>
       <p class="why">${text(goal.why ?? goal.signals.outcome.rationale)}</p>
       ${coverage(goal, decision.paths ?? PATHS)}
     </div>
@@ -97,7 +98,7 @@ function conclusion(plan) {
       ? 'This source cannot confirm ' + signalName(signal, plan.purchaseState).toLowerCase() +
         ' on the ' + missing.join(' and ') + (missing.length === 1 ? ' route.' : ' routes.')
       : signal.rationale + (missing.length ? ' Missing ' + missing.join(', ') + '.' : '');
-    return `<aside class="${signal.disposition}"><h2>${label}</h2><p>${text(gap)}</p>
+    return `<aside><h2>${label}</h2><p>${text(gap)}</p>
       <p>${text(action)}</p><a href="#review-${goal}-${role}">Review ${templates[target.template].toLowerCase()} evidence ↓</a></aside>`;
   }
   const signals = goals.flatMap(goal => ROLES.map(role => ({ goal, role, signal: goal.signals[role] })));
@@ -107,7 +108,7 @@ function conclusion(plan) {
     : events.length ? plural(events.length, 'new event') + ' proposed.' : 'No new events needed.';
   const reuse = new Set(signals.filter(({ signal }) => signal.disposition === 'reuse').map(({ signal }) => signal.source)).size;
   const status = goals.some(g => g.comparable) ? 'Ready for review' : 'No comparison proposed';
-  return `<aside class="reuse"><h2>${status}</h2>
+  return `<aside><h2>${status}</h2>
     <p>${proposal}
        ${reuse ? 'Reuse ' + plural(reuse, 'existing source') + '.' : ''}</p>
     <p>${goals.some(g => g.comparable) ? 'Verify the request key across all routes, including retries and recovery.' :
@@ -117,7 +118,6 @@ function conclusion(plan) {
 
 export function measurementReport(plan) {
   const { decision, policyRevision, goals, ruleset } = plan;
-  const scope = [decision.owner, decision.windowHours && plural(decision.windowHours, 'hour')].filter(Boolean);
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -132,20 +132,21 @@ export function measurementReport(plan) {
   <main>
     <div class="intro">
       <div>
-        <p class="context">${text(scope.join(' · ') || 'Decision pending')}</p>
         <h1>${text(decision.question ?? 'What decision would change?')}</h1>
         <details class="scope"><summary>Decision details</summary>
           ${fields([['Validation', plan.ready ? 'Valid and ready for review' : 'Valid with unresolved decisions'],
+            ['Owner', decision.owner ?? 'Unspecified'],
+            ['Window', decision.windowHours ? plural(decision.windowHours, 'hour') : 'Unspecified'],
             ['Population', decision.population ?? 'Unspecified'], ['Action', decision.action ?? 'Unspecified'],
-            ['Policy revision', policyRevision ?? 'Unspecified'], ['Purchase state', plan.purchaseState],
+            ['Policy revision', policyRevision ?? 'Unspecified'], ['Purchase state', plan.purchaseState], ['Ruleset', ruleset],
             ...goals.map(goal => [templates[goal.template], goal.id])])}
         </details>
       </div>
       ${conclusion(plan)}
     </div>
-    ${goals.map((goal, i) => goalSection(goal, i, plan)).join('')}
+    ${goals.map(goal => goalSection(goal, plan)).join('')}
   </main>
-  <footer><span>Coverage comes from the brief. No events collected or sent.</span><code>${text(ruleset)}</code></footer>
+  <footer>Coverage comes from the brief. No events collected or sent.</footer>
 </body>
 </html>\n`;
 }
@@ -166,22 +167,20 @@ const css = `
 body { margin: auto; width: min(100% - 88px, 1080px); overflow-wrap: anywhere }
 h1, h2, h3, p, dd, dl { margin: 0 }
 header, footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 28px 0; color: var(--muted); font-size: 14px }
-header span { color: #eeefeb; font-size: 25px; letter-spacing: -.05em; font-weight: 600 }
+header span, h1, h2 { color: white }
+header span { font-size: 25px; letter-spacing: -.05em; font-weight: 600 }
 footer { border-top: 1px solid var(--line); font-size: 13px }
 code { display: block; font: 12px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--muted); letter-spacing: 0 }
 .intro, section { display: grid; grid-template-columns: minmax(0, 1fr) 42%; gap: 9% }
 .intro { padding: clamp(32px, 6vh, 80px) 0; align-items: center }
-.context, a { color: var(--sage); font-size: 14px }
+a { color: var(--sage); font-size: 14px }
 h1 { margin: 16px 0 12px; font-size: clamp(36px, 4.2vw, 56px); font-weight: 500; line-height: 1.04; letter-spacing: -.06em; text-wrap: balance }
-aside { padding-left: 26px; border-left: 1px solid currentColor }
-aside h2 { font-size: 22px; display: flex; align-items: center; gap: 12px }
-aside h2::before { content: ''; width: 7px; height: 7px; background: currentColor; border-radius: 50%; box-shadow: 0 0 12px currentColor }
+aside h2 { font-size: 22px }
 aside p { font-size: 16px; color: #d7dad3; margin-top: 10px; text-wrap: pretty; letter-spacing: -.01em }
 aside p + p { color: var(--muted) }
 a { display: inline-block; padding-block: 14px 10px; text-underline-offset: 4px }
 section { scroll-margin-block: 20px; border-top: 1px solid var(--line); padding: 42px 0 48px }
 h2 { font-weight: 500; font-size: 30px; letter-spacing: -.045em; line-height: 1.2 }
-small { font: 13px ui-monospace, monospace; color: var(--sage); margin-right: 16px; letter-spacing: 0; vertical-align: middle }
 .why { margin: 12px 0 28px; color: #bec4b9; max-width: 46ch; text-wrap: pretty }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
 table { border-collapse: collapse; width: 100%; max-width: 465px; table-layout: fixed; font-size: 14px }
@@ -212,12 +211,11 @@ summary:hover, a:hover { color: white }
 summary:target { scroll-margin-block: 20px; background: #21261e; box-shadow: 0 0 0 8px #21261e; border-radius: 6px }
 summary span { min-width: 0 }
 summary:focus-visible, a:focus-visible { outline: 2px solid var(--sage); outline-offset: 2px; border-radius: 4px }
-summary code { margin-top: 3px }
 strong { flex: none; margin-left: auto; font-size: 14px; font-weight: 400; letter-spacing: 0 }
 .reuse { color: var(--sage) }
 .design { color: #b7d7fa }
-.block, aside.ask { color: var(--warm) }
-.skip, strong.ask { color: var(--muted) }
+.block { color: var(--warm) }
+.skip, .ask { color: var(--muted) }
 .signals details + details { border-top: 1px solid var(--line) }
 .scope summary, .metric summary { font-size: 14px; color: var(--sage); width: fit-content; padding: 10px 0; letter-spacing: 0 }
 .metric summary { margin-top: 10px }
@@ -233,9 +231,7 @@ li code { margin-top: 4px }
   body { width: min(100% - 44px, 540px) }
   .intro, section { grid-template-columns: 100%; gap: 26px; padding: 28px 0 }
   header { padding-block: 20px }
-  .context { font-size: 13px }
   h1 { font-size: clamp(31px, 9.1vw, 46px); margin-block: 12px 6px }
-  aside { padding-left: 17px }
   aside h2 { font-size: 20px }
   aside p, .why { font-size: 15px }
   h2 { font-size: 26px }
@@ -243,7 +239,6 @@ li code { margin-top: 4px }
   table { max-width: none }
   td { height: 44px }
   summary { padding-block: 16px; font-size: 16px; gap: 10px }
-  footer { flex-direction: column; align-items: start; gap: 8px }
 }
 @media (max-width: 480px) {
   dl div { grid-template-columns: 100%; gap: 3px }

@@ -26,17 +26,13 @@ function evaluate(brief) {
   return { brief, plan };
 }
 
-function decision({ title, signal, reason }) {
+function decision({ title, signal }) {
   const row = document.createElement('details');
   const summary = document.createElement('summary');
-  const label = document.createElement('span');
   const ruling = document.createElement('span');
-  const detail = document.createElement('span');
   ruling.dataset.ruling = signal.disposition;
   ruling.textContent = rulings[signal.disposition];
-  label.append(title, ruling);
-  detail.textContent = reason;
-  summary.append(label, detail);
+  summary.append(title, ruling);
 
   // Only surface implementation details the validated plan actually supplies.
   const spec = signal.contract ?? signal;
@@ -69,13 +65,8 @@ function decision({ title, signal, reason }) {
 function coverageRow({ title, signal }, paths) {
   const row = document.createElement('tr');
   const header = document.createElement('th');
-  const source = document.createElement('code');
-  for (const part of signal.source.split('.')) {
-    if (source.hasChildNodes()) source.append('.', document.createElement('wbr'));
-    source.append(part);
-  }
   header.scope = 'row';
-  header.append(title, source);
+  header.textContent = title;
   row.append(header);
   for (const path of paths) {
     const cell = row.insertCell();
@@ -93,42 +84,27 @@ function render({ brief, plan }) {
   const covered = paths.filter(path => outcome.evidence.paths.includes(path));
   const ready = plan.ready && comparable;
   const rows = [
-    { title: 'Eligible requests', signal: start,
-      reason: 'Count each eligible request once, before assigning a route.' },
-    { title: 'Paid orders', signal: outcome,
-      reason: ready
-        ? 'Link each payment to its original request. Ignore duplicate confirmations.'
-        : 'The receipt page misses orders paid by an agent.' },
-    { title: 'Final status', signal: resolution,
-      reason: ready
-        ? 'Record how each checkout ends, including cancellations and requests still open after ' + hours + ' hours.'
-        : 'Wait until both routes have payment evidence before designing this event.' },
+    { title: 'Eligible requests', signal: start },
+    { title: 'Paid orders', signal: outcome },
+    { title: 'Final status', signal: resolution },
   ];
 
-  el('question').textContent = ready ? 'Both on record.' : 'One receipt.';
-  el('question').dataset.ready = String(ready);
+  el('question').textContent = ready ? 'Both recorded.' : 'One receipt.';
   routes.dataset.source = ledger ? 'ledger' : 'receipt';
   routes.setAttribute('aria-label', ready
-    ? 'The ledger lists both paid orders, shopper order #1042 and agent order #1043.'
-    : 'Shopper order #1042 has a receipt. Agent order #1043 is paid but has no browser receipt.');
+    ? 'The ledger covers shopper and agent payments.'
+    : 'Only the shopper sees the receipt. Both orders are paid.');
   el('source-name').textContent = el('source').textContent = name;
   el('count').textContent = covered.length + ' of ' + paths.length + ' routes';
-  const proposed = rows.filter(({ signal }) => signal.contract);
-  el('events').textContent = proposed.length
-    ? proposed.length + ' · ' + proposed.map(row => row.title).join(', ')
-    : 'None';
   el('verdict').dataset.ready = String(ready);
   el('verdict').textContent = ready ? 'Ready for review' : 'Blocked';
   el('description').textContent = ready
-    ? 'The ledger records both payments. We still need to track how each checkout ends.'
-    : 'The agent pays without opening the receipt page. Counting receipts misses order #1043.';
+    ? 'The ledger counts payments even without a receipt.'
+    : 'An agent can pay without opening the receipt page.';
   el('action').textContent = ledger ? 'Back to receipt' : 'Try the order ledger';
   el('change').classList.toggle('primary', !ready);
   el('inspect-plan').classList.toggle('primary', ready);
 
-  el('context-source').textContent = name + ' · ' + hours + ' hours';
-  el('context-state').textContent = el('verdict').textContent;
-  inspector.dataset.ready = String(ready);
   el('alternate').textContent = ledger ? 'View receipt' : 'View ledger';
   el('brief').textContent = JSON.stringify(brief, null, 2);
   el('plan').textContent = JSON.stringify(plan, null, 2);
@@ -140,16 +116,12 @@ function render({ brief, plan }) {
     if (inspector.open && list.children[i]?.open) detail.open = true;
     return detail;
   }));
-  el('measure').textContent = 'For each original route, what share of eligible requests lead to a paid order within ' + hours + ' hours?';
+  el('measure').textContent = 'What share of eligible requests on each route lead to payment within ' + hours + ' hours?';
   document.querySelector('#coverage tbody').replaceChildren(...rows.map(row => coverageRow(row, paths)));
-  el('coverage-note').textContent = ready
-    ? 'The brief lists both routes for requests and payments. The final status event still needs to be built.'
-    : 'The missing receipt means we cannot compare payment rates. The final status event is on hold.';
-  el('next').textContent = ready ? 'Before comparing routes' : 'Why receipts fall short';
   el('advice').textContent = ready
-    ? 'Verify that each payment links to its original checkout request, even after a retry.'
-    : 'Counting receipts would make agent checkout look less reliable. Check the order ledger for both payments.';
-  routes.hidden = document.querySelector('.summary').hidden = false;
+    ? 'Add one event for final status, including checkouts still open after ' + hours + ' hours.'
+    : 'Check the ledger for agent payments before comparing completion rates.';
+  routes.hidden = false;
   el('change').hidden = el('inspect-plan').hidden = false;
 }
 

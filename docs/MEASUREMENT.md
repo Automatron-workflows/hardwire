@@ -52,16 +52,15 @@ request even when no browser opens.
 
 [Open the checkout comparison](https://automatron-workflows.github.io/hardwire/measurement.html)
 or start `npm run dev` and [try it locally](http://127.0.0.1:8787/playground/measurement.html).
-The shopper pays for order #1042 and sees a receipt. The agent pays for
-order #1043 without opening that page. Counting receipts would miss a paid
-order. These numbers illustrate the synthetic example and never enter the brief.
+In this example the shopper and agent both pay. Only the shopper opens
+the receipt page. Counting receipts would miss the agent's order.
 
 Choose **Try the order ledger**. The eligible requests, routes and 24 hour
 window stay the same. The ledger records paid orders for both routes using
 the shared request identifier. This version drops the optional browser export.
 
-Open **Inspect plan** to see all three decisions and the next review step.
-Expand a decision to read the rule and rationale. When the planner proposes an
+Open **Inspect plan** to see route coverage and readiness.
+Expand a decision to see its source and rationale. When the planner proposes an
 event, the decision also shows when to record it and how to count it once.
 Choose **Routes** and switch between **View receipt** and **View ledger**.
 The inspector keeps your current view and any expanded decisions open.

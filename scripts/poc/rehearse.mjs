@@ -101,7 +101,8 @@ export async function rehearse(directory, output) {
       await step('a[href="./measurement.html"]', '#change');
       assert.equal(await text('#verdict'), 'Blocked');
       await checkout('receipt');
-      await step('#change', '#verdict[data-ready="true"]');
+      await step('#change', '#routes[data-source="ledger"]');
+      assert.equal(await text('#verdict'), 'Ready for review');
       assert.equal(await text('#count'), '2 of 2 routes');
       await checkout('ledger');
     }

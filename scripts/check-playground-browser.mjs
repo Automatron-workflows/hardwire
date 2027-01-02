@@ -265,7 +265,9 @@ async function checkMeasurement(page, url) {
       assert.equal(await page.getAttribute('#routes', 'data-source'), source);
       assert.equal(await page.getAttribute('#verdict', 'data-ready'), String(ready));
       assert.equal(await page.textContent('#count'), ready ? '2 of 2 routes' : '1 of 2 routes');
-      assert.equal(await page.textContent('#events'), ready ? '1 · Final status' : 'None');
+      assert.ok(await page.locator('h1').evaluate(title =>
+        [title, ...title.children].every(node => getComputedStyle(node).color === 'rgb(255, 255, 255)')));
+      assert.equal(await page.isVisible('#verdict'), false);
       assert.deepEqual(await page.locator('.actions .primary:visible').evaluateAll(nodes => nodes.map(n => n.id)),
         [ready ? 'inspect-plan' : 'change']);
       assert.equal((await page.locator('#change').boundingBox()).y, initial.y);
@@ -275,6 +277,9 @@ async function checkMeasurement(page, url) {
       await page.press('#inspect-plan', 'Enter');
       assert.equal((await focus(page)).id, 'close');
       assert.ok(await page.isVisible('#decisions'));
+      assert.ok(await page.isVisible('#verdict'));
+      assert.ok(await page.isVisible('#count'));
+      assert.equal(await page.locator('#signals [data-ruling="design"]:visible').count(), ready ? 1 : 0);
       assert.equal(await page.locator('#signals details[open]').count(), 0);
       assert.equal(await page.locator('#decisions').evaluate(view => view.scrollTop), 0);
       const finalStatus = page.locator('#signals details').last();
@@ -336,16 +341,16 @@ async function checkMeasurement(page, url) {
       assert.ok(await page.isVisible('#review-file'));
       assert.equal(await page.isVisible('#download'), false);
       assert.equal(await page.locator('#inspector pre:visible').count(), 0);
-      const evidence = await page.locator('#coverage tbody tr').evaluateAll(rows => rows.map(row => ({
-        source: row.querySelector('code').textContent,
-        routes: [...row.querySelectorAll('td')].map(cell => cell.textContent),
-      })));
+      const evidence = await page.locator('#coverage tbody tr').evaluateAll(rows => rows.map(row =>
+        [...row.querySelectorAll('td')].map(cell => cell.textContent)));
       const lastState = ready ? 'Proposed' : 'Pending';
       assert.deepEqual(evidence, [
-        { source: start.source, routes: ['Listed', 'Listed'] },
-        { source: outcome.source, routes: ['Listed', ready ? 'Listed' : 'Missing'] },
-        { source: resolution.source, routes: [lastState, lastState] },
+        ['Listed', 'Listed'],
+        ['Listed', ready ? 'Listed' : 'Missing'],
+        [lastState, lastState],
       ]);
+      assert.deepEqual(await page.locator('#signals dl dd:first-of-type').allTextContents(),
+        [start.source, outcome.source, resolution.source]);
       assert.ok(await page.locator('#inspector').evaluate(dialog => dialog.scrollWidth <= dialog.clientWidth));
       // Switching in place must refresh both the visible evidence and the active export.
       const panel = await page.locator('#inspector').boundingBox();

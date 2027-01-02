@@ -14,16 +14,7 @@
   <header><a href="./" aria-label="Hardwire home">hardwire</a><a class="try-link" href="./invoice.html?sample=shop">Review checkout ↗</a></header>
   <main>
     <div class="stage">
-      <div class="heading">
-        <p class="eyebrow">
-          <svg width="23" height="16" viewBox="0 0 23 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-            <path d="M5 3h2c5 0 4 5 9 5h1M5 13h2c5 0 4-5 9-5"/>
-            <circle cx="3" cy="3" r="2"/><circle cx="3" cy="13" r="2"/><circle cx="19" cy="8" r="2.5"/>
-          </svg>
-          Checkout measurement
-        </p>
-        <h1>Two paid orders.<br><span id="question">Can we count both?</span></h1>
-      </div>
+      <h1>Two paid orders.<br><span id="question">Can we count both?</span></h1>
       <figure id="routes" role="img" aria-label="Checkout routes" hidden>
         <svg viewBox="0 0 540 380" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
           <defs>
@@ -55,6 +46,7 @@
             <g id="entry">
               <rect width="118" height="43" rx="6" fill="#1e291a" stroke="#718363"/>
               <use href="#tick" transform="translate(22 21.5) scale(.8)"/>
+              <path d="M45 17h54m-54 10h34" stroke="#b3c99e" stroke-width="4"/>
             </g>
           </defs>
           <g class="circuit">
@@ -74,14 +66,9 @@
           </g>
           <use href="#tick" x="188" y="90"/>
           <use class="connected" href="#tick" x="188" y="270"/>
-          <g class="order-id">
-            <text x="188" y="58">#1042</text>
-            <text x="188" y="238">#1043</text>
-          </g>
           <g class="break" transform="translate(188 270)">
             <circle r="15" fill="#38251a" stroke="#efae82" stroke-dasharray="3 4"/>
             <circle r="4" fill="#ffc098"/>
-            <text x="0" y="44">No receipt</text>
           </g>
           <g class="receipt-art">
             <rect x="299" y="73" width="216" height="194" rx="17" fill="#11130e" stroke="#30362a"/>
@@ -96,7 +83,7 @@
                 <path d="m400 165 5 5 10-11" stroke="#eef8e5" stroke-width="3"/>
                 <text class="paid" x="407" y="202">PAID</text>
                 <path d="M365 216h84" stroke="#8e9a80" stroke-dasharray="2 4"/>
-                <text class="order-id" x="407" y="241">#1042</text>
+                <path d="M366 227h39m28 0h15m-82 10h24m43 0h15" stroke="#98a58a" stroke-width="4"/>
                 <path d="M365 260h84" stroke="#414d36" stroke-width="15" stroke-linecap="butt" stroke-dasharray="1 2 3 2 1 4 2 2 4 2 1 2 3 4 1 2 1 2 2 2"/>
               </g>
             </g>
@@ -113,14 +100,8 @@
             <path d="M338 68v203" stroke="#27361e" stroke-width="3"/>
             <path d="M341 68v203" stroke="#6b7b5b"/>
             <path d="M363 94h60m-60 12h38" stroke="#c0d0ae" stroke-width="5"/>
-            <g class="order-id">
-              <use href="#entry" x="358" y="132"/>
-              <text x="433" y="160">#1042</text>
-              <g class="agent-entry">
-                <use href="#entry" x="358" y="190"/>
-                <text x="433" y="218">#1043</text>
-              </g>
-            </g>
+            <use href="#entry" x="358" y="132"/>
+            <use class="agent-entry" href="#entry" x="358" y="190"/>
           </g>
           <g class="captions">
             <text x="73" y="162">Shopper</text>
@@ -130,37 +111,28 @@
         </svg>
       </figure>
       <div class="story">
-        <p id="description"></p>
+        <p id="description" role="status"></p>
         <noscript>Enable JavaScript to compare checkout routes locally.</noscript>
         <div class="actions">
           <button id="change" type="button" hidden>
             <span id="action"></span>
             <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg>
           </button>
-          <button id="inspect-plan" type="button" aria-haspopup="dialog" aria-controls="inspector" hidden>
-            Inspect plan
-            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg>
-          </button>
+          <button id="inspect-plan" type="button" aria-haspopup="dialog" aria-controls="inspector" hidden>Inspect plan</button>
           <button id="retry" class="primary" type="button" hidden>Try again</button>
         </div>
       </div>
     </div>
-    <div class="summary" hidden>
-      <dl role="status" aria-atomic="true" aria-describedby="description">
-        <div><dt>Source</dt><dd id="source"></dd></div>
-        <div><dt>Paid order coverage</dt><dd id="count"></dd></div>
-        <div><dt>Proposed events</dt><dd id="events"></dd></div>
-        <div><dt>Measurement plan</dt><dd id="verdict"></dd></div>
-      </dl>
-    </div>
-    <p class="boundary">Two sample orders. No events collected or sent.</p>
   </main>
   <dialog id="inspector" aria-labelledby="inspector-title">
     <div class="dialog-heading">
       <h2 id="inspector-title">Measurement plan</h2>
       <button type="button" id="close" aria-label="Close inspector" autofocus>×</button>
     </div>
-    <p id="context" role="status" aria-atomic="true"><span id="context-source"></span><span id="context-state"></span></p>
+    <p id="context" role="status" aria-atomic="true">
+      <span><span id="source"></span> · <span id="count"></span></span>
+      <span id="verdict"></span>
+    </p>
     <div class="views" role="group" aria-label="Inspect measurement">
       <button aria-pressed="true" aria-controls="decisions">Decisions</button>
       <button aria-pressed="false" aria-controls="coverage">Routes</button>
@@ -168,7 +140,7 @@
       <button aria-pressed="false" aria-controls="plan">Plan</button>
     </div>
     <div id="decisions" tabindex="0" aria-label="Measurement decisions" role="region">
-      <div class="guidance"><h3 id="next"></h3><p id="advice"></p></div>
+      <p id="advice"></p>
       <div id="signals"></div>
     </div>
     <div id="coverage" tabindex="0" aria-label="Route comparison" role="region" hidden>
@@ -177,7 +149,6 @@
         <thead><tr><th scope="col">Source</th><th scope="col">Shopper</th><th scope="col">Agent</th></tr></thead>
         <tbody></tbody>
       </table>
-      <p class="note" id="coverage-note"></p>
     </div>
     <pre id="brief" tabindex="0" aria-label="Measurement brief" hidden></pre>
     <pre id="plan" tabindex="0" aria-label="Measurement plan" hidden></pre>
