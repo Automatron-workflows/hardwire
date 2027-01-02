@@ -7,6 +7,7 @@ import { extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 import { validateMeasurement } from '../src/measurement.mjs';
+import { measurementReport } from '../playground/measurement-report.mjs';
 import { checkReview } from './measurement/check-browser.mjs';
 
 const root = resolve(fileURLToPath(new URL('../output/playground/', import.meta.url)));
@@ -323,7 +324,7 @@ async function checkMeasurement(page, url) {
         const { event, trigger, deduplicateBy } = resolution.contract;
         assert.ok([event, trigger, deduplicateBy].every(detail => review.includes(detail)));
       } else {
-        assert.deepEqual(review, [resolution.rule, resolution.rationale, resolution.next]);
+        assert.deepEqual(review, [resolution.source, resolution.rationale, resolution.rule, resolution.next]);
       }
       await page.press('[aria-controls="decisions"]', 'Enter');
       await page.locator('#decisions').evaluate(view => { view.scrollTop = view.scrollHeight; });
@@ -339,11 +340,42 @@ async function checkMeasurement(page, url) {
         source: row.querySelector('code').textContent,
         routes: [...row.querySelectorAll('td')].map(cell => cell.textContent),
       })));
-      assert.deepEqual(evidence, [start, outcome, resolution].map(signal => ({
-        source: signal.source,
-        routes: plan.decision.paths.map(path => signal.evidence.paths.includes(path) ? 'Listed' : 'Missing'),
-      })));
+      const lastState = ready ? 'Proposed' : 'Pending';
+      assert.deepEqual(evidence, [
+        { source: start.source, routes: ['Listed', 'Listed'] },
+        { source: outcome.source, routes: ['Listed', ready ? 'Listed' : 'Missing'] },
+        { source: resolution.source, routes: [lastState, lastState] },
+      ]);
       assert.ok(await page.locator('#inspector').evaluate(dialog => dialog.scrollWidth <= dialog.clientWidth));
+      // Switching in place must refresh both the visible evidence and the active export.
+      const panel = await page.locator('#inspector').boundingBox();
+      for (const view of ['coverage', 'brief', 'plan', 'decisions']) {
+        await page.press('[aria-controls="' + view + '"]', 'Enter');
+        if (view === 'decisions') await finalStatus.locator('summary').press('Enter');
+        for (const current of [!ready, ready]) {
+          await page.press('#swap', 'Enter');
+          assert.equal((await focus(page)).id, 'swap');
+          assert.ok(await page.isVisible('#' + view));
+          assert.deepEqual(await page.locator('#inspector').boundingBox(), panel);
+          assert.equal(await page.getAttribute('#verdict', 'data-ready'), String(current));
+          assert.equal(await page.locator('#coverage [data-state="Missing"]').count(), current ? 0 : 1);
+          const json = view === 'brief' || view === 'plan';
+          const link = page.locator(json ? '#download' : '#review-file');
+          assert.ok(await link.isVisible());
+          const name = (current ? 'ledger-' : 'receipt-') + (json ? view + '.json' : 'review.html');
+          assert.equal(await link.getAttribute('download'), name);
+          const data = decodeURIComponent((await link.getAttribute('href')).split(',')[1]);
+          const currentPlan = JSON.parse(await page.textContent('#plan'));
+          assert.equal(currentPlan.ready, current);
+          if (view === 'decisions') {
+            assert.ok(await finalStatus.locator('dl').isVisible());
+            const details = await finalStatus.locator('dd').allTextContents();
+            assert.ok(details.includes(currentPlan.goals[0].signals.resolution.rule));
+          }
+          if (json) assert.deepEqual(JSON.parse(data), JSON.parse(await page.textContent('#' + view)));
+          else assert.equal(data, measurementReport(currentPlan));
+        }
+      }
       await page.keyboard.press('Escape');
       assert.equal((await focus(page)).id, 'inspect-plan');
       await page.press('#change', 'Enter');
@@ -351,6 +383,16 @@ async function checkMeasurement(page, url) {
       if (width === 390) await checkReview(page.context().browser(), downloads, plan);
     }
   }
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const action = await page.locator('#change').boundingBox();
+  assert.ok(action.y + action.height <= 568);
+  await page.press('#inspect-plan', 'Enter');
+  for (const selector of ['#close', '#swap', '#review-file']) {
+    const box = await page.locator(selector).boundingBox();
+    assert.ok(box.y >= 0 && box.y + box.height <= 568 && box.x >= 0 && box.x + box.width <= 320);
+  }
+  await page.keyboard.press('Escape');
   // An unusable sample must never leave an apparently ready plan or export.
   await page.route('**/measurement/coverage.json', route => route.fulfill({ json: {} }), { times: 1 });
   await page.reload();

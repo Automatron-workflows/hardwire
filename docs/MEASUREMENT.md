@@ -50,18 +50,25 @@ request even when no browser opens.
 
 ## Try a decision
 
-Start `npm run dev` and [open the checkout comparison](http://127.0.0.1:8787/playground/measurement.html).
-The receipt example uses the coverage brief below. Choose **Try the order ledger**
-to keep the same eligible requests, routes and 24 hour window. The synthetic
-ledger already records paid orders for both routes using the shared request
-identifier. This version drops the optional browser export. Only the final
-status needs a new event.
+[Open the checkout comparison](https://automatron-workflows.github.io/hardwire/measurement.html)
+or start `npm run dev` and [try it locally](http://127.0.0.1:8787/playground/measurement.html).
+The shopper pays for order #1042 and sees a receipt. The agent pays for
+order #1043 without opening that page. Counting receipts would miss a paid
+order. These numbers illustrate the synthetic example and never enter the brief.
+
+Choose **Try the order ledger**. The eligible requests, routes and 24 hour
+window stay the same. The ledger records paid orders for both routes using
+the shared request identifier. This version drops the optional browser export.
 
 Open **Inspect plan** to see all three decisions and the next review step.
 Expand a decision to read the rule and rationale. When the planner proposes an
 event, the decision also shows when to record it and how to count it once.
-Choose **Routes** to check the shopper and agent paths listed for each source.
-The browser receipt omits the agent path, so the planner withholds new events.
+Choose **Routes** and switch between **View receipt** and **View ledger**.
+The inspector keeps your current view and any expanded decisions open.
+**Listed** means the brief includes that route. **Missing** marks a gap.
+The final status event stays **Pending** while the receipt misses agent orders.
+With ledger coverage it becomes **Proposed**. The team still needs to build it.
+
 Choose **Save offline review** in Decisions or Routes to download the same
 HTML review the harness produces. The **Brief** and **Plan** views each
 offer a JSON download. Keep matching files together. With both ledger
