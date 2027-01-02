@@ -12,6 +12,10 @@ lock means the request still needs consent. A check appears when the local
 handler finishes. Selecting the current scene preserves the result. Use
 **Reset** to start it again.
 
+When the film shows one scene, **Try it** opens that scene in the experiment.
+**Watch** returns to the same scene. Only the scene name travels between pages.
+Inputs, approval and results stay in the local experiment.
+
 The experiment executes fixed local JavaScript handlers through Hardwire's real
 validator. No app, account, payment provider, model or API key is needed.
 

@@ -16,24 +16,24 @@
   <meta property="og:image:alt" content="Hardwire: sign in, invoice payment and settings shown as direct action paths.">
   <meta name="twitter:card" content="summary_large_image">
   <title>Hardwire | Try it</title>
-  <link rel="stylesheet" href="./styles.css?v=film-3">
-  <script type="module" src="./app.mjs?v=film-3"></script>
+  <link rel="stylesheet" href="./styles.css?v=film-4">
+  <script type="module" src="./app.mjs?v=film-4"></script>
 </head>
 <body class="showcase">
   <header><a href="./" aria-label="Hardwire home">hardwire</a><a class="try-link" href="./experiment.html">Try it</a></header>
   <main>
     <h1>Agentic actions.<br><span>Without the clicks.</span></h1>
+    <nav id="chapters" class="scenarios" aria-label="Choose a scene">
+      <button type="button" aria-pressed="true">Sign in</button>
+      <button type="button" aria-pressed="false">Invoice</button>
+      <button type="button" aria-pressed="false">Settings</button>
+    </nav>
     <section class="cinema" aria-label="Animated comparison of Google sign in, payment and settings">
-      <nav id="chapters" aria-label="Choose a scene">
-        <button type="button" aria-pressed="true">Sign in</button>
-        <button type="button" aria-pressed="false">Invoice</button>
-        <button type="button" aria-pressed="false">Settings</button>
-      </nav>
       <div id="film" class="film" data-phase="0" data-direct="false"></div>
-      <div class="transport"><button id="playback" type="button" aria-label="Pause animation" title="Pause"></button><div class="timeline" aria-hidden="true"><i></i><i></i><i></i><i></i></div><button id="replay" type="button" aria-label="Replay animation" title="Replay"></button></div>
     </section>
   </main>
   <footer>
+    <div class="transport"><button id="playback" type="button" aria-label="Pause animation" title="Pause"></button><div class="timeline" aria-hidden="true"><i></i><i></i><i></i><i></i></div><button id="replay" type="button" aria-label="Replay animation" title="Replay"></button></div>
     <div class="demo-info"><button id="info" type="button" aria-label="About this illustration" aria-expanded="false" aria-controls="demo-details" title="About this illustration"></button><div id="demo-details" hidden>Timing is illustrative. Sign in requires an authorized session. Payments require approval. No accounts or payments are connected.</div></div>
     <a id="github" href="https://github.com/Automatron-workflows/hardwire" aria-label="Hardwire on GitHub" title="GitHub"></a>
   </footer>

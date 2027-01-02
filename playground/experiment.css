@@ -43,7 +43,7 @@ input[type="checkbox"] { width: 24px; height: 24px; accent-color: #bdda9f; }
 pre { background: #1c2216; padding: 16px; border-radius: 7px; font: 12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 input:focus-visible,summary:focus-visible { outline: 2px solid #c9e4b0; outline-offset: 4px; }
 .primary { transition: background .2s, transform .2s; }
-.primary:active:enabled { transform: scale(.98); }
+@media (prefers-reduced-motion: no-preference) { .primary:active:enabled { transform: scale(.98); } }
 @media (max-width: 700px) { dialog { padding: 20px; } }
 
 /* The object and the controls share a single stage at every width. */
@@ -62,32 +62,6 @@ input:focus-visible,summary:focus-visible { outline: 2px solid #c9e4b0; outline-
   align-items: center;
 }
 .experiment h1 { font-size: clamp(42px, 5.25vw, 66px); margin: 0; align-self: end; }
-.scenarios {
-  margin-block: 34px 28px;
-  display: flex;
-  align-items: center;
-  gap: 30px;
-  width: min(390px, 100%);
-  border-bottom: 1px solid #353831;
-}
-.scenarios button {
-  position: relative;
-  min-height: 46px;
-  padding: 0 2px;
-  color: #a4aa9d;
-  font-size: 15px;
-}
-.scenarios button::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 -1px;
-  height: 2px;
-  background: currentColor;
-  transform: scaleX(0);
-  transition: transform .24s ease;
-}
-.scenarios button[aria-pressed="true"] { color: #d3edb8; }
-.scenarios button[aria-pressed="true"]::after { transform: scaleX(1); }
 .controls { align-self: start; }
 .object-caption { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; }
 .object-caption h2 { font-size: 26px; font-weight: 500; letter-spacing: -.045em; margin: 0; }
@@ -144,6 +118,7 @@ input:focus-visible,summary:focus-visible { outline: 2px solid #c9e4b0; outline-
 #scene {
   position: relative;
   isolation: isolate;
+  aspect-ratio: 560 / 400;
   grid-area: 1 / 2 / span 3;
   width: 100%;
   --signal: #c1eaa2;
@@ -209,24 +184,24 @@ input:focus-visible,summary:focus-visible { outline: 2px solid #c9e4b0; outline-
 @media (max-width: 880px) {
   .experiment main { max-width: 600px; padding-block: 12px 28px; }
   .action-stage { display: block; }
-  .experiment h1 { font-size: clamp(34px, 10.2vw, 54px); }
-  .scenarios { width: 100%; gap: 0; justify-content: space-between; margin-block: 18px 0; }
-  .scenarios button { min-width: 25%; font-size: 14px; }
+  .experiment h1 { font-size: clamp(34px, min(10.2vw, 7svh), 54px); }
   #scene { width: min(100%, 38svh, 390px); margin: 18px auto 22px; }
+}
+@media (max-width: 880px), (max-height: 500px) {
   .object-caption { gap: 6px 12px; }
   .object-caption h2 { font-size: 23px; }
   .object-caption p { font-size: 13px; }
   .feedback { margin: 8px 0 16px; font-size: 15px; }
-  #action-form { gap: 16px; flex-wrap: nowrap; }
+  #action-form { display: grid; grid-template-columns: minmax(0, 1fr) 100px; gap: 12px; }
   #action-form button:not(.primary) { font-size: 13px; }
-  #run { min-width: 0; flex: 1; padding-inline: 12px; }
+  #run { min-width: 0; padding-inline: 10px; }
   .utilities { margin-top: 6px; }
   .experiment footer { max-width: 600px; padding-bottom: 14px; row-gap: 0; }
   .experiment .boundary { width: 100%; font-size: 12px; line-height: 1.5; }
 }
 @media (max-width: 700px) { .experiment footer { padding-inline: 24px; } }
 @media (max-width: 380px) {
-  .experiment :is(header,main,footer) { padding-inline: 18px; }
+  .experiment footer { padding-inline: 16px; }
   .object-caption h2 { font-size: 21px; }
   #action-form { gap: 10px; }
   #run { font-size: 13px; padding-inline: 8px; }
@@ -234,8 +209,31 @@ input:focus-visible,summary:focus-visible { outline: 2px solid #c9e4b0; outline-
   .feedback::before { margin-top: 7px; }
 }
 @media (max-height: 740px) {
-  .experiment header { padding-block: 12px; }
   .experiment main { padding-block: 8px 18px; }
-  .scenarios { margin-top: 14px; }
   #scene { margin-block: 10px; }
+}
+@media (max-width: 559px) and (max-height: 560px) {
+  .experiment main { padding-top: 0; }
+  #scene { margin-block: 6px; }
+}
+@media (min-width: 560px) and (max-height: 500px) {
+  .experiment main { max-width: 1000px; padding-block: 0 12px; }
+  .action-stage { display: grid; grid-template-columns: minmax(0, 1fr) 42%; }
+  .experiment h1 { font-size: clamp(29px, 4.6vw, 42px); }
+  .scenarios { margin-block: 4px 12px; }
+  #scene { width: 100%; max-width: 80svh; margin: auto; }
+  .feedback { margin: 6px 0 10px; font-size: 14px; }
+  #run { font-size: 13px; padding-inline: 6px; }
+  .utilities { margin-top: 0; }
+  .experiment footer { max-width: 1000px; padding-bottom: 8px; }
+  .experiment .boundary { width: auto; }
+}
+@media (min-width: 560px) and (max-width: 620px) and (max-height: 500px) {
+  .feedback { min-height: 2lh; }
+}
+@media (min-width: 560px) and (max-height: 300px) {
+  .experiment h1 { font-size: clamp(20px, 3.6vw, 23px); }
+  .experiment h1 br { display: none; }
+  .experiment h1 span::before { content: ' '; }
+  .scenarios { margin-block: 0 8px; }
 }

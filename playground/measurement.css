@@ -148,7 +148,7 @@
 @media (min-width: 881px) and (max-width: 1060px) {
   .captions { font-size: 18px; }
 }
-@media (max-width: 880px) {
+@media (max-width: 559px), (max-width: 880px) and (min-height: 501px) {
   .review main { max-width: 620px; padding-block: 24px clamp(52px, 11svh, 106px); }
   .stage { display: block; }
   .review h1 { font-size: clamp(34px, 11vw, 58px); }
@@ -176,10 +176,20 @@
   #coverage td { font-size: 12px; }
 }
 @media (max-width: 880px) and (max-height: 740px) {
-  .review header { padding-block: 10px; }
   .review main { padding-block: 8px 24px; }
   #routes { max-width: clamp(290px, 53svh, 392px); margin-block: 8px; }
   #description { margin-bottom: 16px; }
+}
+@media (min-width: 560px) and (max-height: 500px) {
+  .review main { padding-block: 8px 24px; }
+  .review h1 { font-size: clamp(28px, 4.6vw, 42px); }
+  #routes { max-width: 95svh; margin: auto; }
+  .captions { font-size: 22px; }
+  #description { margin: 12px 0 16px; font-size: 15px; }
+  .actions button:not([hidden]) { padding-inline: 4px; }
+}
+@media (max-width: 559px) and (max-height: 520px) {
+  #routes { max-width: 52svh; margin-block: 4px; }
 }
 @media (max-height: 650px) {
   #signals summary { padding-block: 15px; }
