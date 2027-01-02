@@ -6,8 +6,8 @@ button { font: inherit; border: 0; cursor: pointer; color: inherit; background: 
 a, button { -webkit-tap-highlight-color: transparent; }
 a:focus-visible, button:focus-visible { outline: 2px solid #c9e4b0; outline-offset: 5px; border-radius: 5px; }
 header { padding: 28px 42px; display: flex; align-items: center; justify-content: space-between; }
-header a { font-size: 25px; font-weight: 600; letter-spacing: -1.2px; }
-header .try-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 400; letter-spacing: 0; color: #b6b9b1; }
+header a { display: inline-flex; align-items: center; min-height: 44px; font-size: 25px; font-weight: 600; letter-spacing: -1.2px; }
+header .try-link { font-size: 14px; font-weight: 400; letter-spacing: 0; color: #b6b9b1; }
 body:not(.showcase) .try-link:hover, footer a:not(#github):hover { color: white; text-decoration: underline; text-underline-offset: 4px; }
 summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; list-style: none; }
 summary::-webkit-details-marker { display: none; }
@@ -57,6 +57,7 @@ h1, header a:first-child, .dialog-heading h2 { color: white; }
 .switch.on { fill: #8eaa6c; stroke: #a0ba80; }
 .knob { fill: #d8e3cb; }
 .check { stroke: #d2edb9; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.payment .continue + .check { stroke: #23311b; }
 .success-halo { fill: #323b2680; stroke: #74895860; stroke-width: 1; }
 .success-dot { fill: #5a6f43; stroke: #8aa16f; stroke-width: .7; }
 .cursor { transform: translate(285px,210px); transition: transform 1s cubic-bezier(.45,0,.12,1),opacity .25s; filter: drop-shadow(0 2px 3px #0009); }
@@ -68,7 +69,7 @@ h1, header a:first-child, .dialog-heading h2 { color: white; }
 [data-phase="2"] .signin .cursor { transform: translate(210px,206px); }
 [data-phase="0"] .payment .cursor { transform: translate(199px,189px); }
 [data-phase="1"] .payment .cursor { transform: translate(224px,211px); }
-[data-phase="2"] .payment .cursor { transform: translate(190px,202px); }
+[data-phase="2"] .payment .cursor { transform: translate(207px,201px); }
 [data-phase="0"] .settings .cursor { transform: translate(60px,88px); }
 [data-phase="1"] .settings .cursor { transform: translate(286px,146px); }
 [data-phase="2"] .settings .cursor { transform: translate(269px,145px); }
