@@ -9,7 +9,9 @@ description. Nothing is executed and no account is required.
 Open the [public sample](https://automatron-workflows.github.io/hardwire/form.html), use the [offline pilot](DEMO.md#independent-pilot) or run `npm run dev`
 in this branch and open [the local form](http://127.0.0.1:8787/playground/form.html).
 
-1. Choose **Check inputs**. Compare the boolean with the quoted string.
+1. Choose **Check inputs**. Compare the result under each value. When both
+   checks match expectations and there are no warnings, focus moves to
+   **Contract and MCP tool**.
 2. Open **Contract and MCP tool** to inspect the draft and copy the description.
 3. Expand **Saved form**. Replace the HTML with a permitted, sanitized form and enter its site origin.
    Choose **Review form** and select an action if several are found.

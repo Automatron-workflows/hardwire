@@ -1,0 +1,88 @@
+@import url('./form.css');
+
+/* Keep the example still while its evidence opens below it. */
+.example main {
+  max-width: 1192px;
+  padding-block: clamp(48px, 44svh - 220px, 260px) 48px;
+}
+.example section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 4%;
+  padding: 0;
+  border: 0;
+  overflow-wrap: normal;
+}
+.example [role="status"] { display: contents; }
+.example h1 { margin: 0; font-size: clamp(40px, 5.3vw, 66px); letter-spacing: -.055em; }
+#verdict:not(:empty)::after { content: '.'; }
+.example .intro {
+  max-width: 41ch;
+  margin: 22px 0 24px;
+  min-height: 2lh;
+  font-size: clamp(16px, 1.5vw, 18px);
+  line-height: 1.55;
+  letter-spacing: -.015em;
+  color: #b6b9b1;
+  text-wrap: balance;
+}
+.example section button { grid-column: 1; justify-self: start; margin: 0; min-height: 48px; }
+.example main > details { margin: 12px 0 0; padding: 0; border: 0; max-width: 680px; }
+.example main > details > summary { width: fit-content; color: #d3d7ce; }
+.example .visual {
+  grid-area: 1 / 2 / span 3;
+  position: relative;
+  isolation: isolate;
+  align-self: center;
+  text-align: center;
+}
+.visual::before, .visual::after {
+  content: '';
+  position: absolute;
+  inset: -80px -4%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse, #40573559, transparent 70%);
+}
+.visual::after {
+  background: radial-gradient(circle, #adbda32e .85px, transparent 1px) center / 16px 16px;
+  mask-image: radial-gradient(ellipse, #000 22%, transparent 76%);
+}
+.flow { display: grid; grid-template-columns: 39% 22% 39%; align-items: center; }
+.wire { height: 1px; background: #505848; position: relative; z-index: 1; }
+.wire::before, .wire::after { content: ''; position: absolute; background: #c1e39f; }
+.wire::before { inset: 0; transform-origin: left; }
+.wire::after {
+  top: -4px;
+  left: 100%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  box-shadow: 0 0 0 5px #1c2318, 0 0 0 6px #597246, 0 0 16px #c6dbaf80;
+}
+:is([data-state="neutral"], [data-state="error"]) .wire::before { transform: scaleX(.5); }
+:is([data-state="neutral"], [data-state="error"]) .wire::after { left: 50%; }
+[data-state="neutral"] .wire::before, [data-state="neutral"] .wire::after { background: #b6b9b1; }
+[data-state="neutral"] .wire::after { box-shadow: 0 0 0 5px #20241d, 0 0 0 6px #596151; }
+[data-state="error"] .wire::before, [data-state="error"] .wire::after { background: #efb18c; }
+[data-state="error"] .wire::after { box-shadow: 0 0 0 5px #37271d, 0 0 0 6px #996349, 0 0 20px #efb18c88; }
+#evidence pre { margin: 0; max-height: 36dvh; background: #151714; color: #dbe7d0; }
+@media (prefers-reduced-motion: no-preference) {
+  .wire::before { transition: transform .42s ease, background .25s; }
+  .wire::after { transition: left .42s ease, background .25s, box-shadow .25s; }
+}
+@media (max-width: 880px) {
+  .example main { max-width: 540px; padding: clamp(12px, 35svh - 221px, 88px) 24px 32px; }
+  .example section { grid-template-columns: minmax(0, 1fr); }
+  .example h1 { font-size: clamp(34px, 10.6vw, 54px); }
+  .example .visual { grid-area: auto; margin: 20px 0; min-height: clamp(144px, 24svh, 224px); align-content: center; }
+  .visual::before, .visual::after { inset-block: -28px; }
+  .example .intro { margin: 0 0 18px; }
+  .example .primary { width: auto; }
+  .flow { grid-template-columns: 41% 18% 41%; }
+}
+@media (max-width: 380px) {
+  .example main { padding-inline: 16px; }
+  .example .visual { margin: 14px 0; }
+}

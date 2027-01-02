@@ -10,14 +10,13 @@
   <link rel="stylesheet" href="./policy.css">
   <script type="module" src="./policy.mjs"></script>
 </head>
-<body class="review">
-  <header><a href="./" aria-label="Hardwire home">hardwire</a><a class="try-link" href="./form.html">Review a form ↗</a></header>
+<body class="review example">
+  <header><a href="./" aria-label="Hardwire home">hardwire</a><a class="try-link" href="./form.html">Review a form</a></header>
   <main>
-    <h1>One change.<br><span>Two checks.</span></h1>
-    <p class="intro">This team requires consent for email changes, even when they can be undone.</p>
     <section id="simulation" aria-label="Email preference simulation">
       <div role="status" aria-atomic="true">
-        <div class="path">
+        <h1>Email settings.<br><span id="verdict"></span></h1>
+        <div class="visual path">
           <div>
             <span class="node" aria-hidden="true">
               <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.5">
@@ -39,7 +38,7 @@
             <strong id="rule"></strong>
           </div>
         </div>
-        <p id="reason">Loading the sample. If it does not load, use the files below.</p>
+        <p class="intro" id="reason">Loading the sample. If it does not load, use the files below.</p>
       </div>
       <button class="primary" id="change" hidden>Remove confirmation</button>
       <button id="again" hidden>Replay</button>
@@ -48,8 +47,8 @@
       <summary id="get-starter">Get the CI starter</summary>
       <p>Save both original files in a folder named <code>contracts</code> in your Node.js project.</p>
       <nav aria-label="Download starter files">
-        <a href="../examples/ci/preferences.json" download>preferences.json ↓</a>
-        <a href="../examples/ci/action.test.mjs" download>action.test.mjs ↓</a>
+        <a href="../examples/ci/preferences.json" download>preferences.json</a>
+        <a href="../examples/ci/action.test.mjs" download>action.test.mjs</a>
       </nav>
       <details id="commands">
         <summary>Run the checks with Node</summary>
@@ -58,7 +57,7 @@
 node --test contracts/action.test.mjs</pre>
         <p>Change <code>confirmation</code> from <code>user</code> to <code>none</code> in the JSON. Run the test again and watch the consent check fail. Restore <code>user</code> before committing.</p>
       </details>
-      <nav><a href="./choices.html">Simulate a choice field →</a><a href="https://github.com/Automatron-workflows/hardwire/issues/new?template=experiment.yml">Share feedback ↗</a></nav>
+      <nav><a href="./choices.html">Simulate a choice field</a><a href="https://github.com/Automatron-workflows/hardwire/issues/new?template=experiment.yml">Share feedback</a></nav>
     </details>
   </main>
 </body>

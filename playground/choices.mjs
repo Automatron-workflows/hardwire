@@ -29,15 +29,14 @@ ${step === 2 ? multiple : radio}
   el('first').textContent = topics[0];
   el('extra').textContent = topics[1] ?? '';
   el('extra').hidden = topics.length === 1;
-  el('control').textContent = list ? 'Multiple choices' : 'Single choice';
-  const shape = document.createElement('strong');
-  shape.textContent = list ? 'List of strings' : 'One string';
-  el('control').append(shape);
+  el('control').textContent = list ? 'Multiple choice' : 'Single choice';
+  el('control').dataset.multiple = String(list);
+  el('subject').textContent = topics.length === 1 ? 'One topic.' : 'Two topics.';
   el('verdict').textContent = accepted ? 'Accepted' : 'Rejected';
   el('scene-result').dataset.state = accepted ? 'good' : 'error';
   el('explanation').textContent = list
-    ? 'The same two topics now fit the new draft.'
-    : step === 0 ? 'The radio group takes one topic.' : 'Two topics form a list. The radio group takes one string.';
+    ? 'The sample newsletter now accepts both topics in a list.'
+    : step === 0 ? 'This sample newsletter accepts one topic at a time.' : 'The newsletter form expects one topic and received a list.';
   el('advance').textContent = steps[step];
   el('markup').textContent = source;
   el('request').textContent = JSON.stringify(params);

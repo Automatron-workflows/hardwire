@@ -43,7 +43,6 @@ function clearChecks() {
 function clearAction() {
   port = null;
   message('candidate', 'Candidate action');
-  message('intro', 'Check the suggested inputs locally. Nothing is submitted.');
   el('result').hidden = true;
   el('field-list').open = false;
   el('output').close();
@@ -79,12 +78,8 @@ function selectAction(id, moveFocus) {
   el('try-policy').textContent = isSample ? 'Try a team rule' : 'Try a team rule on a separate sample';
   if (isSample && shop) {
     message('candidate', `${draft.panel.ports.length} actions`);
-    message('intro', 'Try an input. Nothing is submitted.');
   } else if (isSample) {
     message('candidate', profile ? sample.label : 'Email preference');
-    message('intro', profile
-      ? 'Check the suggested field name. Nothing is submitted.'
-      : 'Compare a checkbox value with the same word in quotes. Nothing is submitted.');
   }
   el('name').hidden = isSample;
   el('field-list').hidden = isSample && !profile && !shop;
@@ -136,7 +131,7 @@ function selectAction(id, moveFocus) {
     el('omissions').append(list);
   }
   if (!isSample) message('limits', 'Verify the effect and approval with the app owner.');
-  else if (!profile && !shop) message('limits', 'HTML alone cannot prove this change can be undone.');
+  else if (!profile && !shop) message('limits', 'Confirm reversibility with the app owner.');
   // Suggest schema examples only. Never reuse a value from the pasted form.
   const first = isSample && profile ? 'fullName' : fields[0]?.[0];
   const invalid = first ? { ...valid, [first]: typeof valid[first] === 'string' ? false : String(valid[first]) } : { extra: true };
@@ -232,8 +227,8 @@ el('check').onclick = () => {
   }
   const reviewingShop = shop && isOriginal();
   el('try-policy').hidden = reviewingShop;
-  message('outcome', 'One accepted, one rejected. Nothing was submitted.', 'good');
-  el('outcome').focus({ preventScroll: true });
+  message('outcome', 'One accepted, one rejected. Nothing was submitted.', 'checked');
+  el('inspect').focus({ preventScroll: true });
   el(reviewingShop ? 'inspect' : 'try-policy').scrollIntoView({ block: 'nearest' });
 };
 for (const id of ['positive', 'negative']) el(id).oninput = clearChecks;

@@ -73,8 +73,9 @@ Open the field count for details or inspect the MCP description.
 Watch the [17 second example](../.github/assets/choice-simulation.mp4).
 Open [the local simulation](http://127.0.0.1:8787/playground/choices.html)
 or expand **Developer resources** on the form page. Choose **Simulate a choice
-field**. The radio group accepts Design as one topic. Choose **Add a second topic** to see the
-draft reject a list. Choose **Allow multiple topics** to change the form to a
+field**. The headline shows whether the draft accepts the selection.
+The radio group accepts Design as one topic. Choose **Add a second topic** to
+see the draft reject a list. Choose **Allow multiple topics** to change the form to a
 multiple selection. The same list now passes. Expand **Inspect the form and
 draft** and switch between **Input**, **HTML** and **Draft** to compare them. This checks the
 input type only. It cannot establish which topics the application allows.
