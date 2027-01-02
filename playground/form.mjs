@@ -99,6 +99,7 @@ function selectAction(id, moveFocus) {
   const candidate = draft.candidates.find(item => item.id === id);
   const omitted = candidate.unsupported ?? [];
   const sampleOrder = isSample && shop && id === 'place-order';
+  document.querySelector('.samples').classList.toggle('quantities', sampleOrder);
   const warnings = [];
   // Keep the consequence visible. The exact parser notes stay with the
   // field evidence for this saved sample. Edits show all warnings inline.

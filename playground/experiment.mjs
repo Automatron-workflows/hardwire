@@ -88,6 +88,7 @@ function choose(id) {
   $('#fields').innerHTML = configs[id].fields;
   $('#scene').innerHTML = scene(id);
   $('#stage').dataset.scenario = id;
+  $('.try-link').href = './#' + id;
   $('#object-title').textContent = configs[id].title;
   $('#object-detail').textContent = configs[id].detail;
   // #stage also carries data-scenario for styling. Scope tab state to the nav,
@@ -210,3 +211,4 @@ for (const button of document.querySelectorAll('.scenarios button[data-scenario]
 });
 window.addEventListener('hashchange', () => { dialog.close(); choose(location.hash.slice(1)); });
 choose(location.hash.slice(1));
+$('#stage').inert = false;

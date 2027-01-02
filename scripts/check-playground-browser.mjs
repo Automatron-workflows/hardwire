@@ -28,7 +28,7 @@ const server = createServer(async (request, response) => {
     let pathname = decodeURIComponent(new URL(request.url, 'http://127.0.0.1').pathname);
     if (!pathname.startsWith(prefix)) return response.writeHead(404).end();
     pathname = pathname.slice(prefix.length);
-    if (pathname.endsWith('/')) pathname += 'index.html';
+    if (!pathname || pathname.endsWith('/')) pathname += 'index.html';
     const target = resolve(root, pathname);
     if (target !== root && !target.startsWith(root + sep)) {
       response.writeHead(403).end('forbidden');
@@ -80,6 +80,64 @@ const waitPhase = (page, phase) => page.waitForFunction(
   value => document.querySelector('#stage').dataset.phase === value, phase);
 const waitIdle = page => page.waitForFunction(
   () => !document.querySelector('#run').disabled && !document.querySelector('#invalid').disabled);
+
+async function checkPhone(browser, url) {
+  const page = await browser.newPage({ isMobile: true, hasTouch: true, reducedMotion: 'reduce', viewport: { width: 320, height: 568 } });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  const visibleControl = async selector => {
+    const box = await page.locator(selector).boundingBox();
+    const { width, height } = page.viewportSize();
+    assert.ok(box && box.height >= 44 && box.y >= 0 && box.y + box.height <= height &&
+      box.x >= 0 && box.x + box.width <= width, JSON.stringify({ selector, width, height, box }));
+    return box;
+  };
+  try {
+    await page.goto(new URL('.', url).href);
+    await page.waitForSelector('#film .current');
+    for (const [width, height] of [[320, 460], [320, 568], [375, 667], [390, 664], [568, 320], [844, 390]]) {
+      await page.setViewportSize({ width, height });
+      let end = 0;
+      for (const selector of ['#info', '#playback', '#replay', '#github']) {
+        const box = await visibleControl(selector);
+        assert.ok(box.x >= end);
+        end = box.x + box.width;
+      }
+    }
+    await page.tap('#info');
+    await page.tap('h1');
+    assert.equal((await filmState(page)).expanded, 'false');
+    await page.tap('#chapters button:nth-child(2)');
+    await page.tap('.try-link');
+    await page.waitForSelector('#stage[data-scenario="payment"]');
+    for (const [width, height] of [[844, 390], [320, 568]]) {
+      await page.setViewportSize({ width, height });
+      const before = await visibleControl('#run');
+      await page.tap('#run');
+      await waitPhase(page, 'review');
+      assert.deepEqual(await visibleControl('#run'), before);
+      await visibleControl('#cancel');
+      await page.tap('#cancel');
+      await waitPhase(page, 'idle');
+    }
+    await page.tap('button[data-scenario="settings"]');
+    await page.tap('.try-link');
+    await page.waitForSelector('#film .settings.current');
+    assert.equal(await page.locator('.scene:visible').count(), 1);
+    await page.goto(new URL('form.html?sample=shop', url).href);
+    await page.waitForSelector('#check');
+    await visibleControl('#check');
+    await page.setViewportSize({ width: 844, height: 390 });
+    for (const [path, selector] of [['policy', '#change'], ['choices', '#advance'], ['invoice', '#advance'], ['measurement', '#change']]) {
+      await page.goto(new URL(path + '.html', url).href);
+      await page.waitForSelector(selector);
+      await visibleControl(selector);
+    }
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+}
 
 async function reload(page, url) {
   await page.goto(url);
@@ -1094,10 +1152,11 @@ async function main() {
     assert.equal(reducedReplay.paused, true);
     assert.equal(reducedReplay.phase, '3');
 
+    await checkPhone(browser, url);
     await checkMeasurement(page, url);
     await checkPilot(page, url);
     assert.deepEqual(pageErrors, []);
-    console.log('Browser playground check passed: tab order, focus, experiment journeys and dialog, form review, team rule and downloads, checkout measurement and exports, film playback and disclosure, reduced motion and 640/390/320 layout.');
+    console.log('Browser playground check passed: tab order, focus, experiment journeys and dialog, form review, team rule and downloads, checkout measurement and exports, film playback and disclosure, reduced motion, touch navigation and phone rotation.');
   } finally {
     await browser?.close();
     await new Promise(resolve => server.close(resolve));

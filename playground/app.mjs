@@ -26,7 +26,8 @@ const film = [
 ];
 const stage = document.querySelector('#film');
 const chapters = [...document.querySelectorAll('#chapters button')];
-const compact = matchMedia('(max-width: 700px)');
+const compact = matchMedia('(max-width: 880px), (max-height: 500px)');
+const tryLink = document.querySelector('.try-link');
 let chapter = 0;
 let selectedByUser = false;
 const policies = { signin: 'User consent', payment: 'Owner approval', settings: 'Reversible change' };
@@ -64,8 +65,14 @@ let visible = true;
 let previous = null;
 let request = null;
 
+function syncTryLink() {
+  const followScene = compact.matches || selectedByUser;
+  tryLink.href = './experiment.html' + (followScene ? '#' + film[chapter].id : '');
+}
+compact.addEventListener('change', syncTryLink);
 function showChapter(index) {
   chapter = index;
+  syncTryLink();
   chapters.forEach((button, i) => {
     button.setAttribute('aria-pressed', String(i === index));
     stage.children[i].classList.toggle('current', i === index);
@@ -112,10 +119,17 @@ function syncMotion() {
   }
 }
 function setPlaying(value) { playing = value; previous = null; render(); syncMotion(); schedule(); }
-showChapter(0);
+// A chosen scene stays selected across the film and the experiment.
+function readChapter() {
+  const index = film.findIndex(scene => scene.id === location.hash.slice(1));
+  selectedByUser = index >= 0;
+  showChapter(selectedByUser ? index : 0);
+}
+readChapter();
+window.addEventListener('hashchange', readChapter);
 chapters.forEach((button, index) => button.addEventListener('click', () => {
-  selectedByUser = true;
-  showChapter(index);
+  history.replaceState(null, '', '#' + film[index].id);
+  readChapter();
   if (playing) { elapsed = 0; previous = null; render(); }
 }));
 playback.addEventListener('click', () => setPlaying(!playing));
@@ -123,6 +137,15 @@ replay.addEventListener('click', () => { elapsed = reducedMotion.matches ? 5800 
 reducedMotion.addEventListener('change', () => { elapsed = reducedMotion.matches ? 5800 : 0; setPlaying(!reducedMotion.matches); });
 document.addEventListener('visibilitychange', () => { previous = null; render(); syncMotion(); schedule(); });
 new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; previous = null; render(); syncMotion(); schedule(); }, { threshold: .05 }).observe(stage);
-info.addEventListener('click', () => { details.hidden = !details.hidden; info.setAttribute('aria-expanded', String(!details.hidden)); });
-document.addEventListener('keydown', event => { if (event.key === 'Escape') { setPlaying(false); details.hidden = true; info.setAttribute('aria-expanded','false'); } });
+function showInfo(open) {
+  details.hidden = !open;
+  info.setAttribute('aria-expanded', String(open));
+}
+info.addEventListener('click', () => showInfo(details.hidden));
+document.addEventListener('click', event => {
+  if (!details.hidden && !info.parentElement.contains(event.target)) showInfo(false);
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') { setPlaying(false); showInfo(false); }
+});
 render(); schedule();
